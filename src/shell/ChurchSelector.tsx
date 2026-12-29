@@ -5,7 +5,7 @@ import { isValidChurchId } from "../tenant/registry";
 import type { ChurchTenantConfig, StorageProviderKind } from "../tenant/types";
 
 export function ChurchSelector() {
-  const { tenants, selectChurch, upsertCustomTenant, deleteCustomTenant } = useTenant();
+  const { activeTenant, tenants, selectChurch, upsertCustomTenant, deleteCustomTenant } = useTenant();
   const [showAddForm, setShowAddForm] = useState(false);
 
   const [churchId, setChurchId] = useState("");
@@ -26,12 +26,20 @@ export function ChurchSelector() {
       setFormError("교회 ID는 영문 소문자·숫자·하이픈 2~48자로 입력해 주세요 (예: grace-church).");
       return;
     }
+    if (tenants.some(t => t.id === normalizedId)) {
+      setFormError("이미 사용 중인 교회 코드입니다.");
+      return;
+    }
     if (!name.trim()) {
       setFormError("교회 이름을 입력해 주세요.");
       return;
     }
 
     const hasFirebase = apiKey.trim() && authDomain.trim() && projectId.trim() && appId.trim();
+    if (!hasFirebase) {
+      setFormError("교회 전용 Firebase 웹 설정을 모두 입력해 주세요.");
+      return;
+    }
     const nextTenant: ChurchTenantConfig = {
       id: normalizedId,
       name: name.trim(),
@@ -65,15 +73,15 @@ export function ChurchSelector() {
             하나복 OS v2.0 · 멀티테넌트 공용 웹앱
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            하나복 통합 업무 플랫폼
+            교회 연결 관리
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            프로그램은 하나로 업데이트하고, 각 교회의 데이터베이스(Firebase)와 파일 저장소(B2·R2)는 완전히 독립 관리합니다.
+            이 브라우저에 저장한 연결 정보만 관리합니다. 교회 개설과 서버 설정은 운영팀에 요청해 주세요.
           </p>
         </header>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {tenants.map((t) => {
+          {tenants.filter(t => t.id === activeTenant?.id).map((t) => {
             const isBuiltin = t.id === "saenuree3" || t.id === "demo";
             return (
               <div
@@ -219,14 +227,14 @@ export function ChurchSelector() {
                   >
                     <option value="b2">Backblaze B2 (S3 호환)</option>
                     <option value="r2">Cloudflare R2 (S3 호환)</option>
-                    <option value="local">로컬 체험 모드</option>
+
                   </select>
                 </label>
               </div>
 
               <div className="rounded-xl bg-slate-50 p-4">
                 <p className="mb-3 text-xs font-semibold text-slate-700">
-                  교회 전용 Firebase 웹 설정 (비워두면 로컬 체험 모드로 연결됩니다)
+                  교회 전용 Firebase 웹 설정 (필수)
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input

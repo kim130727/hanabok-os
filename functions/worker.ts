@@ -1,3 +1,4 @@
+import { onRequestGet as lookupChurch } from "./api/church-lookup";
 import { onRequestGet as onHealthGet } from "./api/health";
 import { onRequestPost as onPresignPost } from "./api/storage/presign";
 import { onRequestGet as onTenantGet } from "./api/tenants/[churchId]";
@@ -28,6 +29,10 @@ export default {
         return Response.json({ error: "Method Not Allowed" }, { status: 405 });
       }
       return onPresignPost({ request, env });
+    }
+
+    if (pathname === "/api/church-lookup" && request.method === "GET") {
+      return lookupChurch({ request, env });
     }
 
     const tenantMatch = /^\/api\/tenants\/([^/]+)$/.exec(pathname);

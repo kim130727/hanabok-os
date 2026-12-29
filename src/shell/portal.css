@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: Kimjungchul;
   src: url("/fonts/Kimjungchul_Font/otf/KimjungchulGothic-Regular.otf");
   font-display: swap;
@@ -49,4 +49,30 @@
 @media (prefers-reduced-motion: no-preference) {
   .portal-card { transition: transform .2s, box-shadow .2s, border-color .2s; }
   .portal-card:hover { transform: translateY(-4px); }
+}
+
+.portal-header a, .portal-link, .portal-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.portal-header a { padding-inline: 8px; }
+.portal-link { color: #20549a; }
+.portal-link:hover, .portal-header a:hover { text-decoration: underline; }
+.portal-header .portal-primary, .portal-primary {
+  background: #193d6d;
+  color: white;
+  padding-inline: 18px;
+  border-radius: 10px;
+}
+.portal-primary:hover { background: #205db2; }
+.portal-primary:disabled { opacity: .6; }
+@media (max-width: 400px) {
+  .portal-header a { padding-inline: 4px; font-size: 13px; }
+  .portal-header .portal-primary { padding-inline: 10px; }
+  .portal-header button > span { font-size: 18px; }
 }

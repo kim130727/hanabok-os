@@ -1,12 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Building2, Lock, Mail } from "lucide-react";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { Entry, loginPath } from "./Entry";
+import { modules } from "./Portal";
 import { useTenant } from "../tenant/TenantContext";
 
 export function AuthScreen() {
-  const { activeTenant, signIn, signUp, selectChurch } = useTenant();
+  const { activeTenant, signIn, signUp, firebase, activeModule } = useTenant();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -14,6 +18,7 @@ export function AuthScreen() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setNotice("");
     setError("");
     setSubmitting(true);
     try {
@@ -22,24 +27,19 @@ export function AuthScreen() {
       } else {
         await signUp(email.trim(), password);
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "인증 처리 중 오류가 발생했습니다.");
+    } catch {
+      setError(mode === "login" ? "로그인할 수 없습니다. 소속 교회와 이메일, 비밀번호를 확인해 주세요." : "계정을 만들 수 없습니다. 이메일과 비밀번호를 확인해 주세요.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <button
-          type="button"
-          onClick={() => selectChurch(null)}
-          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
-        >
+    <Entry>
+        <a href={loginPath(activeModule)} className="portal-link text-sm">
           <ArrowLeft className="h-3.5 w-3.5" />
           다른 교회 선택
-        </button>
+        </a>
 
         <div className="mb-6 flex items-center gap-3">
           <div
@@ -51,7 +51,7 @@ export function AuthScreen() {
           <div>
             <h1 className="text-xl font-bold text-slate-900">{activeTenant.name}</h1>
             <p className="text-xs text-slate-500">
-              전용 Firebase 인증 ({activeTenant.firebase?.projectId})
+              {modules.find(m => m.id === activeModule)?.name || "하나복 OS"} · {mode === "login" ? "로그인" : "회원가입"}
             </p>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-teal-600 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#193d6d] py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-50"
           >
             {submitting ? "처리 중..." : mode === "login" ? "로그인" : "회원가입"}
           </button>
@@ -128,7 +128,21 @@ export function AuthScreen() {
             </>
           )}
         </div>
-      </div>
-    </div>
+        {mode === "login" && <button className="portal-link w-full text-sm" disabled={submitting} onClick={async () => {
+          setNotice("");
+          setError("");
+          if (!firebase || !email.trim()) return setError("비밀번호를 재설정할 이메일을 입력해 주세요.");
+          setSubmitting(true);
+          try {
+            await sendPasswordResetEmail(firebase.auth, email.trim());
+            setNotice("등록된 이메일로 전송된 비밀번호 재설정 안내를 확인해 주세요.");
+          } catch {
+            setError("재설정 안내를 보낼 수 없습니다. 이메일을 확인해 주세요.");
+          } finally {
+            setSubmitting(false);
+          }
+        }}>비밀번호 찾기</button>}
+        {notice && <p role="status" className="text-sm">{notice}</p>}
+    </Entry>
   );
 }

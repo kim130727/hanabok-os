@@ -21,12 +21,10 @@ import {
 } from "./firebasePool";
 import {
   fetchRemoteTenantConfig,
-  getSavedLastChurchId,
   listKnownTenants,
   removeCustomTenant,
   resolveTenantFromLocation,
   saveCustomTenant,
-  setSavedLastChurchId,
 } from "./registry";
 import type {
   ChurchAccessGrant,
@@ -35,6 +33,8 @@ import type {
 } from "./types";
 
 interface TenantContextValue {
+  resolving: boolean;
+  selectedChurchId: string | null;
   tenants: ChurchTenantConfig[];
   activeTenant: ChurchTenantConfig | null;
   activeModule: HanabokModuleId | null;
@@ -66,14 +66,12 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         typeof window !== "undefined"
           ? window.location
           : { hostname: "localhost", pathname: "/", search: "" },
-        getSavedLastChurchId(),
       ),
     [],
   );
 
-  const [selectedChurchId, setSelectedChurchId] = useState<string | null>(
-    initialResolution.churchId,
-  );
+  const selectedChurchId = initialResolution.churchId;
+  const [resolving, setResolving] = useState(!!selectedChurchId && selectedChurchId !== "demo");
   const [activeModule, setActiveModuleState] = useState<HanabokModuleId | null>(
     initialResolution.moduleId,
   );
@@ -85,10 +83,12 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   // 런타임 Cloudflare Pages Function(/api/tenants/:churchId)에서 최신 공개 설정 보강
   useEffect(() => {
-    if (!selectedChurchId) return;
+    if (!selectedChurchId || selectedChurchId === "demo") return;
     let cancelled = false;
     void fetchRemoteTenantConfig(selectedChurchId).then((remote) => {
-      if (cancelled || !remote) return;
+      if (cancelled) return;
+      setResolving(false);
+      if (!remote) return;
       setTenants((prev) => {
         const exists = prev.some((t) => t.id === remote.id);
         if (!exists) return [...prev, remote];
@@ -101,8 +101,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   }, [selectedChurchId]);
 
   const firebase = useMemo(
-    () => (activeTenant ? getTenantFirebase(activeTenant) : null),
-    [activeTenant],
+    () => (!resolving && activeTenant ? getTenantFirebase(activeTenant) : null),
+    [activeTenant, resolving],
   );
 
   const [user, setUser] = useState<User | null>(null);
@@ -122,6 +122,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(
       firebase.auth,
       (nextUser) => {
+        setAccess(null);
+        setAccessLoading(!!nextUser);
         setUser(nextUser);
         setAuthReady(true);
       },
@@ -139,7 +141,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       setAccess(null);
       return;
     }
-    if (activeTenant.isDemo || !firebase) {
+    if (activeTenant.isDemo) {
       setAccess({
         active: true,
         roles: ["CHURCH_ADMIN", "PASTOR", "FINANCE"],
@@ -148,7 +150,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       });
       return;
     }
-    if (!user) {
+    if (!firebase || !user) {
       setAccess(null);
       return;
     }
@@ -167,18 +169,13 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   }, [activeTenant, firebase, user]);
 
   const selectChurch = useCallback((churchId: string | null) => {
-    setSelectedChurchId(churchId);
-    setActiveModuleState(null);
-    setSavedLastChurchId(churchId);
-    if (typeof window !== "undefined") {
-      const nextUrl = churchId ? `/c/${churchId}` : "/";
-      window.history.replaceState(null, "", nextUrl);
-    }
+    // New documents isolate each church's auth and module state.
+    window.location.assign(churchId ? `/c/${churchId}` : "/login");
   }, []);
 
   useEffect(() => {
     function restoreRoute() {
-      const route = resolveTenantFromLocation(window.location, getSavedLastChurchId());
+      const route = resolveTenantFromLocation(window.location);
       if (route.churchId !== selectedChurchId) {
         // Reinitialize authentication when history crosses church boundaries.
         window.location.reload();
@@ -246,6 +243,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<TenantContextValue>(
     () => ({
+      resolving,
+      selectedChurchId,
       tenants,
       activeTenant,
       activeModule,
@@ -264,6 +263,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       getIdToken,
     }),
     [
+      resolving,
+      selectedChurchId,
       tenants,
       activeTenant,
       activeModule,

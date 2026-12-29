@@ -7,6 +7,7 @@ import { createTenantOfficePort } from "../adapters/officeAdapter";
 import { createTenantStorageClient } from "../storage/storageClient";
 import { useTenant } from "../tenant/TenantContext";
 import { AuthScreen } from "./AuthScreen";
+import { ChurchLogin, Entry, Registration, loginPath } from "./Entry";
 import { ChurchSelector } from "./ChurchSelector";
 
 const HanabokOfficeWorkspace = lazy(() =>
@@ -28,6 +29,8 @@ const MembersWorkspace = lazy(() =>
 export function HanabokShell() {
   const {
     activeTenant,
+    selectedChurchId,
+    resolving,
     activeModule,
     firebase,
     user,
@@ -62,12 +65,26 @@ export function HanabokShell() {
     [activeTenant, firebase, user],
   );
 
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const home = <><PortalHeader /><main><PortalHome /></main></>;
+  if (path === "/register") return <Registration />;
+  if (resolving) return <Entry><p role="status">교회 정보를 확인하고 있습니다…</p></Entry>;
   if (!activeTenant) {
-    return <ChurchSelector />;
+    return selectedChurchId || activeModule || path === "/login" ? <ChurchLogin /> : home;
   }
 
-  // Firebase가 연결된 실제 교회는 로그인 필수
-  if (firebase && !activeTenant.isDemo) {
+  const settings = path.endsWith("/settings");
+  const requiresLogin = !!activeModule || settings || path.endsWith("/login");
+  if (!activeTenant.isDemo) {
+    if (!firebase) {
+      if (!requiresLogin) return home;
+      return <Entry>
+        <h1 className="text-xl font-bold">{activeTenant.name}</h1>
+        <p>아직 교회 계정 연결이 완료되지 않았습니다. 교회 관리자에게 문의해 주세요.</p>
+        <a className="portal-link w-full" href={loginPath(activeModule)}>다른 교회 선택</a>
+        <a className="portal-primary w-full" href={`/c/demo${activeModule ? "/" + activeModule : ""}`}>체험하기</a>
+      </Entry>;
+    }
     if (!authReady) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
@@ -76,7 +93,7 @@ export function HanabokShell() {
       );
     }
     if (!user) {
-      return <AuthScreen />;
+      return requiresLogin ? <AuthScreen /> : home;
     }
     if (accessLoading) {
       return (
@@ -118,6 +135,12 @@ export function HanabokShell() {
         </div>
       );
     }
+  }
+
+  if (settings) {
+    return user && access?.roles.includes("CHURCH_ADMIN")
+      ? <ChurchSelector />
+      : <Entry>교회 관리자만 설정을 열 수 있습니다.</Entry>;
   }
 
   return (

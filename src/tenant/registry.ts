@@ -6,6 +6,7 @@ const CUSTOM_TENANTS_KEY = "hanabok.os.customTenants.v1";
 const RESERVED_SUBDOMAINS = new Set([
   "www",
   "app",
+  "os",
   "api",
   "admin",
   "preview",
@@ -35,6 +36,10 @@ export function resolveTenantFromLocation(
 ): TenantResolution {
   const pathSegments = urlLike.pathname.split("/").filter(Boolean);
   const params = new URLSearchParams(urlLike.search);
+
+  if (["login", "register", "welcome"].includes(pathSegments[0])) {
+    return { churchId: null, source: "none", moduleId: normalizeModuleId(params.get("module")) };
+  }
 
   // 1) 경로: /c/{churchId}/{module?}
   if (pathSegments[0] === "c" && isValidChurchId(pathSegments[1])) {
@@ -195,10 +200,11 @@ export async function fetchRemoteTenantConfig(
   try {
     const res = await fetch(`/api/tenants/${encodeURIComponent(churchId)}`, {
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { tenant?: ChurchTenantConfig };
-    if (data.tenant && isValidChurchId(data.tenant.id)) {
+    if (data.tenant?.id === churchId) {
       return data.tenant;
     }
     return null;

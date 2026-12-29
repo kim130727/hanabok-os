@@ -159,7 +159,7 @@ export function HanabokShell() {
             <HanabokOfficeWorkspace api={officePort} />
           )}
           {activeModule === "erp" && erpApiRequest && (
-            <div className="mx-auto max-w-7xl p-4">
+            <div className="erp-workspace mx-auto max-w-7xl p-4">
               <ErpWorkspace apiRequest={erpApiRequest} />
             </div>
           )}

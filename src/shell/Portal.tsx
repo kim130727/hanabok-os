@@ -24,24 +24,25 @@ export function PortalHeader() {
   const { activeTenant, activeModule, setActiveModule, signOut, user, access } = useTenant();
   return (
     <header className="portal-header sticky top-0 z-30 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-3 px-[4%] py-2">
-        <button className="flex min-h-11 items-center" onClick={() => setActiveModule(null)} aria-label="하나복 OS 홈">
+      <div className="portal-bar">
+        <button className="portal-brand" onClick={() => setActiveModule(null)} aria-label="하나복 OS 홈">
           <Brand />
+          {activeTenant && <span className="portal-mobile-church">{activeTenant.name}</span>}
         </button>
         {activeTenant && activeModule && (
-          <nav aria-label="업무 앱" className="order-last flex w-full justify-between text-sm font-bold lg:order-none lg:w-auto lg:gap-2">
+          <nav aria-label="업무 앱" className="portal-apps">
             <button onClick={() => setActiveModule(null)}><LayoutGrid size={16} />전체 앱</button>
             {modules.map(({ id, name }) => (
               <button key={id} aria-current={id === activeModule ? "page" : undefined} onClick={() => setActiveModule(id)}>{name}</button>
             ))}
           </nav>
         )}
-        <div className="flex items-center gap-2 text-sm text-slate-600">
+        <div className="portal-account">
           {!activeTenant ? <>
             <a href="/register">교회 등록</a>
             <a className="portal-primary" href="/login">로그인</a>
           </> : <>
-            <span className="hidden items-center gap-2 sm:flex"><Church size={17} />{activeTenant.name}</span>
+            <span className="portal-church" title={activeTenant.name}><Church size={17} /><span>{activeTenant.name}</span></span>
             {activeTenant.isDemo ? <a href="/welcome">체험 종료</a> : <>
               <a href="/login"><ArrowLeftRight size={15} />교회 전환</a>
               {!user && <a className="portal-primary" href={`/c/${activeTenant.id}/login`}>로그인</a>}
@@ -51,7 +52,6 @@ export function PortalHeader() {
           {user && <button aria-label="로그아웃" onClick={() => void signOut()}><LogOut size={17} /><span className="hidden xl:block">로그아웃</span></button>}
         </div>
       </div>
-      {activeTenant && <div className="pb-2 text-center text-xs text-slate-600 sm:hidden">{activeTenant.name}</div>}
     </header>
   );
 }

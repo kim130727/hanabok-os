@@ -55,13 +55,14 @@ export function resolveTenantFromLocation(
     };
   }
 
-  // 3) 서브도메인: {churchId}.hanabok.org (IP 주소나 localhost, pages.dev 기본 도메인 제외)
+  // 3) 서브도메인: {churchId}.hanabok.org (IP 주소나 localhost, pages.dev / workers.dev 기본 도메인 제외)
   const host = urlLike.hostname.toLowerCase();
   const hostParts = host.split(".");
   if (
     hostParts.length >= 3 &&
     !/^\d+\.\d+\.\d+\.\d+$/.test(host) &&
     !host.endsWith(".pages.dev") &&
+    !host.endsWith(".workers.dev") &&
     !RESERVED_SUBDOMAINS.has(hostParts[0]) &&
     isValidChurchId(hostParts[0])
   ) {

@@ -35,7 +35,7 @@ test("서브도메인 {churchId}.hanabok.org 에서 교회 ID를 식별한다", 
   assert.equal(res.moduleId, "office");
 });
 
-test("예약 서브도메인(app, www)과 pages.dev 기본 도메인은 교회 ID로 오인하지 않는다", () => {
+test("예약 서브도메인(app, www)과 pages.dev / workers.dev 기본 도메인은 교회 ID로 오인하지 않는다", () => {
   const appHost = resolveTenantFromLocation({
     hostname: "app.hanabok.org",
     pathname: "/",
@@ -50,6 +50,13 @@ test("예약 서브도메인(app, www)과 pages.dev 기본 도메인은 교회 I
     search: "",
   });
   assert.equal(pagesHost.churchId, null);
+
+  const workersHost = resolveTenantFromLocation({
+    hostname: "hanabok-os.example.workers.dev",
+    pathname: "/",
+    search: "",
+  });
+  assert.equal(workersHost.churchId, null);
 });
 
 test("교회 ID 유효성 검사가 경로 탐색 문자를 차단한다", () => {

@@ -1,0 +1,52 @@
+﻿@font-face {
+  font-family: Kimjungchul;
+  src: url("/fonts/Kimjungchul_Font/otf/KimjungchulGothic-Regular.otf");
+  font-display: swap;
+}
+@font-face {
+  font-family: Kimjungchul;
+  src: url("/fonts/Kimjungchul_Font/otf/KimjungchulGothic-Bold.otf");
+  font-weight: 700;
+  font-display: swap;
+}
+.portal-home, .portal-header {
+  font-family: Kimjungchul, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.portal-header { border-top: 5px solid #193d6d; }
+.portal-header button, .portal-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.portal-header button { padding-inline: clamp(4px, 1vw, 12px); border-radius: 10px; }
+.portal-header button:hover, .portal-header [aria-current] { background: #edf5ff; color: #164f9b; }
+.portal-home { padding-top: clamp(36px, 8vh, 90px); }
+.portal-office { --ink: #205db2; --wash: #e1eeff; }
+.portal-erp { --ink: #995607; --wash: #fff0ce; }
+.portal-members { --ink: #097364; --wash: #d9f4ec; }
+.portal-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: white;
+  border: 1px solid #dde5ee;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px #1c406509;
+  cursor: pointer;
+}
+.portal-art { width: 100%; height: auto; background: var(--wash); color: var(--ink); }
+.portal-label { background: var(--wash); color: var(--ink); padding: 4px 10px; border-radius: 8px; font-size: 14px; font-weight: bold; }
+.portal-open { background: var(--ink); color: white; border-radius: 24px; font-weight: bold; }
+.portal-card:hover { border-color: var(--ink); box-shadow: 0 12px 28px #18385d16; }
+.portal-card:focus-visible, .portal-header button:focus-visible { outline: 3px solid #245fad; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .portal-card { transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .portal-card:hover { transform: translateY(-4px); }
+}

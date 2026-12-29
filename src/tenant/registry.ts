@@ -20,9 +20,9 @@ export function isValidChurchId(value: string | null | undefined): value is stri
   return typeof value === "string" && VALID_CHURCH_ID_RE.test(value);
 }
 
-export function normalizeModuleId(raw: string | null | undefined): HanabokModuleId {
+export function normalizeModuleId(raw: string | null | undefined): HanabokModuleId | null {
   if (raw === "erp" || raw === "members" || raw === "office") return raw;
-  return "office";
+  return null;
 }
 
 /**

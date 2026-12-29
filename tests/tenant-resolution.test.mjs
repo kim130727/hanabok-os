@@ -66,3 +66,11 @@ test("교회 ID 유효성 검사가 경로 탐색 문자를 차단한다", () =>
   assert.equal(isValidChurchId("UPPER"), false);
   assert.equal(isValidChurchId("a"), false);
 });
+
+test("교회 기본 주소와 알 수 없는 모듈은 카드 홈을 연다", () => {
+  for (const pathname of ["/c/demo", "/c/demo/", "/c/demo/unknown", "/"]) {
+    const route = resolveTenantFromLocation({ hostname: "localhost", pathname, search: "" }, "demo");
+    assert.equal(route.churchId, "demo");
+    assert.equal(route.moduleId, null);
+  }
+});

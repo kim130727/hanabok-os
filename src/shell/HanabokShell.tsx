@@ -1,20 +1,11 @@
 import { Suspense, lazy, useMemo } from "react";
-import {
-  ArrowLeftRight,
-  Building2,
-  Calculator,
-  FileText,
-  HardDrive,
-  LogOut,
-  ShieldAlert,
-  Users,
-} from "lucide-react";
+import { PortalHeader, PortalHome } from "./Portal";
+import { ShieldAlert } from "lucide-react";
 import { createTenantErpApiRequest } from "../adapters/erpAdapter";
 import { createTenantMembersPort } from "../adapters/membersAdapter";
 import { createTenantOfficePort } from "../adapters/officeAdapter";
 import { createTenantStorageClient } from "../storage/storageClient";
 import { useTenant } from "../tenant/TenantContext";
-import type { HanabokModuleId } from "../tenant/types";
 import { AuthScreen } from "./AuthScreen";
 import { ChurchSelector } from "./ChurchSelector";
 
@@ -34,17 +25,10 @@ const MembersWorkspace = lazy(() =>
   })),
 );
 
-const MODULE_TABS: Array<{ id: HanabokModuleId; label: string; icon: typeof FileText }> = [
-  { id: "office", label: "오피스 (문서)", icon: FileText },
-  { id: "erp", label: "재정 · ERP", icon: Calculator },
-  { id: "members", label: "교적관리", icon: Users },
-];
-
 export function HanabokShell() {
   const {
     activeTenant,
     activeModule,
-    setActiveModule,
     firebase,
     user,
     access,
@@ -138,75 +122,9 @@ export function HanabokShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-4 px-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
-              style={{ backgroundColor: activeTenant.accentColor ?? "#0f766e" }}
-            >
-              <Building2 className="h-4 w-4" />
-            </div>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-slate-900">{activeTenant.name}</span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
-                  <HardDrive className="h-3 w-3 text-teal-600" />
-                  {activeTenant.storageProvider.toUpperCase()}
-                </span>
-              </div>
-              <span className="text-[11px] text-slate-500">
-                하나복 OS · {firebase ? `DB: ${firebase.projectId}` : "로컬 체험 모드"}
-              </span>
-            </div>
-          </div>
-
-          <nav className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
-            {MODULE_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeModule === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveModule(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => selectChurch(null)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-            >
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-              교회 전환
-            </button>
-            {user && (
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                로그아웃
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
-
+      <PortalHeader />
       <main className="flex-1">
+        {!activeModule && <PortalHome />}
         <Suspense
           fallback={
             <div className="flex h-64 items-center justify-center text-sm text-slate-500">

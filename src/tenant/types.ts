@@ -52,5 +52,5 @@ export interface ChurchAccessGrant {
 export interface TenantResolution {
   churchId: string | null;
   source: "path" | "query" | "subdomain" | "storage" | "none";
-  moduleId: HanabokModuleId;
+  moduleId: HanabokModuleId | null;
 }

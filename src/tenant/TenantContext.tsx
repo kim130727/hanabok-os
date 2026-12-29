@@ -37,8 +37,8 @@ import type {
 interface TenantContextValue {
   tenants: ChurchTenantConfig[];
   activeTenant: ChurchTenantConfig | null;
-  activeModule: HanabokModuleId;
-  setActiveModule: (moduleId: HanabokModuleId) => void;
+  activeModule: HanabokModuleId | null;
+  setActiveModule: (moduleId: HanabokModuleId | null) => void;
   firebase: TenantFirebaseBundle | null;
   user: User | null;
   access: ChurchAccessGrant | null;
@@ -74,7 +74,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [selectedChurchId, setSelectedChurchId] = useState<string | null>(
     initialResolution.churchId,
   );
-  const [activeModule, setActiveModuleState] = useState<HanabokModuleId>(
+  const [activeModule, setActiveModuleState] = useState<HanabokModuleId | null>(
     initialResolution.moduleId,
   );
 
@@ -168,18 +168,35 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const selectChurch = useCallback((churchId: string | null) => {
     setSelectedChurchId(churchId);
+    setActiveModuleState(null);
     setSavedLastChurchId(churchId);
     if (typeof window !== "undefined") {
-      const nextUrl = churchId ? `/c/${churchId}/${activeModule}` : "/";
+      const nextUrl = churchId ? `/c/${churchId}` : "/";
       window.history.replaceState(null, "", nextUrl);
     }
-  }, [activeModule]);
+  }, []);
+
+  useEffect(() => {
+    function restoreRoute() {
+      const route = resolveTenantFromLocation(window.location, getSavedLastChurchId());
+      if (route.churchId !== selectedChurchId) {
+        // Reinitialize authentication when history crosses church boundaries.
+        window.location.reload();
+        return;
+      }
+      setActiveModuleState(route.moduleId);
+    }
+    window.addEventListener("popstate", restoreRoute);
+    return () => window.removeEventListener("popstate", restoreRoute);
+  }, [selectedChurchId]);
 
   const setActiveModule = useCallback(
-    (moduleId: HanabokModuleId) => {
+    (moduleId: HanabokModuleId | null) => {
       setActiveModuleState(moduleId);
       if (typeof window !== "undefined" && selectedChurchId) {
-        window.history.replaceState(null, "", `/c/${selectedChurchId}/${moduleId}`);
+        const path = `/c/${selectedChurchId}${moduleId ? "/" + moduleId : ""}`;
+        if (window.location.pathname !== path) window.history.pushState(null, "", path);
+        window.scrollTo(0, 0);
       }
     },
     [selectedChurchId],

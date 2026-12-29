@@ -1,0 +1,53 @@
+{
+  "name": "hanabok-os",
+  "private": true,
+  "version": "2.0.0",
+  "description": "하나복 공용 멀티테넌트 웹앱 (Office · ERP · Members 통합 + 교회별 독립 DB/Storage)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "sync:modules": "node scripts/sync-modules.mjs",
+    "sync:office": "node scripts/sync-modules.mjs office",
+    "sync:erp": "node scripts/sync-modules.mjs erp",
+    "sync:members": "node scripts/sync-modules.mjs members",
+    "test": "tsx --test tests/tenant-resolution.test.mjs tests/s3-signer.test.mjs tests/firebase-jwt.test.mjs"
+  },
+  "dependencies": {
+    "@betteroffice/docx-i18n": "0.6.1",
+    "@betteroffice/docx-react": "0.6.1",
+    "@betteroffice/fonts": "0.5.0",
+    "@betteroffice/pptx-i18n": "0.6.1",
+    "@betteroffice/pptx-react": "0.6.1",
+    "@betteroffice/xlsx-i18n": "0.6.1",
+    "@betteroffice/xlsx-react": "0.6.1",
+    "@rhwp/core": "^0.9.2",
+    "@rhwp/editor": "^0.9.2",
+    "crc-32": "1.2.2",
+    "docx": "^9.16.2",
+    "dompurify": "^3.5.1",
+    "exceljs": "4.4.0",
+    "fflate": "0.8.4",
+    "firebase": "13.5.1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.469.0",
+    "pdf-lib": "^1.17.1",
+    "pptxgenjs": "^4.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "saxes": "5.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/dompurify": "^3.2.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

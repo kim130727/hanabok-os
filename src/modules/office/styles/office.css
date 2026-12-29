@@ -1,0 +1,270 @@
+@import "./ribbon.css";
+/* Hanabok Office — 김정철서체 (고딕 / 명조 / 스크립트) */
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철고딕";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철고딕";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철고딕";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulGothic-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철명조";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철명조";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철명조";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철손글씨";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철손글씨";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "김정철손글씨";
+  src: url("../../font/Kimjungchul_Font/otf/KimjungchulScript-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Hanabok Office — 제품 루트 범위 디자인 토큰 및 기본 스타일
+ * 하나님나라복음 DNA NETWORK(hanabok_design.png) 브랜드 팔레트 + 김정철서체 기본 적용.
+ * 호스트 앱의 전역 글꼴/색상/버튼 스타일을 덮어쓰지 않도록 .hanabok-office-root 하위로 제한한다.
+ */
+.hanabok-office-root {
+  --hanabok-olive: #56533e;
+  --hanabok-navy: #1b3c73;
+  --hanabok-navy-dark: #142d57;
+  --hanabok-blue: #21579a;
+  --hanabok-mint: #44b592;
+  --hanabok-coral: #ee7b80;
+  --hanabok-wine: #6f2239;
+  --hanabok-forest: #166349;
+  --hanabok-paper: #f7f6f2;
+  --hanabok-border: #e5e4de;
+  --hanabok-marigold: #f49a32;
+  --hanabok-font-sans: "KimjungchulGothic", "김정철고딕", "Pretendard", "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --hanabok-font-serif: "KimjungchulMyungjo", "김정철명조", "Batang", Georgia, serif;
+  --hanabok-font-script: "KimjungchulScript", "김정철손글씨", cursive;
+  font-family: var(--hanabok-font-sans);
+  letter-spacing: -0.02em;
+  color: #1f2937;
+}
+
+.hanabok-office-root button,
+.hanabok-office-root input,
+.hanabok-office-root select,
+.hanabok-office-root textarea {
+  font-family: var(--hanabok-font-sans);
+}
+
+.hanabok-office-root h1,
+.hanabok-office-root h2,
+.hanabok-office-root h3 {
+  letter-spacing: -0.03em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.hanabok-office-root button:not(:disabled) {
+  cursor: pointer;
+}
+
+.hanabok-office-root button:focus-visible,
+.hanabok-office-root input:focus-visible,
+.hanabok-office-root select:focus-visible,
+.hanabok-office-root textarea:focus-visible {
+  outline: 2px solid var(--hanabok-navy);
+  outline-offset: 2px;
+}
+
+/* 편집기 본문 캔버스 내부는 WASM 글꼴 메트릭과 1:1 일치하도록 자간(letter-spacing)을 기본값으로 초기화 */
+.hanabok-office-canvas {
+  letter-spacing: normal;
+}
+
+/* XLSX uses a separate spacer for the sheet's scroll range. The sticky
+   canvas is sized in rounded CSS pixels. At fractional zoom a subpixel
+   overhang can toggle both native scrollbars on every resize. */
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-scroll"] {
+  container-type: size;
+}
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-scroll"] canvas[data-painted-sheet] {
+  max-width: 100cqw;
+  max-height: 100cqh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanabok-office-root *,
+  .hanabok-office-root *::before,
+  .hanabok-office-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* CORE-241~250: keyboard focus stays visible on light and dark surfaces. */
+.hanabok-office-root :is(button,input,select,textarea,summary,a[href],[tabindex]):focus-visible {
+  outline: 2px solid #124b93;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+  scroll-margin: 6px;
+}
+.hanabok-office-root [data-ribbon-header] :focus-visible {
+  outline-color: white;
+  box-shadow: 0 0 0 2px #124b93;
+}
+.hanabok-office-root .hb-keyboard-hint {
+  position: fixed;
+  z-index: 100;
+  max-width: min(22rem, 95vw);
+  overflow-wrap: anywhere;
+  background: #102442;
+  color: white;
+  border: 1px solid white;
+  padding: 5px 9px;
+  font-size: 0.8125rem;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.hanabok-office-root dialog :is(input,select,textarea) { max-width: 100%; }
+.hanabok-office-root dialog { overflow-wrap: anywhere; }
+.hanabok-office-root [data-ribbon-header] > div { max-width: 100%; }
+@media (forced-colors: active) {
+  .hanabok-office-root :focus-visible { outline: 3px solid Highlight !important; }
+  .hanabok-office-root [aria-pressed="true"] {
+    border: 2px solid Highlight;
+    text-decoration: underline;
+  }
+  .hanabok-office-root [data-office-status] svg,
+  .hanabok-office-root [role="alert"] svg {
+    color: CanvasText;
+    stroke: currentColor;
+  }
+  .hanabok-office-root [aria-invalid="true"] { border: 2px dashed CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanabok-office-root, .hanabok-office-root * {
+    scroll-behavior: auto !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

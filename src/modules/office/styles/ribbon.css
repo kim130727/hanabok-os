@@ -1,0 +1,363 @@
+/* Shared Office ribbon tokens — Google Docs / Sheets / Slides inspired compact single-row pill toolbar.
+ * Popovers remain descendants of the host scope (.hanabok-office-root). */
+.hanabok-office-root {
+  --hb-ink: #1f2937;
+  --hb-accent: #1b3c73;
+  --hb-selected: #d3e3fd;
+  --hb-hover: #dde7f6;
+  --hb-pill-bg: #edf2fa;
+  --hb-chrome-bg: #f9fbfd;
+  --hb-edge: #cfd9e8;
+  --hb-unit: 2px;
+  --hb-key: 26px;
+}
+
+/* Outer pill container wrapping Quick Access + active tab controls + collapse toggle */
+.hanabok-office-root .hb-pill-wrap {
+  padding: 3px 10px 5px;
+  background: var(--hb-chrome-bg);
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.hanabok-office-root .hb-pill-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 18px;
+  background: var(--hb-pill-bg);
+  color: var(--hb-ink);
+}
+
+.hanabok-office-root .hb-pill-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--hb-edge);
+  margin: 0 3px;
+  flex: none;
+}
+
+.hanabok-office-root .hb-home {
+  container: ribbon / inline-size;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  color: var(--hb-ink);
+  background: transparent;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.hanabok-office-root .hb-home::-webkit-scrollbar {
+  display: none;
+}
+
+.hanabok-office-root .hb-group {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 5px;
+  border-right: 1px solid var(--hb-edge);
+  height: 22px;
+}
+.hanabok-office-root .hb-group:first-child {
+  padding-left: 2px;
+}
+.hanabok-office-root .hb-group:last-child {
+  border-right: 0;
+  padding-right: 2px;
+}
+/* Bottom group labels removed in compact single-row mode; section aria-label preserves accessibility. */
+.hanabok-office-root .hb-group > span {
+  display: none;
+}
+
+.hanabok-office-root :is(.hb-tools, .hb-stack, .hb-row, .hb-previews, .hb-split, .hb-field) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1px;
+}
+
+.hanabok-office-root .hb-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  position: relative;
+  min-width: var(--hb-key);
+  height: var(--hb-key);
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--hb-ink);
+  border-radius: 4px;
+  white-space: nowrap;
+  transition: background-color 0.1s ease, color 0.1s ease;
+}
+.hanabok-office-root .hb-key svg:not([width="12"]) {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+.hanabok-office-root .hb-key:disabled {
+  opacity: 0.38;
+}
+.hanabok-office-root .hb-key:hover:enabled {
+  background: var(--hb-hover);
+  color: var(--hb-accent);
+}
+.hanabok-office-root .hb-key:is([aria-pressed="true"], [aria-expanded="true"]) {
+  background: var(--hb-selected);
+  color: var(--hb-accent);
+  box-shadow: inset 0 0 0 1px #b3cdf5;
+}
+.hanabok-office-root .hb-key[aria-pressed="mixed"] {
+  background: linear-gradient(135deg, #d3e3fd 50%, #f8fafc 50%);
+}
+
+/* Single-row compact versions of previously tall buttons */
+.hanabok-office-root .hb-key:is(.hb-large, .hb-paste, .hb-docx-menu) {
+  flex-direction: row;
+  height: var(--hb-key);
+  min-height: var(--hb-key);
+  padding: 0 6px;
+  gap: 4px;
+}
+.hanabok-office-root .hb-key.hb-paste {
+  padding: 0 4px;
+}
+.hanabok-office-root .hb-key:is(.hb-large, .hb-paste, .hb-docx-menu) svg:not([width="12"]) {
+  width: 15px;
+  height: 15px;
+  color: var(--hb-accent);
+}
+.hanabok-office-root .hb-paste + button {
+  min-width: 14px;
+  padding: 0 1px;
+}
+
+.hanabok-office-root .hb-field {
+  background: white;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #c7d2e3;
+  height: 24px;
+  flex: none;
+}
+.hanabok-office-root .hb-field input[aria-invalid="true"] {
+  outline: 2px solid #b91c1c;
+}
+.hanabok-office-root .hb-field input {
+  width: 96px;
+  padding: 1px 5px;
+  font-size: 12px;
+  height: 22px;
+  background: transparent;
+  color: var(--hb-ink);
+}
+.hanabok-office-root .hb-field.hb-size {
+  flex: none;
+}
+.hanabok-office-root .hb-size input {
+  width: 34px;
+  text-align: center;
+  padding: 1px 2px;
+}
+.hanabok-office-root :is(.hb-field button, .hb-arrow) {
+  min-width: 14px;
+  height: 24px;
+  padding: 0 2px;
+}
+
+.hanabok-office-root .hb-split {
+  gap: 0;
+}
+.hanabok-office-root .hb-split i {
+  position: absolute;
+  width: 14px;
+  height: 2.5px;
+  bottom: 2px;
+  border-radius: 1px;
+}
+
+.hanabok-office-root .hb-preview {
+  background: white;
+  min-width: 44px;
+  height: var(--hb-key);
+  padding: 0 7px;
+  box-shadow: inset 0 0 0 1px var(--hb-edge);
+}
+.hanabok-office-root .hb-level1,
+.hanabok-office-root .hb-docx-tab .hb-design-1 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hb-accent);
+}
+.hanabok-office-root .hb-level2,
+.hanabok-office-root .hb-docx-tab .hb-design-2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: #385e99;
+}
+.hanabok-office-root .hb-docx-tab .hb-design-3 {
+  font-size: 12px;
+  font-weight: 500;
+}
+.hanabok-office-root .hb-choice {
+  background-color: white;
+  min-width: 36px;
+  box-shadow: inset 0 0 0 1px var(--hb-edge);
+}
+.hanabok-office-root .hb-style-trigger {
+  min-width: 68px;
+  justify-content: space-between;
+  padding: 0 6px;
+  background: white;
+  box-shadow: inset 0 0 0 1px #c7d2e3;
+  height: 24px;
+}
+
+.hanabok-office-root .hb-flyout {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  background: white;
+  border-radius: 8px;
+  color: var(--hb-ink);
+  box-shadow: 0 8px 28px #142d5326;
+  border: 1px solid var(--hb-edge);
+  max-height: min(60vh, 420px);
+  max-width: calc(100vw - 12px);
+  font-size: 12.5px;
+  overflow: auto;
+}
+.hanabok-office-root .hb-flyout:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hanabok-office-root .hb-flyout > .hb-key {
+  justify-content: flex-start;
+  min-width: 112px;
+  height: 28px;
+  padding: 0 8px;
+}
+.hanabok-office-root .hb-flyout :is(strong, label) {
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.hanabok-office-root .hb-colors {
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 4px;
+  padding: 4px;
+}
+.hanabok-office-root .hb-colors button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #142d5326;
+  border-radius: 3px;
+}
+.hanabok-office-root .hb-colors button:is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid var(--hb-accent);
+  outline-offset: 1px;
+}
+.hanabok-office-root .hb-shapes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.hanabok-office-root .hb-shapes .hb-key {
+  flex-direction: column;
+  min-width: 76px;
+  height: 52px;
+  padding: 4px;
+}
+.hanabok-office-root .hb-shapes .hb-key svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hanabok-office-root .hb-extras > div {
+  flex-wrap: wrap;
+  max-width: 360px;
+}
+.hanabok-office-root .hb-extras .absolute.top-full {
+  position: static;
+  order: 10;
+  flex-basis: 100%;
+}
+.hanabok-office-root .hb-flyout:has(.hb-extras) {
+  width: min(380px, 95vw);
+}
+.hanabok-office-root .hb-extras button {
+  white-space: nowrap;
+}
+
+/* Responsive container queries so single-row pill never overflows at 1024px or 960px */
+@container ribbon (max-width: 1040px) {
+  .hanabok-office-root .hb-group {
+    padding: 0 3px;
+  }
+  .hanabok-office-root .hb-field input {
+    width: 78px;
+  }
+  .hanabok-office-root .hb-size input {
+    width: 28px;
+  }
+  .hanabok-office-root .hb-key {
+    min-width: 24px;
+    padding: 0 3px;
+  }
+  .hanabok-office-root .hb-style-trigger {
+    min-width: 56px;
+  }
+}
+
+@container ribbon (max-width: 900px) {
+  .hanabok-office-root {
+    --hb-key: 22px;
+  }
+  .hanabok-office-root .hb-group {
+    padding: 0 2px;
+  }
+  .hanabok-office-root .hb-field input {
+    width: 54px;
+    font-size: 11px;
+  }
+  .hanabok-office-root .hb-size input {
+    width: 24px;
+    font-size: 11px;
+  }
+  .hanabok-office-root .hb-key {
+    min-width: 22px;
+    padding: 0 2px;
+    font-size: 11px;
+    gap: 2px;
+  }
+  .hanabok-office-root .hb-key svg:not([width="12"]) {
+    width: 14px;
+    height: 14px;
+  }
+  .hanabok-office-root .hb-style-trigger {
+    min-width: 48px;
+    padding: 0 4px;
+  }
+  .hanabok-office-root .hb-hide-narrow {
+    display: none;
+  }
+}
+
+.hanabok-office-root .hb-key.hb-underline-options { min-width: 16px; width: 16px; padding: 0; margin-left: -2px; }
+.hanabok-office-root .hb-underline-themes { display:flex; gap:2px; }
+.hanabok-office-root .hb-underline-themes .hb-key { text-decoration:underline; }

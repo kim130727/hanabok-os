@@ -1,0 +1,95 @@
+/*
+ * Scoped styles for @hanabok/members.
+ * All selectors are rooted under .hanabok-members so host typography,
+ * buttons, and global color tokens are never overwritten.
+ */
+.hanabok-members {
+  --hm-forest: var(--color-hanabok-blue, var(--color-forest, #1a75d2));
+  --hm-forest-dark: var(--color-indigo-700, #145ca8);
+  --hm-navy: var(--color-hanabok-navy, #0d386e);
+  --hm-forest-soft: var(--color-indigo-50, #eff6ff);
+  --hm-forest-border: var(--color-indigo-200, #bfdbfe);
+  --hm-surface: #ffffff;
+  --hm-surface-muted: var(--color-slate-50, #f4f7fb);
+  --hm-border: var(--color-slate-200, #d8e2ef);
+  --hm-border-strong: var(--color-slate-300, #bfd0e4);
+  --hm-text: var(--color-slate-900, #0f1f38);
+  --hm-text-muted: var(--color-slate-500, #5a6d85);
+  color: var(--hm-text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.hanabok-members .hm-card {
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-border);
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 20px rgba(13, 56, 110, 0.045);
+}
+
+.hanabok-members .hm-card-accent {
+  background: var(--hm-surface);
+  border: 1px solid var(--hm-forest-border);
+  border-top: 3px solid var(--hm-forest);
+  border-radius: 0.875rem;
+  box-shadow: 0 8px 24px rgba(13, 56, 110, 0.08);
+}
+
+.hanabok-members .hm-btn-primary {
+  background: var(--hm-forest);
+  color: #ffffff;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 1px 2px rgba(13, 56, 110, 0.14);
+}
+
+.hanabok-members .hm-btn-primary:hover:not(:disabled) {
+  background: var(--hm-forest-dark);
+}
+
+.hanabok-members .hm-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hanabok-members .hm-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--hm-forest-soft);
+  color: var(--hm-navy);
+  border: 1px solid var(--hm-forest-border);
+}
+
+.hanabok-members input,
+.hanabok-members select,
+.hanabok-members textarea {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.hanabok-members input:focus,
+.hanabok-members select:focus,
+.hanabok-members textarea:focus {
+  border-color: var(--hm-forest);
+  box-shadow: 0 0 0 3px rgba(26, 117, 210, 0.14);
+  outline: none;
+}
+
+.hanabok-members :focus-visible {
+  outline: 3px solid var(--hm-forest);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hanabok-members *,
+  .hanabok-members *::before,
+  .hanabok-members *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

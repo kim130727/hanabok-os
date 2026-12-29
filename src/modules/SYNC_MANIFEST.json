@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-29T07:13:46.463Z",
+  "modules": {
+    "office": {
+      "sourceRepo": "C:\\hanabok_projects\\hanabok-office",
+      "branch": "main",
+      "commit": "16e764a",
+      "dirty": false,
+      "syncedAt": "2026-12-29T07:13:45.638Z"
+    },
+    "erp": {
+      "sourceRepo": "C:\\hanabok_projects\\hanabok-erp",
+      "branch": "main",
+      "commit": "34488e0",
+      "dirty": false,
+      "syncedAt": "2026-12-29T07:13:46.055Z"
+    },
+    "members": {
+      "sourceRepo": "C:\\hanabok_projects\\hanabok-members",
+      "branch": "main",
+      "commit": "ad11524",
+      "dirty": false,
+      "syncedAt": "2026-12-29T07:13:46.463Z"
+    }
+  }
+}

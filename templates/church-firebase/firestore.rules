@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 하나복 OS 표준 교회 독립 Firestore 보안 규칙 (v2.0)
+    // 각 교회의 자체 Firebase 프로젝트에 배포합니다.
+
+    function signedIn() {
+      return request.auth != null && request.auth.uid.size() > 0;
+    }
+
+    function accessDoc() {
+      return get(/databases/$(database)/documents/access/$(request.auth.uid)).data;
+    }
+
+    function isActive() {
+      return signedIn() && accessDoc().active == true;
+    }
+
+    function hasRole(roles) {
+      return isActive() && accessDoc().roles.hasAny(roles);
+    }
+
+    function isAdmin() {
+      return hasRole(['CHURCH_ADMIN']);
+    }
+
+    function isFinance() {
+      return hasRole(['CHURCH_ADMIN', 'FINANCE']);
+    }
+
+    function isPastoral() {
+      return hasRole(['CHURCH_ADMIN', 'PASTOR', 'MINISTER']);
+    }
+
+    // 교회 기본 메타 정보
+    match /settings/church {
+      allow get: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // 사용자 권한 매핑 (관리자 또는 신뢰 서버만 변경)
+    match /access/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // 사용자 프로필
+    match /users/{uid} {
+      allow get: if isActive() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isActive() && request.auth.uid == uid;
+    }
+
+    // 부서 목록
+    match /departments/{deptId} {
+      allow read: if isActive();
+      allow write: if isAdmin();
+    }
+
+    // 교적 (Members)
+    match /members/{memberId} {
+      allow read, write: if isPastoral();
+    }
+
+    match /households/{id} {
+      allow read, write: if isPastoral();
+    }
+
+    match /churchGroups/{id} {
+      allow read, write: if isPastoral();
+    }
+
+    match /orgNodes/{id} {
+      allow read: if isActive();
+      allow write: if isPastoral();
+    }
+
+    match /attendance/{id} {
+      allow read, write: if isPastoral();
+    }
+
+    match /pastoralCare/{id} {
+      allow read, write: if isPastoral();
+    }
+
+    // 문서 메타데이터 (Office — 실제 바이너리는 교회 전용 B2/R2 버킷에 저장)
+    match /documents/{docId} {
+      allow read: if isActive() && resource.data.deleted != true && (
+        resource.data.ownerUid == request.auth.uid
+        || resource.data.visibility == 'OFFICIAL'
+        || (resource.data.visibility == 'DEPARTMENT' && resource.data.departmentId in accessDoc().departmentIds)
+        || isAdmin()
+      );
+      allow create: if isActive() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isActive() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // 예산·지출·전자결재 (ERP)
+    match /budgets/{budgetId} {
+      allow read: if isActive();
+      allow write: if isFinance();
+    }
+
+    match /expenses/{expenseId} {
+      allow read: if isFinance() || (isActive() && resource.data.requesterUid == request.auth.uid);
+      allow create: if isActive() && request.resource.data.requesterUid == request.auth.uid;
+      allow update: if isFinance() || (isActive() && resource.data.requesterUid == request.auth.uid && resource.data.status == 'DRAFT');
+    }
+
+    match /approvals/{approvalId} {
+      allow read: if isActive();
+      allow create: if isActive() && request.resource.data.requesterUid == request.auth.uid;
+      allow update: if isActive();
+    }
+
+    match /payments/{paymentId} {
+      allow read, write: if isFinance();
+    }
+
+    match /audit/{logId} {
+      allow read: if isAdmin();
+      allow create: if isActive();
+    }
+  }
+}

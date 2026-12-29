@@ -1,0 +1,424 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../demo";
+@source "../adapters/*.tsx";
+
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulGothic-Light.otf")
+    format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulGothic-Regular.otf")
+    format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulGothic";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulGothic-Bold.otf")
+    format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Light.otf")
+    format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Regular.otf")
+    format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulMyungjo";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulMyungjo-Bold.otf")
+    format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulScript-Light.otf")
+    format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulScript-Regular.otf")
+    format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "KimjungchulScript";
+  src: url("../font/Kimjungchul_Font/otf/KimjungchulScript-Bold.otf")
+    format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --hanabok-font-family:
+    "KimjungchulGothic", "Pretendard", "Noto Sans KR", "Malgun Gothic",
+    -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+
+  html {
+    font-size: 16px;
+    font-family: var(--hanabok-font-family);
+  }
+}
+@theme {
+  --color-forest: #163b70;
+  --color-paper: #fff7eb;
+  --color-marigold: #f49a32;
+  --color-indigo-50: #eff5fd;
+  --color-indigo-100: #dceafa;
+  --color-indigo-200: #bdd7f5;
+  --color-indigo-300: #90baf0;
+  --color-indigo-400: #6094d6;
+  --color-indigo-500: #3875bd;
+  --color-indigo-600: #245b9e;
+  --color-indigo-700: #1d4a83;
+  --color-indigo-800: #173f72;
+  --color-indigo-900: #163b70;
+  --color-indigo-950: #102949;
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #edf1f6;
+  --color-slate-200: #dfe5ed;
+  --color-slate-300: #c3cedd;
+  --color-slate-500: #57697f;
+  --color-slate-600: #45586f;
+  --color-slate-700: #344760;
+  --color-slate-800: #213751;
+  --color-slate-900: #12263e;
+}
+@layer base {
+  body {
+    font-family: var(--hanabok-font-family);
+    letter-spacing: -0.02em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.04em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+}
+.approval-nav a {
+  min-height: 44px;
+}
+.approval-list h3 {
+  color: var(--color-forest);
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--color-indigo-100);
+}
+.approval-list li {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.approval-nav {
+  background: white;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--color-slate-200);
+}
+@layer base {
+  input,
+  select,
+  textarea {
+    min-width: 0;
+    max-width: 100%;
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+}
+.hb-header {
+  color: white;
+  background: #65694e;
+}
+.hb-utility,
+.hb-menu {
+  padding: 0 max(1rem, (100% - 70rem)/2);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+}
+.hb-utility {
+  min-height: 42px;
+  font-size: 13px;
+  padding-block: 6px;
+}
+.hb-utility p,
+.hb-brand {
+  margin-right: auto;
+}
+.hb-utility select {
+  margin-left: 4px;
+}
+.hb-utility :focus-visible {
+  outline-color: white;
+}
+.hb-menu {
+  min-height: 80px;
+  color: #112e52;
+  background: white;
+  border-bottom: 1px solid #e2e6eb;
+}
+.hb-brand,
+.hb-menu nav,
+.hb-menu nav a {
+  display: flex;
+  align-items: center;
+}
+.hb-brand {
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 700;
+}
+.hb-brand-logo {
+  height: 54px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.hb-menu nav {
+  gap: clamp(16px, 4vw, 64px);
+  font-size: 17px;
+}
+.hb-menu nav a {
+  min-height: 44px;
+  justify-content: center;
+}
+.hb-menu a:hover,
+.hb-menu [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
+}
+.hb-menu [aria-current] {
+  font-weight: 700;
+}
+.hb-menu nav a:last-child {
+  padding: 0 22px;
+  background: #163b70;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
+.hb-menu nav a:last-child:hover {
+  background: #255791;
+}
+.hb-home {
+  background: white;
+  padding-bottom: 48px;
+}
+.hb-hero {
+  text-align: center;
+  color: #542d25;
+  padding: 30px 16px;
+  background: radial-gradient(
+    ellipse 54% 240% at 50% 54%,
+    #fffcf7,
+    #f2e5dd 59.9%,
+    #f4dadd 60%,
+    #eac2c9 67.9%,
+    #dfa3b0 68%,
+    #cf8294 77.9%,
+    #853148 78%,
+    #591324
+  );
+}
+.hb-hero svg {
+  margin: auto;
+}
+.hb-hero h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  margin: 10px 0 3px;
+}
+.hb-hero p {
+  min-height: 1.5em;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.hb-totals,
+.hb-finance {
+  width: min(70rem, 100% - 2rem);
+  margin-inline: auto;
+}
+.hb-totals {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+.hb-totals div {
+  grid-column: span 3;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.hb-totals dd {
+  font-weight: 700;
+}
+.hb-totals div:nth-child(-n + 3) {
+  grid-column: span 2;
+  display: block;
+  padding: 20px 22px;
+  color: white;
+  font-size: 16px;
+  background: #107f70
+    radial-gradient(
+      circle at 100% 110%,
+      transparent 20%,
+      #ffffff38 20% 22%,
+      transparent 22% 25%,
+      #ffffff38 25% 27%,
+      transparent 27% 30%,
+      #ffffff38 30% 32%,
+      #ffffff12 32% 48%,
+      transparent 48%
+    );
+}
+.hb-totals div:nth-child(2) {
+  background: #265fa4
+    linear-gradient(
+      135deg,
+      transparent 64%,
+      #ffffff29 64% 73%,
+      transparent 73% 84%,
+      #ffffff30 84%
+    );
+}
+.hb-totals div:nth-child(3) {
+  background: #bb4055
+    repeating-linear-gradient(30deg, transparent 0 23px, #ffffff30 23px 47px)
+    right bottom/36% 75% no-repeat;
+}
+.hb-totals div:nth-child(-n + 3) dd {
+  font-size: clamp(22px, 2.3vw, 32px);
+  margin-top: 6px;
+}
+.hb-totals div:last-child {
+  border-left: 1px solid var(--color-slate-200);
+}
+.hb-finance thead {
+  background: var(--color-slate-50);
+}
+.hb-finance :is(th, td) {
+  padding: 12px 8px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .hb-utility,
+  .hb-menu {
+    justify-content: center;
+    gap: 6px 10px;
+  }
+  .hb-utility p,
+  .hb-brand {
+    margin-right: 0;
+  }
+  .hb-brand-logo {
+    height: 46px;
+  }
+  .hb-utility p {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+  }
+  .hb-menu {
+    padding: 8px;
+    flex-direction: column;
+  }
+  .hb-menu nav {
+    width: 100%;
+    justify-content: space-evenly;
+    gap: 2px;
+    font-size: 14px;
+  }
+  .hb-menu nav a:last-child {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .hb-hero {
+    padding: 18px 16%;
+    background-size: 130% 100%;
+    background-position: center;
+  }
+  .hb-hero svg {
+    height: 46px;
+  }
+  .hb-hero p {
+    font-size: 14px;
+  }
+  .hb-totals {
+    gap: 8px;
+  }
+  .hb-totals div:nth-child(-n + 3) {
+    grid-column: span 6;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+  .hb-totals dt {
+    flex-shrink: 0;
+  }
+  .hb-totals div:nth-child(-n + 3) dd {
+    font-size: 20px;
+    margin: 0;
+  }
+  .hb-totals div:nth-child(n + 4) {
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+  }
+}

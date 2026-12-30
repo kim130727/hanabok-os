@@ -1,0 +1,133 @@
+[
+  {
+    "command": {
+      "version": "0.1.0",
+      "requestId": "req0",
+      "tool": "office.preview_fields",
+      "input": {
+        "templateId": "report",
+        "templateVersion": "v3",
+        "fields": [
+          {
+            "key": "subject",
+            "value": "교육부 활동 보고"
+          }
+        ]
+      }
+    },
+    "result": {
+      "version": "0.1.0",
+      "requestId": "req0",
+      "tool": "office.preview_fields",
+      "status": "succeeded",
+      "output": {
+        "previewId": "pv1",
+        "fieldCount": 1
+      }
+    }
+  },
+  {
+    "command": {
+      "version": "0.1.0",
+      "requestId": "req1",
+      "tool": "office.build_copy",
+      "input": {
+        "previewId": "pv1",
+        "title": "교육부 보고서 사본"
+      }
+    },
+    "result": {
+      "version": "0.1.0",
+      "requestId": "req1",
+      "tool": "office.build_copy",
+      "status": "succeeded",
+      "output": {
+        "artifactId": "doc1",
+        "byteLength": 8192
+      }
+    }
+  },
+  {
+    "command": {
+      "version": "0.1.0",
+      "requestId": "req2",
+      "tool": "erp.preview_expense",
+      "input": {
+        "budgetVersionId": 7,
+        "departmentId": 3,
+        "title": "교재비",
+        "lines": [
+          {
+            "budgetLineId": 101,
+            "amountKrw": 200000
+          },
+          {
+            "budgetLineId": 102,
+            "amountKrw": 150000
+          }
+        ]
+      }
+    },
+    "result": {
+      "version": "0.1.0",
+      "requestId": "req2",
+      "tool": "erp.preview_expense",
+      "status": "succeeded",
+      "output": {
+        "totalKrw": 350000,
+        "lineCount": 2
+      }
+    }
+  },
+  {
+    "command": {
+      "version": "0.1.0",
+      "requestId": "req3",
+      "tool": "members.inspect_import",
+      "input": {
+        "fileRef": "file1"
+      }
+    },
+    "result": {
+      "version": "0.1.0",
+      "requestId": "req3",
+      "tool": "members.inspect_import",
+      "status": "succeeded",
+      "output": {
+        "batchId": "b1",
+        "batchVersion": "v1",
+        "total": 4,
+        "valid": 2,
+        "duplicate": 1,
+        "invalid": 1
+      }
+    }
+  },
+  {
+    "command": {
+      "version": "0.1.0",
+      "requestId": "req4",
+      "tool": "members.apply_import",
+      "input": {
+        "batchId": "b1",
+        "batchVersion": "v1",
+        "rowIds": [
+          "r1",
+          "r2"
+        ]
+      },
+      "approvalRef": "approval1",
+      "idempotencyKey": "apply1"
+    },
+    "result": {
+      "version": "0.1.0",
+      "requestId": "req4",
+      "tool": "members.apply_import",
+      "status": "succeeded",
+      "output": {
+        "receiptId": "rec1",
+        "created": 2
+      }
+    }
+  }
+]

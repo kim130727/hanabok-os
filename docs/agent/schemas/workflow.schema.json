@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hanabok Workflow 0.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "0.1.0"
+    },
+    "workflowId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "steps": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": "office.preview_fields"
+        },
+        {
+          "const": "office.build_copy"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "required": [
+    "version",
+    "workflowId",
+    "steps"
+  ]
+}

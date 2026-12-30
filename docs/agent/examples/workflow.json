@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "workflowId": "docx_copy",
+  "steps": [
+    "office.preview_fields",
+    "office.build_copy"
+  ]
+}

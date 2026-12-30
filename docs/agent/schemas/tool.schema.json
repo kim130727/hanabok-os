@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hanabok Tool 0.1.0",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "office.preview_fields"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "owner": {
+          "const": "office"
+        },
+        "runtime": {
+          "const": "web"
+        },
+        "effect": {
+          "const": "preview"
+        },
+        "permission": {
+          "const": "office.read"
+        },
+        "requiresConfirmation": {
+          "const": false
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "runtime",
+        "effect",
+        "permission",
+        "requiresConfirmation",
+        "enabled"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "office.build_copy"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "owner": {
+          "const": "office"
+        },
+        "runtime": {
+          "const": "web"
+        },
+        "effect": {
+          "const": "local"
+        },
+        "permission": {
+          "const": "office.edit"
+        },
+        "requiresConfirmation": {
+          "const": false
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "runtime",
+        "effect",
+        "permission",
+        "requiresConfirmation",
+        "enabled"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "erp.preview_expense"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "owner": {
+          "const": "erp"
+        },
+        "runtime": {
+          "const": "web"
+        },
+        "effect": {
+          "const": "preview"
+        },
+        "permission": {
+          "const": "erp.draft"
+        },
+        "requiresConfirmation": {
+          "const": false
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "runtime",
+        "effect",
+        "permission",
+        "requiresConfirmation",
+        "enabled"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "members.inspect_import"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "owner": {
+          "const": "members"
+        },
+        "runtime": {
+          "const": "server"
+        },
+        "effect": {
+          "const": "preview"
+        },
+        "permission": {
+          "const": "members.import"
+        },
+        "requiresConfirmation": {
+          "const": false
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "runtime",
+        "effect",
+        "permission",
+        "requiresConfirmation",
+        "enabled"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "members.apply_import"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "owner": {
+          "const": "members"
+        },
+        "runtime": {
+          "const": "server"
+        },
+        "effect": {
+          "const": "write"
+        },
+        "permission": {
+          "const": "members.import"
+        },
+        "requiresConfirmation": {
+          "const": true
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "runtime",
+        "effect",
+        "permission",
+        "requiresConfirmation",
+        "enabled"
+      ]
+    }
+  ]
+}

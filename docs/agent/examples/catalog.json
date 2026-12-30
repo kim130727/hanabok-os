@@ -1,0 +1,52 @@
+[
+  {
+    "name": "office.preview_fields",
+    "version": "0.1.0",
+    "owner": "office",
+    "runtime": "web",
+    "effect": "preview",
+    "permission": "office.read",
+    "requiresConfirmation": false,
+    "enabled": false
+  },
+  {
+    "name": "office.build_copy",
+    "version": "0.1.0",
+    "owner": "office",
+    "runtime": "web",
+    "effect": "local",
+    "permission": "office.edit",
+    "requiresConfirmation": false,
+    "enabled": false
+  },
+  {
+    "name": "erp.preview_expense",
+    "version": "0.1.0",
+    "owner": "erp",
+    "runtime": "web",
+    "effect": "preview",
+    "permission": "erp.draft",
+    "requiresConfirmation": false,
+    "enabled": false
+  },
+  {
+    "name": "members.inspect_import",
+    "version": "0.1.0",
+    "owner": "members",
+    "runtime": "server",
+    "effect": "preview",
+    "permission": "members.import",
+    "requiresConfirmation": false,
+    "enabled": false
+  },
+  {
+    "name": "members.apply_import",
+    "version": "0.1.0",
+    "owner": "members",
+    "runtime": "server",
+    "effect": "write",
+    "permission": "members.import",
+    "requiresConfirmation": true,
+    "enabled": false
+  }
+]

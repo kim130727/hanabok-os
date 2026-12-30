@@ -1,0 +1,3001 @@
+﻿feature_id,title,contract_status,capability,read,edit,write,render,verified,contract_path
+DOCX-001,문자 입력,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-001.json
+DOCX-002,문자 삭제,no-contract,,,,,,,
+DOCX-003,문단 분리,no-contract,,,,,,,
+DOCX-004,소프트 줄바꿈,no-contract,,,,,,,
+DOCX-005,텍스트 범위 선택,no-contract,,,,,,,
+DOCX-006,단어 선택,no-contract,,,,,,,
+DOCX-007,전체 선택,no-contract,,,,,,,
+DOCX-008,다중 문단 선택,no-contract,,,,,,,
+DOCX-009,커서 키 이동,no-contract,,,,,,,
+DOCX-010,덮어쓰기 편집,no-contract,,,,,,,
+DOCX-011,글꼴 선택,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-011.json
+DOCX-012,글자 크기,no-contract,,,,,,,
+DOCX-013,굵게,no-contract,,,,,,,
+DOCX-014,기울임,no-contract,,,,,,,
+DOCX-015,밑줄,no-contract,,,,,,,
+DOCX-016,취소선,no-contract,,,,,,,
+DOCX-017,위 첨자,no-contract,,,,,,,
+DOCX-018,아래 첨자,no-contract,,,,,,,
+DOCX-019,글자색,no-contract,,,,,,,
+DOCX-020,형광펜,no-contract,,,,,,,
+DOCX-021,문자 간격,roundtrip-tested,adapter,True,False,True,True,False,specs/docx/DOCX-021.json
+DOCX-022,문자 위치,no-contract,,,,,,,
+DOCX-023,문자 장평,no-contract,,,,,,,
+DOCX-024,대문자 변환,no-contract,,,,,,,
+DOCX-025,작은 대문자,no-contract,,,,,,,
+DOCX-026,숨김 텍스트,no-contract,,,,,,,
+DOCX-027,동아시아 글꼴,no-contract,,,,,,,
+DOCX-028,한글 IME 조합,no-contract,,,,,,,
+DOCX-029,문장 기호 금칙,no-contract,,,,,,,
+DOCX-030,글꼴 대체,no-contract,,,,,,,
+DOCX-031,왼쪽 정렬,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-031.json
+DOCX-032,가운데 정렬,no-contract,,,,,,,
+DOCX-033,오른쪽 정렬,no-contract,,,,,,,
+DOCX-034,양쪽 정렬,no-contract,,,,,,,
+DOCX-035,분산 정렬,no-contract,,,,,,,
+DOCX-036,첫 줄 들여쓰기,no-contract,,,,,,,
+DOCX-037,내어쓰기,no-contract,,,,,,,
+DOCX-038,좌우 들여쓰기,no-contract,,,,,,,
+DOCX-039,문단 앞뒤 간격,no-contract,,,,,,,
+DOCX-040,줄 간격,no-contract,,,,,,,
+DOCX-041,왼쪽 탭,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-041.json
+DOCX-042,오른쪽 탭,no-contract,,,,,,,
+DOCX-043,가운데 탭,no-contract,,,,,,,
+DOCX-044,소수점 탭,no-contract,,,,,,,
+DOCX-045,탭 채움선,no-contract,,,,,,,
+DOCX-046,다음 문단과 묶기,no-contract,,,,,,,
+DOCX-047,문단 줄 묶기,no-contract,,,,,,,
+DOCX-048,외톨이 줄 제어,no-contract,,,,,,,
+DOCX-049,문단 앞 페이지 나눔,no-contract,,,,,,,
+DOCX-050,문단 테두리와 음영,no-contract,,,,,,,
+DOCX-051,기본 본문 스타일,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-051.json
+DOCX-052,제목 스타일,no-contract,,,,,,,
+DOCX-053,문자 스타일,no-contract,,,,,,,
+DOCX-054,문단 스타일 생성,no-contract,,,,,,,
+DOCX-055,스타일 수정,no-contract,,,,,,,
+DOCX-056,기반 스타일 상속,no-contract,,,,,,,
+DOCX-057,다음 문단 스타일,no-contract,,,,,,,
+DOCX-058,스타일 삭제,no-contract,,,,,,,
+DOCX-059,직접 서식 지우기,no-contract,,,,,,,
+DOCX-060,스타일 가져오기,no-contract,,,,,,,
+DOCX-061,글머리 기호,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-061.json
+DOCX-062,번호 매기기,no-contract,,,,,,,
+DOCX-063,다단계 목록,no-contract,,,,,,,
+DOCX-064,번호 재시작,no-contract,,,,,,,
+DOCX-065,이전 목록 계속,no-contract,,,,,,,
+DOCX-066,수준 올리기,no-contract,,,,,,,
+DOCX-067,수준 내리기,no-contract,,,,,,,
+DOCX-068,번호 형식 편집,no-contract,,,,,,,
+DOCX-069,목록 기호 글꼴,no-contract,,,,,,,
+DOCX-070,목록 해제,no-contract,,,,,,,
+DOCX-071,용지 규격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-071.json
+DOCX-072,사용자 용지,no-contract,,,,,,,
+DOCX-073,용지 방향,no-contract,,,,,,,
+DOCX-074,상하 여백,no-contract,,,,,,,
+DOCX-075,좌우 여백,no-contract,,,,,,,
+DOCX-076,제본 여백,no-contract,,,,,,,
+DOCX-077,대칭 여백,no-contract,,,,,,,
+DOCX-078,페이지 나누기,no-contract,,,,,,,
+DOCX-079,페이지 테두리,no-contract,,,,,,,
+DOCX-080,페이지 배경,no-contract,,,,,,,
+DOCX-081,다음 페이지 구역,no-contract,,,,,,,
+DOCX-082,연속 구역,no-contract,,,,,,,
+DOCX-083,홀수 페이지 구역,no-contract,,,,,,,
+DOCX-084,짝수 페이지 구역,no-contract,,,,,,,
+DOCX-085,구역 삭제,no-contract,,,,,,,
+DOCX-086,구역별 방향,no-contract,,,,,,,
+DOCX-087,다단 설정,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-087.json
+DOCX-088,비균등 단,no-contract,,,,,,,
+DOCX-089,단 나누기,no-contract,,,,,,,
+DOCX-090,단 구분선,no-contract,,,,,,,
+DOCX-091,머리글 삽입,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-091.json
+DOCX-092,바닥글 삽입,no-contract,,,,,,,
+DOCX-093,첫 페이지 다르게,no-contract,,,,,,,
+DOCX-094,홀짝 다르게,no-contract,,,,,,,
+DOCX-095,이전 구역 연결,no-contract,,,,,,,
+DOCX-096,연결 해제,no-contract,,,,,,,
+DOCX-097,페이지 번호,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-097.json
+DOCX-098,총 페이지 수,no-contract,,,,,,,
+DOCX-099,번호 시작값,no-contract,,,,,,,
+DOCX-100,머리글 거리,no-contract,,,,,,,
+DOCX-101,표 삽입,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-101.json
+DOCX-102,행 위 삽입,no-contract,,,,,,,
+DOCX-103,행 아래 삽입,no-contract,,,,,,,
+DOCX-104,열 왼쪽 삽입,no-contract,,,,,,,
+DOCX-105,열 오른쪽 삽입,no-contract,,,,,,,
+DOCX-106,행 삭제,no-contract,,,,,,,
+DOCX-107,열 삭제,no-contract,,,,,,,
+DOCX-108,표 삭제,no-contract,,,,,,,
+DOCX-109,셀 가로 병합,no-contract,,,,,,,
+DOCX-110,셀 세로 병합,no-contract,,,,,,,
+DOCX-111,셀 분할,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-111.json
+DOCX-112,열 너비 변경,no-contract,,,,,,,
+DOCX-113,행 높이 변경,no-contract,,,,,,,
+DOCX-114,표 자동 맞춤,no-contract,,,,,,,
+DOCX-115,표 전체 폭,no-contract,,,,,,,
+DOCX-116,셀 여백,no-contract,,,,,,,
+DOCX-117,수직 정렬,no-contract,,,,,,,
+DOCX-118,셀 텍스트 방향,no-contract,,,,,,,
+DOCX-119,표 정렬,no-contract,,,,,,,
+DOCX-120,표 이동,no-contract,,,,,,,
+DOCX-121,셀 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-121.json
+DOCX-122,표 외곽 테두리,no-contract,,,,,,,
+DOCX-123,내부 테두리,no-contract,,,,,,,
+DOCX-124,셀 채우기,no-contract,,,,,,,
+DOCX-125,표 스타일,no-contract,,,,,,,
+DOCX-126,줄무늬 행,no-contract,,,,,,,
+DOCX-127,첫 행 강조,no-contract,,,,,,,
+DOCX-128,머리행 반복,no-contract,,,,,,,
+DOCX-129,행 페이지 분할,no-contract,,,,,,,
+DOCX-130,표 중첩,no-contract,,,,,,,
+DOCX-131,그림 삽입,implemented,native,True,True,True,True,False,specs/docx/DOCX-131.json
+DOCX-132,그림 크기 변경,no-contract,,,,,,,
+DOCX-133,비율 잠금,no-contract,,,,,,,
+DOCX-134,회전,no-contract,,,,,,,
+DOCX-135,그림 자르기,no-contract,,,,,,,
+DOCX-136,인라인 배치,no-contract,,,,,,,
+DOCX-137,사각형 감싸기,no-contract,,,,,,,
+DOCX-138,밀착 감싸기,no-contract,,,,,,,
+DOCX-139,글 앞 배치,no-contract,,,,,,,
+DOCX-140,글 뒤 배치,no-contract,,,,,,,
+DOCX-141,앵커 이동,preserve-only,extend-engine,True,False,True,True,False,specs/docx/DOCX-141.json
+DOCX-142,절대 위치,no-contract,,,,,,,
+DOCX-143,그림 대체,no-contract,,,,,,,
+DOCX-144,그림 테두리,no-contract,,,,,,,
+DOCX-145,그림 투명도,no-contract,,,,,,,
+DOCX-146,그림 그림자,no-contract,,,,,,,
+DOCX-147,개체 대체 텍스트,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-147.json
+DOCX-148,텍스트 상자,no-contract,,,,,,,
+DOCX-149,기본 도형 삽입,no-contract,,,,,,,
+DOCX-150,도형 채우기와 윤곽,no-contract,,,,,,,
+DOCX-151,외부 링크,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-151.json
+DOCX-152,내부 링크,no-contract,,,,,,,
+DOCX-153,북마크 생성,no-contract,,,,,,,
+DOCX-154,북마크 이동,no-contract,,,,,,,
+DOCX-155,링크 수정,no-contract,,,,,,,
+DOCX-156,링크 제거,no-contract,,,,,,,
+DOCX-157,상호 참조,no-contract,,,,,,,
+DOCX-158,캡션 삽입,no-contract,,,,,,,
+DOCX-159,캡션 번호 갱신,no-contract,,,,,,,
+DOCX-160,그림 목차,no-contract,,,,,,,
+DOCX-161,자동 목차 생성,implemented,native,True,True,True,True,False,specs/docx/DOCX-161.json
+DOCX-162,목차 수준 제한,no-contract,,,,,,,
+DOCX-163,목차 페이지 번호,no-contract,,,,,,,
+DOCX-164,목차 하이퍼링크,no-contract,,,,,,,
+DOCX-165,목차 새로고침,no-contract,,,,,,,
+DOCX-166,개요 탐색,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-166.json
+DOCX-167,제목 이동,no-contract,,,,,,,
+DOCX-168,문서 지도 접기,no-contract,,,,,,,
+DOCX-169,찾기,no-contract,,,,,,,
+DOCX-170,바꾸기,no-contract,,,,,,,
+DOCX-171,각주 삽입,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-171.json
+DOCX-172,미주 삽입,no-contract,,,,,,,
+DOCX-173,각주 번호 형식,no-contract,,,,,,,
+DOCX-174,미주 번호 형식,no-contract,,,,,,,
+DOCX-175,각주 재시작,no-contract,,,,,,,
+DOCX-176,미주 위치,no-contract,,,,,,,
+DOCX-177,각주 편집,no-contract,,,,,,,
+DOCX-178,미주 편집,no-contract,,,,,,,
+DOCX-179,각주 삭제,no-contract,,,,,,,
+DOCX-180,각주·미주 변환,no-contract,,,,,,,
+DOCX-181,날짜 필드,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-181.json
+DOCX-182,시간 필드,no-contract,,,,,,,
+DOCX-183,문서 제목 필드,no-contract,,,,,,,
+DOCX-184,작성자 필드,no-contract,,,,,,,
+DOCX-185,파일명 필드,no-contract,,,,,,,
+DOCX-186,순번 필드,no-contract,,,,,,,
+DOCX-187,필드 코드 보기,no-contract,,,,,,,
+DOCX-188,필드 잠금,no-contract,,,,,,,
+DOCX-189,필드 결과 갱신,no-contract,,,,,,,
+DOCX-190,필드 연결 해제,no-contract,,,,,,,
+DOCX-191,댓글 삽입,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-191.json
+DOCX-192,댓글 내용 수정,no-contract,,,,,,,
+DOCX-193,댓글 삭제,no-contract,,,,,,,
+DOCX-194,댓글 답글,no-contract,,,,,,,
+DOCX-195,댓글 해결,no-contract,,,,,,,
+DOCX-196,댓글 재열기,no-contract,,,,,,,
+DOCX-197,댓글 탐색,no-contract,,,,,,,
+DOCX-198,작성자 표시,no-contract,,,,,,,
+DOCX-199,댓글 필터,no-contract,,,,,,,
+DOCX-200,댓글 범위 수정,no-contract,,,,,,,
+DOCX-201,변경 추적 토글,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-201.json
+DOCX-202,삽입 추적,no-contract,,,,,,,
+DOCX-203,삭제 추적,no-contract,,,,,,,
+DOCX-204,서식 변경 추적,no-contract,,,,,,,
+DOCX-205,이동 추적,no-contract,,,,,,,
+DOCX-206,개별 변경 승인,no-contract,,,,,,,
+DOCX-207,개별 변경 거부,no-contract,,,,,,,
+DOCX-208,모든 변경 승인,no-contract,,,,,,,
+DOCX-209,모든 변경 거부,no-contract,,,,,,,
+DOCX-210,검토 표시 전환,no-contract,,,,,,,
+DOCX-211,일반 텍스트 컨트롤,preserve-only,native,True,False,True,True,False,specs/docx/DOCX-211.json
+DOCX-212,서식 있는 텍스트 컨트롤,no-contract,,,,,,,
+DOCX-213,드롭다운 컨트롤,no-contract,,,,,,,
+DOCX-214,콤보박스 컨트롤,no-contract,,,,,,,
+DOCX-215,날짜 컨트롤,no-contract,,,,,,,
+DOCX-216,체크박스 컨트롤,no-contract,,,,,,,
+DOCX-217,그림 컨트롤,no-contract,,,,,,,
+DOCX-218,컨트롤 제목 및 태그,no-contract,,,,,,,
+DOCX-219,컨트롤 잠금,no-contract,,,,,,,
+DOCX-220,XML 데이터 바인딩,no-contract,,,,,,,
+DOCX-221,템플릿에서 생성,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-221.json
+DOCX-222,병합 데이터 지정,no-contract,,,,,,,
+DOCX-223,병합 필드 삽입,no-contract,,,,,,,
+DOCX-224,레코드 미리보기,no-contract,,,,,,,
+DOCX-225,레코드 필터,no-contract,,,,,,,
+DOCX-226,병합 결과 생성,no-contract,,,,,,,
+DOCX-227,레이블 출력,no-contract,,,,,,,
+DOCX-228,봉투 출력,no-contract,,,,,,,
+DOCX-229,반복 구역 채우기,no-contract,,,,,,,
+DOCX-230,템플릿 유효성 검사,no-contract,,,,,,,
+DOCX-231,기호 삽입,unit-tested,adapter,True,False,True,True,False,specs/docx/DOCX-231.json
+DOCX-232,수식 입력,no-contract,,,,,,,
+DOCX-233,분수 수식,no-contract,,,,,,,
+DOCX-234,근호 수식,no-contract,,,,,,,
+DOCX-235,행렬 수식,no-contract,,,,,,,
+DOCX-236,위아래 첨자 수식,no-contract,,,,,,,
+DOCX-237,루비 문자,no-contract,,,,,,,
+DOCX-238,드롭캡,no-contract,,,,,,,
+DOCX-239,워터마크,no-contract,,,,,,,
+DOCX-240,차트 포함,no-contract,,,,,,,
+DOCX-241,페이지 레이아웃 보기,no-contract,,,,,,,
+DOCX-242,연속 읽기 보기,no-contract,,,,,,,
+DOCX-243,확대 축소,no-contract,,,,,,,
+DOCX-244,눈금자,no-contract,,,,,,,
+DOCX-245,서식 기호 보기,no-contract,,,,,,,
+DOCX-246,단어 수,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-246.json
+DOCX-247,문자 수,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-247.json
+DOCX-248,맞춤법 제안,no-contract,,,,,,,
+DOCX-249,페이지 위치 탐색,no-contract,,,,,,,
+DOCX-250,문서 비교,unit-tested,adapter,True,False,False,False,False,specs/docx/DOCX-250.json
+DOCX-251,한글 완성형,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-251.json
+DOCX-252,한글 자모 결합,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-252.json
+DOCX-253,이모지 ZWJ,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-253.json
+DOCX-254,이모지 피부톤,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-254.json
+DOCX-255,서로게이트 쌍,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-255.json
+DOCX-256,결합 악센트,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-256.json
+DOCX-257,한글·영문 혼합,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-257.json
+DOCX-258,탭 문자,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-258.json
+DOCX-259,줄 끝 공백,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-259.json
+DOCX-260,연속 공백,unit-tested,native,True,True,True,True,False,specs/docx/DOCX-260.json
+DOCX-261,조합 시작,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-261.json
+DOCX-262,조합 업데이트,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-262.json
+DOCX-263,조합 확정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-263.json
+DOCX-264,조합 취소,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-264.json
+DOCX-265,조합 중 방향키,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-265.json
+DOCX-266,조합 중 백스페이스,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-266.json
+DOCX-267,선택 영역 조합 치환,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-267.json
+DOCX-268,표 셀 조합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-268.json
+DOCX-269,머리글 조합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-269.json
+DOCX-270,텍스트 상자 조합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-270.json
+DOCX-271,RTL 문단,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-271.json
+DOCX-272,RTL 런,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-272.json
+DOCX-273,아랍어 혼합 숫자,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-273.json
+DOCX-274,히브리어 혼합 라틴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-274.json
+DOCX-275,동아시아 세로쓰기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-275.json
+DOCX-276,세로쓰기 라틴 회전,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-276.json
+DOCX-277,미러링 괄호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-277.json
+DOCX-278,양방향 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-278.json
+DOCX-279,양방향 목록,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-279.json
+DOCX-280,방향 전환 내보내기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-280.json
+DOCX-281,단일 밑줄 렌더,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-281.json
+DOCX-282,단어만 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-282.json
+DOCX-283,이중 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-283.json
+DOCX-284,굵은 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-284.json
+DOCX-285,점선 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-285.json
+DOCX-286,긴 파선 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-286.json
+DOCX-287,물결 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-287.json
+DOCX-288,이중 물결 밑줄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-288.json
+DOCX-289,밑줄 테마색,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-289.json
+DOCX-290,혼합 밑줄 상태,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-290.json
+DOCX-291,ascii 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-291.json
+DOCX-292,hAnsi 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-292.json
+DOCX-293,eastAsia 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-293.json
+DOCX-294,cs 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-294.json
+DOCX-295,테마 major 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-295.json
+DOCX-296,테마 minor 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-296.json
+DOCX-297,복합 스크립트 크기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-297.json
+DOCX-298,복합 스크립트 굵게,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-298.json
+DOCX-299,복합 스크립트 기울임,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-299.json
+DOCX-300,글꼴 이름 별칭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-300.json
+DOCX-301,글자 압축 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-301.json
+DOCX-302,글자 확장 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-302.json
+DOCX-303,최소 커닝 크기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-303.json
+DOCX-304,좁은 장평,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-304.json
+DOCX-305,넓은 장평,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-305.json
+DOCX-306,기준선 양수 이동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-306.json
+DOCX-307,기준선 음수 이동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-307.json
+DOCX-308,런별 언어 태그,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-308.json
+DOCX-309,전각·반각 폭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-309.json
+DOCX-310,고급 문자 서식 지우기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-310.json
+DOCX-311,문단·문자 연결 스타일,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-311.json
+DOCX-312,표 스타일 연결,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-312.json
+DOCX-313,목록 스타일 연결,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-313.json
+DOCX-314,기본 문자 스타일,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-314.json
+DOCX-315,기본 표 스타일,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-315.json
+DOCX-316,스타일 순환 참조 거부,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-316.json
+DOCX-317,스타일 ID 이름 충돌,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-317.json
+DOCX-318,스타일 숨김 플래그,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-318.json
+DOCX-319,빠른 스타일 순서,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-319.json
+DOCX-320,사용 중 스타일 필터,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-320.json
+DOCX-321,기본 글자 크기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-321.json
+DOCX-322,기본 문단 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-322.json
+DOCX-323,기본 글꼴,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-323.json
+DOCX-324,기본 줄 높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-324.json
+DOCX-325,정의되지 않은 스타일 fallback,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-325.json
+DOCX-326,잠재 스타일 활성,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-326.json
+DOCX-327,스타일 목록 우선순위,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-327.json
+DOCX-328,스타일 잠금,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-328.json
+DOCX-329,서식 제한,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-329.json
+DOCX-330,스타일 갤러리 사용자 지정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-330.json
+DOCX-331,번호 1부터 시작,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-331.json
+DOCX-332,사용자 시작 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-332.json
+DOCX-333,상위 수준 재시작,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-333.json
+DOCX-334,다단계 법률 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-334.json
+DOCX-335,그림 글머리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-335.json
+DOCX-336,사용자 기호 글머리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-336.json
+DOCX-337,번호 접두사,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-337.json
+DOCX-338,번호 접미사,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-338.json
+DOCX-339,번호 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-339.json
+DOCX-340,목록 텍스트 탭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-340.json
+DOCX-341,같은 스타일 간격 억제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-341.json
+DOCX-342,자동 문단 앞 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-342.json
+DOCX-343,자동 문단 뒤 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-343.json
+DOCX-344,절대 줄 높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-344.json
+DOCX-345,최소 줄 높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-345.json
+DOCX-346,줄 간격 배수,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-346.json
+DOCX-347,문단 격자 맞춤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-347.json
+DOCX-348,라인 간격 예외,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-348.json
+DOCX-349,문단 음수 들여쓰기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-349.json
+DOCX-350,여백 내 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-350.json
+DOCX-351,사용자 탭 추가,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-351.json
+DOCX-352,탭 위치 수정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-352.json
+DOCX-353,개별 탭 삭제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-353.json
+DOCX-354,상속 탭 지우기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-354.json
+DOCX-355,기본 탭 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-355.json
+DOCX-356,막대 탭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-356.json
+DOCX-357,점 채움,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-357.json
+DOCX-358,파선 채움,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-358.json
+DOCX-359,밑줄 채움,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-359.json
+DOCX-360,소수점 기준 로캘,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-360.json
+DOCX-361,책 접기 여백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-361.json
+DOCX-362,제본 위치 우측,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-362.json
+DOCX-363,상단 제본,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-363.json
+DOCX-364,첫 장 별도 여백 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-364.json
+DOCX-365,문서 격자 문자 피치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-365.json
+DOCX-366,문서 격자 줄 피치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-366.json
+DOCX-367,세로 위 맞춤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-367.json
+DOCX-368,세로 가운데 맞춤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-368.json
+DOCX-369,세로 아래 맞춤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-369.json
+DOCX-370,세로 분산,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-370.json
+DOCX-371,전체 문서 줄 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-371.json
+DOCX-372,구역별 줄 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-372.json
+DOCX-373,페이지별 줄 번호 재시작,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-373.json
+DOCX-374,연속 줄 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-374.json
+DOCX-375,시작 번호 설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-375.json
+DOCX-376,번호 증가 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-376.json
+DOCX-377,본문과 번호 거리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-377.json
+DOCX-378,문단 줄 번호 숨기기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-378.json
+DOCX-379,줄 번호 인쇄,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-379.json
+DOCX-380,표 및 각주 제외 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-380.json
+DOCX-381,구역별 용지 크기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-381.json
+DOCX-382,구역별 여백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-382.json
+DOCX-383,구역별 제본 여백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-383.json
+DOCX-384,구역별 단 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-384.json
+DOCX-385,구역별 페이지 번호 형식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-385.json
+DOCX-386,로마자 페이지 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-386.json
+DOCX-387,장 번호 포함 쪽번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-387.json
+DOCX-388,구역별 세로 방향,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-388.json
+DOCX-389,연속 구역 단 균형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-389.json
+DOCX-390,구역 재배치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-390.json
+DOCX-391,머리글 이미지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-391.json
+DOCX-392,바닥글 표,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-392.json
+DOCX-393,머리글 필드,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-393.json
+DOCX-394,바닥글 탭 배치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-394.json
+DOCX-395,머리글 링크 변경,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-395.json
+DOCX-396,바닥글 링크 변경,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-396.json
+DOCX-397,첫 쪽 번호 숨김,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-397.json
+DOCX-398,홀수 머리글 이미지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-398.json
+DOCX-399,짝수 바닥글 문구,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-399.json
+DOCX-400,구역별 머리글 제거,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-400.json
+DOCX-401,혼합 폭 셀,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-401.json
+DOCX-402,백분율 셀 폭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-402.json
+DOCX-403,고정 셀 폭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-403.json
+DOCX-404,auto 셀 폭,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-404.json
+DOCX-405,표 폭 초과 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-405.json
+DOCX-406,행 높이 자동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-406.json
+DOCX-407,행 최소 높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-407.json
+DOCX-408,정확 행 높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-408.json
+DOCX-409,표 셀 간격,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-409.json
+DOCX-410,표 들여쓰기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-410.json
+DOCX-411,인라인 표,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-411.json
+DOCX-412,부동 표,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-412.json
+DOCX-413,표 텍스트 감싸기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-413.json
+DOCX-414,표 가로 절대 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-414.json
+DOCX-415,표 세로 절대 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-415.json
+DOCX-416,표 기준 페이지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-416.json
+DOCX-417,표 기준 여백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-417.json
+DOCX-418,표 겹침 방지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-418.json
+DOCX-419,표 앵커 이동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-419.json
+DOCX-420,표 옆 문단 흐름,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-420.json
+DOCX-421,위쪽 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-421.json
+DOCX-422,아래쪽 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-422.json
+DOCX-423,왼쪽 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-423.json
+DOCX-424,오른쪽 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-424.json
+DOCX-425,대각선 하향,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-425.json
+DOCX-426,대각선 상향,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-426.json
+DOCX-427,이중 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-427.json
+DOCX-428,점선 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-428.json
+DOCX-429,테마색 테두리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-429.json
+DOCX-430,인접 셀 테두리 충돌,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-430.json
+DOCX-431,첫 열 강조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-431.json
+DOCX-432,마지막 열 강조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-432.json
+DOCX-433,마지막 행 강조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-433.json
+DOCX-434,홀수 행 밴딩,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-434.json
+DOCX-435,짝수 행 밴딩,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-435.json
+DOCX-436,홀수 열 밴딩,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-436.json
+DOCX-437,짝수 열 밴딩,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-437.json
+DOCX-438,왼쪽 위 모서리 스타일,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-438.json
+DOCX-439,오른쪽 아래 모서리 스타일,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-439.json
+DOCX-440,밴드 크기 설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-440.json
+DOCX-441,행 복제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-441.json
+DOCX-442,열 복제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-442.json
+DOCX-443,셀 영역 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-443.json
+DOCX-444,행 전체 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-444.json
+DOCX-445,열 전체 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-445.json
+DOCX-446,표 전체 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-446.json
+DOCX-447,표 나누기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-447.json
+DOCX-448,표 결합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-448.json
+DOCX-449,텍스트를 표로 변환,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-449.json
+DOCX-450,표를 텍스트로 변환,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-450.json
+DOCX-451,표 행 텍스트 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-451.json
+DOCX-452,표 행 숫자 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-452.json
+DOCX-453,표 행 날짜 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-453.json
+DOCX-454,다중 열 키 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-454.json
+DOCX-455,표 헤더 제외 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-455.json
+DOCX-456,표에 수식 SUM,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-456.json
+DOCX-457,표에 수식 AVERAGE,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-457.json
+DOCX-458,표 수식 재계산,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-458.json
+DOCX-459,병합 셀 정렬 제한,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-459.json
+DOCX-460,표 셀 서식 복사,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-460.json
+DOCX-461,위아래 감싸기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-461.json
+DOCX-462,through 감싸기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-462.json
+DOCX-463,감싸기 좌측만,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-463.json
+DOCX-464,감싸기 우측만,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-464.json
+DOCX-465,큰 쪽 감싸기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-465.json
+DOCX-466,상단 감싸기 거리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-466.json
+DOCX-467,하단 감싸기 거리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-467.json
+DOCX-468,좌측 감싸기 거리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-468.json
+DOCX-469,우측 감싸기 거리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-469.json
+DOCX-470,감싸기 윤곽 편집,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-470.json
+DOCX-471,열 기준 가로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-471.json
+DOCX-472,페이지 기준 가로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-472.json
+DOCX-473,문자 기준 가로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-473.json
+DOCX-474,여백 기준 가로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-474.json
+DOCX-475,문단 기준 세로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-475.json
+DOCX-476,줄 기준 세로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-476.json
+DOCX-477,페이지 기준 세로 위치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-477.json
+DOCX-478,앵커 잠금,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-478.json
+DOCX-479,텍스트와 함께 이동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-479.json
+DOCX-480,페이지 위치 고정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-480.json
+DOCX-481,PNG 삽입,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-481.json
+DOCX-482,JPEG 삽입,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-482.json
+DOCX-483,GIF 정지 표현,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-483.json
+DOCX-484,SVG 지원 표현,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-484.json
+DOCX-485,EMF 보존 및 fallback,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-485.json
+DOCX-486,가로 반전,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-486.json
+DOCX-487,세로 반전,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-487.json
+DOCX-488,자르기 좌우 비율,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-488.json
+DOCX-489,자르기 상하 비율,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-489.json
+DOCX-490,그림 재설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-490.json
+DOCX-491,밝기 조정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-491.json
+DOCX-492,대비 조정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-492.json
+DOCX-493,회색조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-493.json
+DOCX-494,흑백 이미지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-494.json
+DOCX-495,색조 변경,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-495.json
+DOCX-496,외부 그림자,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-496.json
+DOCX-497,내부 그림자,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-497.json
+DOCX-498,광선 효과,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-498.json
+DOCX-499,부드러운 가장자리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-499.json
+DOCX-500,그림 스타일 프리셋,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-500.json
+DOCX-501,직선 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-501.json
+DOCX-502,둥근 사각형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-502.json
+DOCX-503,삼각형 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-503.json
+DOCX-504,마름모 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-504.json
+DOCX-505,말풍선 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-505.json
+DOCX-506,블록 화살표,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-506.json
+DOCX-507,자유형 경로,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-507.json
+DOCX-508,텍스트 상자 연결 보존,unit-tested,adapter,True,False,True,False,False,specs/docx/DOCX-508.json
+DOCX-509,텍스트 상자 수직 정렬,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-509.json
+DOCX-510,텍스트 상자 여백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-510.json
+DOCX-511,도형 다중 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-511.json
+DOCX-512,도형 그룹화,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-512.json
+DOCX-513,도형 그룹 해제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-513.json
+DOCX-514,앞으로 한 단계,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-514.json
+DOCX-515,뒤로 한 단계,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-515.json
+DOCX-516,맨 앞으로 배치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-516.json
+DOCX-517,맨 뒤로 배치,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-517.json
+DOCX-518,가로 정렬 다중 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-518.json
+DOCX-519,세로 정렬 다중 도형,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-519.json
+DOCX-520,선택 창 탐색,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-520.json
+DOCX-521,이메일 링크,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-521.json
+DOCX-522,파일 링크 안전 확인,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-522.json
+DOCX-523,페이지 내 제목 링크,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-523.json
+DOCX-524,북마크 이름 변경,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-524.json
+DOCX-525,북마크 삭제 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-525.json
+DOCX-526,북마크 중첩 범위,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-526.json
+DOCX-527,REF 텍스트,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-527.json
+DOCX-528,PAGEREF 쪽번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-528.json
+DOCX-529,NOTEREF 각주,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-529.json
+DOCX-530,상호 참조 대상 삭제 오류,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-530.json
+DOCX-531,DOCPROPERTY,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-531.json
+DOCX-532,FILENAME 경로 옵션,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-532.json
+DOCX-533,AUTHOR,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-533.json
+DOCX-534,TITLE,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-534.json
+DOCX-535,SUBJECT,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-535.json
+DOCX-536,SAVEDATE,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-536.json
+DOCX-537,CREATEDATE,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-537.json
+DOCX-538,PRINTDATE,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-538.json
+DOCX-539,SECTION,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-539.json
+DOCX-540,SECTIONPAGES,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-540.json
+DOCX-541,DOCPROPERTY 사용자 속성,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-541.json
+DOCX-542,IF 조건 필드,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-542.json
+DOCX-543,SEQ 재시작,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-543.json
+DOCX-544,STYLEREF 제목 참조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-544.json
+DOCX-545,LISTNUM 번호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-545.json
+DOCX-546,NUMWORDS 단어 수,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-546.json
+DOCX-547,NUMCHARS 문자 수,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-547.json
+DOCX-548,QUOTE 텍스트,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-548.json
+DOCX-549,HYPERLINK 필드,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-549.json
+DOCX-550,FORMULA 표 계산,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-550.json
+DOCX-551,목차 제목 포함,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-551.json
+DOCX-552,목차 사용자 스타일 매핑,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-552.json
+DOCX-553,목차 탭 채움선,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-553.json
+DOCX-554,목차 쪽번호 숨김,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-554.json
+DOCX-555,목차 레벨별 서식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-555.json
+DOCX-556,목차 일부 수준 갱신,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-556.json
+DOCX-557,목차 전체 갱신,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-557.json
+DOCX-558,목차 앞뒤 문단 유지,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-558.json
+DOCX-559,표 목차 생성,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-559.json
+DOCX-560,수동 목차 편집,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-560.json
+DOCX-561,색인 항목 표시,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-561.json
+DOCX-562,하위 색인 항목,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-562.json
+DOCX-563,교차 색인 참조,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-563.json
+DOCX-564,색인 페이지 범위,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-564.json
+DOCX-565,색인 알파벳 구분,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-565.json
+DOCX-566,색인 정렬 로캘,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-566.json
+DOCX-567,색인 생성,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-567.json
+DOCX-568,색인 새로고침,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-568.json
+DOCX-569,인용 원본 연결,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-569.json
+DOCX-570,참고문헌 목록 보존,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-570.json
+DOCX-571,각주 구분선,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-571.json
+DOCX-572,각주 연속 구분선,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-572.json
+DOCX-573,각주 이어짐 안내,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-573.json
+DOCX-574,본문 참조 위첨자,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-574.json
+DOCX-575,각주 번호 시작값,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-575.json
+DOCX-576,각주 사용자 기호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-576.json
+DOCX-577,미주 번호 시작값,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-577.json
+DOCX-578,미주 구분선,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-578.json
+DOCX-579,각주 긴 문단 분할,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-579.json
+DOCX-580,각주 존재 쪽 재조판,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-580.json
+DOCX-581,변경 추적 작성자 구분,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-581.json
+DOCX-582,변경 추적 타임스탬프,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-582.json
+DOCX-583,추적 표 행 삽입,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-583.json
+DOCX-584,추적 표 행 삭제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-584.json
+DOCX-585,추적 셀 병합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-585.json
+DOCX-586,추적 문단 나누기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-586.json
+DOCX-587,추적 문단 병합,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-587.json
+DOCX-588,추적 스타일 변경,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-588.json
+DOCX-589,특정 작성자 변경 필터,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-589.json
+DOCX-590,변경 목록 탐색,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-590.json
+DOCX-591,단일 삽입점 댓글,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-591.json
+DOCX-592,문자 범위 댓글,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-592.json
+DOCX-593,여러 문단 댓글,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-593.json
+DOCX-594,표 셀 댓글,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-594.json
+DOCX-595,댓글 중첩 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-595.json
+DOCX-596,댓글 앵커 문자 삭제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-596.json
+DOCX-597,댓글 작성자 변경 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-597.json
+DOCX-598,댓글 시간 표시,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-598.json
+DOCX-599,댓글 인쇄 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-599.json
+DOCX-600,댓글 미지원 확장 보존,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-600.json
+DOCX-601,컨트롤 placeholder,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-601.json
+DOCX-602,컨트롤 기본값,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-602.json
+DOCX-603,필수 입력 검사,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-603.json
+DOCX-604,길이 제한 제품 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-604.json
+DOCX-605,중복 태그 경고,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-605.json
+DOCX-606,읽기 전용 컨트롤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-606.json
+DOCX-607,컨트롤 내부만 편집,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-607.json
+DOCX-608,컨트롤 삭제 허용 설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-608.json
+DOCX-609,반복 섹션 컨트롤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-609.json
+DOCX-610,XML 매핑 누락 처리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-610.json
+DOCX-611,CSV 병합 소스,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-611.json
+DOCX-612,XLSX 병합 소스,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-612.json
+DOCX-613,빈 필드 처리,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-613.json
+DOCX-614,숫자 병합 형식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-614.json
+DOCX-615,날짜 병합 형식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-615.json
+DOCX-616,IF 병합 조건,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-616.json
+DOCX-617,NEXT 레코드 이동,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-617.json
+DOCX-618,병합 미리보기 탐색,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-618.json
+DOCX-619,병합 대상 제외,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-619.json
+DOCX-620,레코드별 파일 저장,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-620.json
+DOCX-621,서식 제한 보호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-621.json
+DOCX-622,읽기 전용 보호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-622.json
+DOCX-623,댓글만 허용 보호,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-623.json
+DOCX-624,추적 변경만 허용,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-624.json
+DOCX-625,양식 채우기 제한,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-625.json
+DOCX-626,편집 허용 영역,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-626.json
+DOCX-627,보호 문서 열기 경고,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-627.json
+DOCX-628,보호 속성 보존,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-628.json
+DOCX-629,지원 보호 해제 확인,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-629.json
+DOCX-630,보호된 콘텐츠 복사 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-630.json
+DOCX-631,적분 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-631.json
+DOCX-632,합계 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-632.json
+DOCX-633,곱 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-633.json
+DOCX-634,극한 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-634.json
+DOCX-635,로그 함수 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-635.json
+DOCX-636,삼각함수 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-636.json
+DOCX-637,괄호 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-637.json
+DOCX-638,악센트 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-638.json
+DOCX-639,연립 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-639.json
+DOCX-640,수식 배열 줄맞춤,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-640.json
+DOCX-641,상하 첨자 동시,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-641.json
+DOCX-642,좌측 첨자,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-642.json
+DOCX-643,벌어진 괄호 자동 크기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-643.json
+DOCX-644,수식 분수 선 없음,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-644.json
+DOCX-645,수식 누적 분수,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-645.json
+DOCX-646,수식 루트 차수 숨김,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-646.json
+DOCX-647,수식 텍스트 런,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-647.json
+DOCX-648,수식 스타일 정상·기울임,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-648.json
+DOCX-649,인라인 수식,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-649.json
+DOCX-650,독립 수식 문단,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-650.json
+DOCX-651,선택 문단 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-651.json
+DOCX-652,현재 쪽 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-652.json
+DOCX-653,쪽 범위 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-653.json
+DOCX-654,홀수 쪽 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-654.json
+DOCX-655,짝수 쪽 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-655.json
+DOCX-656,역순 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-656.json
+DOCX-657,한 장에 두 쪽,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-657.json
+DOCX-658,주석 포함 출력,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-658.json
+DOCX-659,숨김 텍스트 출력 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-659.json
+DOCX-660,배경 그림 출력 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-660.json
+DOCX-661,긴 단어 줄바꿈,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-661.json
+DOCX-662,긴 URL 줄바꿈,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-662.json
+DOCX-663,줄바꿈 불가 공백,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-663.json
+DOCX-664,줄바꿈 불가 하이픈,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-664.json
+DOCX-665,소프트 하이픈,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-665.json
+DOCX-666,한글 조사 줄바꿈,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-666.json
+DOCX-667,이미지 인라인 줄높이,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-667.json
+DOCX-668,표 다음 빈 문단,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-668.json
+DOCX-669,구역 끝 페이지 계산,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-669.json
+DOCX-670,빈 마지막 페이지 정책,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-670.json
+DOCX-671,문서 언어 지정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-671.json
+DOCX-672,선택 텍스트 언어 지정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-672.json
+DOCX-673,맞춤법 검사 제외,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-673.json
+DOCX-674,사용자 사전 추가,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-674.json
+DOCX-675,사용자 사전 제거,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-675.json
+DOCX-676,맞춤법 무시 1회,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-676.json
+DOCX-677,맞춤법 모두 무시,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-677.json
+DOCX-678,자동 고침 예외,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-678.json
+DOCX-679,스마트 따옴표 설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-679.json
+DOCX-680,대문자 자동 고침 설정,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-680.json
+DOCX-681,대소문자 구분 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-681.json
+DOCX-682,단어 전체 일치 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-682.json
+DOCX-683,와일드카드 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-683.json
+DOCX-684,문단 기호 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-684.json
+DOCX-685,탭 문자 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-685.json
+DOCX-686,서식 조건 찾기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-686.json
+DOCX-687,선택 영역 바꾸기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-687.json
+DOCX-688,모두 바꾸기 개수,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-688.json
+DOCX-689,머리글 찾기 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-689.json
+DOCX-690,각주 찾기 선택,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-690.json
+DOCX-691,DOCX 템플릿 열기,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-691.json
+DOCX-692,DOCM 실행 없이 읽기,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-692.json
+DOCX-693,DOCM 매크로 파트 보존 정책,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-693.json
+DOCX-694,RTF 가져오기 제한,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-694.json
+DOCX-695,TXT 가져오기 인코딩,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-695.json
+DOCX-696,HTML 가져오기 정제,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-696.json
+DOCX-697,HTML 내보내기 의미 태그,unit-tested,adapter,True,True,True,True,False,specs/docx/DOCX-697.json
+DOCX-698,제목 수준 접근성 검사,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-698.json
+DOCX-699,표 헤더 접근성 검사,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-699.json
+DOCX-700,읽기 순서 검토,unit-tested,adapter,True,False,False,True,False,specs/docx/DOCX-700.json
+XLSX-001,값 입력,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-001.json
+XLSX-002,셀 내용 편집,no-contract,,,,,,,
+XLSX-003,셀 지우기,no-contract,,,,,,,
+XLSX-004,전체 지우기,no-contract,,,,,,,
+XLSX-005,셀 이동,no-contract,,,,,,,
+XLSX-006,셀 복사,no-contract,,,,,,,
+XLSX-007,범위 붙여넣기,no-contract,,,,,,,
+XLSX-008,다중 셀 선택,no-contract,,,,,,,
+XLSX-009,이름 상자 이동,no-contract,,,,,,,
+XLSX-010,셀 편집 취소,no-contract,,,,,,,
+XLSX-011,행 삽입,no-contract,,,,,,,
+XLSX-012,행 삭제,no-contract,,,,,,,
+XLSX-013,열 삽입,no-contract,,,,,,,
+XLSX-014,열 삭제,no-contract,,,,,,,
+XLSX-015,행 높이,no-contract,,,,,,,
+XLSX-016,열 너비,no-contract,,,,,,,
+XLSX-017,행 자동 맞춤,no-contract,,,,,,,
+XLSX-018,열 자동 맞춤,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-018.json
+XLSX-019,행 숨기기,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-019.json
+XLSX-020,열 숨기기,no-contract,,,,,,,
+XLSX-021,시트 추가,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-021.json
+XLSX-022,시트 삭제,no-contract,,,,,,,
+XLSX-023,시트 이름 변경,no-contract,,,,,,,
+XLSX-024,시트 순서 변경,no-contract,,,,,,,
+XLSX-025,시트 복제,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-025.json
+XLSX-026,시트 이동,no-contract,,,,,,,
+XLSX-027,시트 숨기기,no-contract,,,,,,,
+XLSX-028,시트 표시,no-contract,,,,,,,
+XLSX-029,탭 색 지정,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-029.json
+XLSX-030,활성 시트 복구,no-contract,,,,,,,
+XLSX-031,텍스트 값,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-031.json
+XLSX-032,숫자 값,no-contract,,,,,,,
+XLSX-033,논리 값,no-contract,,,,,,,
+XLSX-034,날짜 값,no-contract,,,,,,,
+XLSX-035,시간 값,no-contract,,,,,,,
+XLSX-036,오류 값,no-contract,,,,,,,
+XLSX-037,빈 셀,no-contract,,,,,,,
+XLSX-038,공유 문자열,no-contract,,,,,,,
+XLSX-039,인라인 문자열,no-contract,,,,,,,
+XLSX-040,리치 텍스트,no-contract,,,,,,,
+XLSX-041,글꼴 변경,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-041.json
+XLSX-042,글자 크기,no-contract,,,,,,,
+XLSX-043,굵게,no-contract,,,,,,,
+XLSX-044,기울임,no-contract,,,,,,,
+XLSX-045,밑줄,no-contract,,,,,,,
+XLSX-046,취소선,no-contract,,,,,,,
+XLSX-047,글자색,no-contract,,,,,,,
+XLSX-048,채우기 색,no-contract,,,,,,,
+XLSX-049,패턴 채우기,no-contract,,,,,,,
+XLSX-050,셀 스타일 적용,no-contract,,,,,,,
+XLSX-051,왼쪽 정렬,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-051.json
+XLSX-052,가운데 정렬,no-contract,,,,,,,
+XLSX-053,오른쪽 정렬,no-contract,,,,,,,
+XLSX-054,세로 정렬,no-contract,,,,,,,
+XLSX-055,자동 줄바꿈,no-contract,,,,,,,
+XLSX-056,텍스트 회전,no-contract,,,,,,,
+XLSX-057,들여쓰기,no-contract,,,,,,,
+XLSX-058,셀 병합,no-contract,,,,,,,
+XLSX-059,병합 해제,no-contract,,,,,,,
+XLSX-060,테두리 편집,no-contract,,,,,,,
+XLSX-061,일반 형식,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-061.json
+XLSX-062,숫자 형식,no-contract,,,,,,,
+XLSX-063,통화 형식,no-contract,,,,,,,
+XLSX-064,회계 형식,no-contract,,,,,,,
+XLSX-065,백분율,no-contract,,,,,,,
+XLSX-066,날짜 형식,no-contract,,,,,,,
+XLSX-067,시간 형식,no-contract,,,,,,,
+XLSX-068,분수 형식,no-contract,,,,,,,
+XLSX-069,과학적 표기,no-contract,,,,,,,
+XLSX-070,사용자 지정 형식,no-contract,,,,,,,
+XLSX-071,산술 연산,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-071.json
+XLSX-072,문자 결합,no-contract,,,,,,,
+XLSX-073,비교 연산,no-contract,,,,,,,
+XLSX-074,A1 참조,no-contract,,,,,,,
+XLSX-075,절대 참조,no-contract,,,,,,,
+XLSX-076,혼합 참조,no-contract,,,,,,,
+XLSX-077,범위 참조,no-contract,,,,,,,
+XLSX-078,다른 시트 참조,no-contract,,,,,,,
+XLSX-079,3D 참조,no-contract,,,,,,,
+XLSX-080,이름 정의 참조,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-080.json
+XLSX-081,의존성 추적,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-081.json
+XLSX-082,증분 재계산,no-contract,,,,,,,
+XLSX-083,전체 재계산,no-contract,,,,,,,
+XLSX-084,수동 계산 모드,no-contract,,,,,,,
+XLSX-085,순환 참조 탐지,no-contract,,,,,,,
+XLSX-086,반복 계산,no-contract,,,,,,,
+XLSX-087,수식 파싱 오류,no-contract,,,,,,,
+XLSX-088,오류 전파,no-contract,,,,,,,
+XLSX-089,수식 캐시 저장,no-contract,,,,,,,
+XLSX-090,휘발성 함수,no-contract,,,,,,,
+XLSX-091,수식 입력줄,no-contract,,,,,,,
+XLSX-092,수식 입력줄 확장,no-contract,,,,,,,
+XLSX-093,함수 자동완성,no-contract,,,,,,,
+XLSX-094,인수 안내,no-contract,,,,,,,
+XLSX-095,참조 범위 선택,no-contract,,,,,,,
+XLSX-096,참조 색상 표시,no-contract,,,,,,,
+XLSX-097,수식 표시 모드,no-contract,,,,,,,
+XLSX-098,참조 유형 전환,no-contract,,,,,,,
+XLSX-099,수식 오류 위치 표시,no-contract,,,,,,,
+XLSX-100,이름 관리자,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-100.json
+XLSX-101,SUM,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-101.json
+XLSX-102,AVERAGE,no-contract,,,,,,,
+XLSX-103,COUNT,no-contract,,,,,,,
+XLSX-104,COUNTA,no-contract,,,,,,,
+XLSX-105,COUNTBLANK,no-contract,,,,,,,
+XLSX-106,MIN,no-contract,,,,,,,
+XLSX-107,MAX,no-contract,,,,,,,
+XLSX-108,PRODUCT,no-contract,,,,,,,
+XLSX-109,SUBTOTAL,no-contract,,,,,,,
+XLSX-110,AGGREGATE,no-contract,,,,,,,
+XLSX-111,IF,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-111.json
+XLSX-112,IFS,no-contract,,,,,,,
+XLSX-113,IFERROR,no-contract,,,,,,,
+XLSX-114,IFNA,no-contract,,,,,,,
+XLSX-115,AND,no-contract,,,,,,,
+XLSX-116,OR,no-contract,,,,,,,
+XLSX-117,NOT,no-contract,,,,,,,
+XLSX-118,XOR,no-contract,,,,,,,
+XLSX-119,SWITCH,no-contract,,,,,,,
+XLSX-120,TRUE/FALSE,no-contract,,,,,,,
+XLSX-121,SUMIF,unit-tested,native,True,True,True,True,False,specs/xlsx/XLSX-121.json
+XLSX-122,SUMIFS,no-contract,,,,,,,
+XLSX-123,COUNTIF,no-contract,,,,,,,
+XLSX-124,COUNTIFS,no-contract,,,,,,,
+XLSX-125,AVERAGEIF,no-contract,,,,,,,
+XLSX-126,AVERAGEIFS,no-contract,,,,,,,
+XLSX-127,MAXIFS,no-contract,,,,,,,
+XLSX-128,MINIFS,no-contract,,,,,,,
+XLSX-129,SUMPRODUCT,no-contract,,,,,,,
+XLSX-130,조건 와일드카드,no-contract,,,,,,,
+XLSX-131,VLOOKUP,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-131.json
+XLSX-132,HLOOKUP,no-contract,,,,,,,
+XLSX-133,XLOOKUP,no-contract,,,,,,,
+XLSX-134,LOOKUP,no-contract,,,,,,,
+XLSX-135,INDEX,no-contract,,,,,,,
+XLSX-136,MATCH,no-contract,,,,,,,
+XLSX-137,XMATCH,no-contract,,,,,,,
+XLSX-138,CHOOSE,no-contract,,,,,,,
+XLSX-139,OFFSET,no-contract,,,,,,,
+XLSX-140,INDIRECT,no-contract,,,,,,,
+XLSX-141,LEFT,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-141.json
+XLSX-142,RIGHT,no-contract,,,,,,,
+XLSX-143,MID,no-contract,,,,,,,
+XLSX-144,LEN,no-contract,,,,,,,
+XLSX-145,FIND,no-contract,,,,,,,
+XLSX-146,SEARCH,no-contract,,,,,,,
+XLSX-147,TRIM,no-contract,,,,,,,
+XLSX-148,CLEAN,no-contract,,,,,,,
+XLSX-149,UPPER,no-contract,,,,,,,
+XLSX-150,LOWER,no-contract,,,,,,,
+XLSX-151,PROPER,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-151.json
+XLSX-152,CONCAT,no-contract,,,,,,,
+XLSX-153,CONCATENATE,no-contract,,,,,,,
+XLSX-154,TEXTJOIN,no-contract,,,,,,,
+XLSX-155,SUBSTITUTE,no-contract,,,,,,,
+XLSX-156,REPLACE,no-contract,,,,,,,
+XLSX-157,TEXT,no-contract,,,,,,,
+XLSX-158,VALUE,no-contract,,,,,,,
+XLSX-159,EXACT,no-contract,,,,,,,
+XLSX-160,REPT,no-contract,,,,,,,
+XLSX-161,DATE,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-161.json
+XLSX-162,TIME,no-contract,,,,,,,
+XLSX-163,TODAY,no-contract,,,,,,,
+XLSX-164,NOW,no-contract,,,,,,,
+XLSX-165,YEAR,no-contract,,,,,,,
+XLSX-166,MONTH,no-contract,,,,,,,
+XLSX-167,DAY,no-contract,,,,,,,
+XLSX-168,HOUR,no-contract,,,,,,,
+XLSX-169,MINUTE,no-contract,,,,,,,
+XLSX-170,SECOND,no-contract,,,,,,,
+XLSX-171,WEEKDAY,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-171.json
+XLSX-172,WEEKNUM,no-contract,,,,,,,
+XLSX-173,ISOWEEKNUM,no-contract,,,,,,,
+XLSX-174,EDATE,no-contract,,,,,,,
+XLSX-175,EOMONTH,no-contract,,,,,,,
+XLSX-176,DATEDIF,no-contract,,,,,,,
+XLSX-177,DAYS,no-contract,,,,,,,
+XLSX-178,NETWORKDAYS,no-contract,,,,,,,
+XLSX-179,WORKDAY,no-contract,,,,,,,
+XLSX-180,YEARFRAC,no-contract,,,,,,,
+XLSX-181,ROUND,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-181.json
+XLSX-182,ROUNDUP,no-contract,,,,,,,
+XLSX-183,ROUNDDOWN,no-contract,,,,,,,
+XLSX-184,INT,no-contract,,,,,,,
+XLSX-185,TRUNC,no-contract,,,,,,,
+XLSX-186,MOD,no-contract,,,,,,,
+XLSX-187,ABS,no-contract,,,,,,,
+XLSX-188,CEILING.MATH,no-contract,,,,,,,
+XLSX-189,FLOOR.MATH,no-contract,,,,,,,
+XLSX-190,MROUND,no-contract,,,,,,,
+XLSX-191,POWER,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-191.json
+XLSX-192,SQRT,no-contract,,,,,,,
+XLSX-193,EXP,no-contract,,,,,,,
+XLSX-194,LN,no-contract,,,,,,,
+XLSX-195,LOG,no-contract,,,,,,,
+XLSX-196,PI,no-contract,,,,,,,
+XLSX-197,SIN,no-contract,,,,,,,
+XLSX-198,COS,no-contract,,,,,,,
+XLSX-199,TAN,no-contract,,,,,,,
+XLSX-200,RADIANS/DEGREES,no-contract,,,,,,,
+XLSX-201,MEDIAN,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-201.json
+XLSX-202,MODE.SNGL,no-contract,,,,,,,
+XLSX-203,STDEV.S,no-contract,,,,,,,
+XLSX-204,STDEV.P,no-contract,,,,,,,
+XLSX-205,VAR.S,no-contract,,,,,,,
+XLSX-206,VAR.P,no-contract,,,,,,,
+XLSX-207,LARGE,no-contract,,,,,,,
+XLSX-208,SMALL,no-contract,,,,,,,
+XLSX-209,RANK.EQ,no-contract,,,,,,,
+XLSX-210,PERCENTILE.INC,no-contract,,,,,,,
+XLSX-211,ISNUMBER,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-211.json
+XLSX-212,ISTEXT,no-contract,,,,,,,
+XLSX-213,ISBLANK,no-contract,,,,,,,
+XLSX-214,ISLOGICAL,no-contract,,,,,,,
+XLSX-215,ISERROR,no-contract,,,,,,,
+XLSX-216,ISERR,no-contract,,,,,,,
+XLSX-217,ISNA,no-contract,,,,,,,
+XLSX-218,TYPE,no-contract,,,,,,,
+XLSX-219,N,no-contract,,,,,,,
+XLSX-220,NA,no-contract,,,,,,,
+XLSX-221,FILTER,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-221.json
+XLSX-222,SORT,no-contract,,,,,,,
+XLSX-223,SORTBY,no-contract,,,,,,,
+XLSX-224,UNIQUE,no-contract,,,,,,,
+XLSX-225,SEQUENCE,no-contract,,,,,,,
+XLSX-226,RANDARRAY,no-contract,,,,,,,
+XLSX-227,TRANSPOSE,no-contract,,,,,,,
+XLSX-228,스필 범위,no-contract,,,,,,,
+XLSX-229,스필 충돌,no-contract,,,,,,,
+XLSX-230,스필 참조,no-contract,,,,,,,
+XLSX-231,PMT,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-231.json
+XLSX-232,PV,no-contract,,,,,,,
+XLSX-233,FV,no-contract,,,,,,,
+XLSX-234,NPV,no-contract,,,,,,,
+XLSX-235,IRR,no-contract,,,,,,,
+XLSX-236,RATE,no-contract,,,,,,,
+XLSX-237,NPER,no-contract,,,,,,,
+XLSX-238,LET,no-contract,,,,,,,
+XLSX-239,LAMBDA,no-contract,,,,,,,
+XLSX-240,레거시 배열 수식,no-contract,,,,,,,
+XLSX-241,채우기 핸들,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-241.json
+XLSX-242,숫자 계열 채우기,no-contract,,,,,,,
+XLSX-243,날짜 계열 채우기,no-contract,,,,,,,
+XLSX-244,아래로 채우기,no-contract,,,,,,,
+XLSX-245,오른쪽 채우기,no-contract,,,,,,,
+XLSX-246,값만 붙여넣기,no-contract,,,,,,,
+XLSX-247,수식만 붙여넣기,no-contract,,,,,,,
+XLSX-248,서식만 붙여넣기,no-contract,,,,,,,
+XLSX-249,행열 전치 붙여넣기,no-contract,,,,,,,
+XLSX-250,빈 셀 건너뛰기,no-contract,,,,,,,
+XLSX-251,오름차순 정렬,unit-tested,adapter,True,False,True,True,False,specs/xlsx/XLSX-251.json
+XLSX-252,내림차순 정렬,no-contract,,,,,,,
+XLSX-253,다중 키 정렬,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-253.json
+XLSX-254,머리글 제외 정렬,no-contract,,,,,,,
+XLSX-255,자동 필터 생성,no-contract,,,,,,,
+XLSX-256,개별 값 필터,no-contract,,,,,,,
+XLSX-257,텍스트 조건 필터,no-contract,,,,,,,
+XLSX-258,숫자 조건 필터,no-contract,,,,,,,
+XLSX-259,날짜 필터,no-contract,,,,,,,
+XLSX-260,필터 해제,no-contract,,,,,,,
+XLSX-261,표 생성,no-contract,,,,,,,
+XLSX-262,표 이름 변경,no-contract,,,,,,,
+XLSX-263,표 범위 확장,no-contract,,,,,,,
+XLSX-264,표 스타일,no-contract,,,,,,,
+XLSX-265,머리글 토글,no-contract,,,,,,,
+XLSX-266,총합계 행,no-contract,,,,,,,
+XLSX-267,계산 열,no-contract,,,,,,,
+XLSX-268,구조화 참조,no-contract,,,,,,,
+XLSX-269,표를 범위로 변환,no-contract,,,,,,,
+XLSX-270,중복 제거,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-270.json
+XLSX-271,목록 제한,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-271.json
+XLSX-272,범위 목록,no-contract,,,,,,,
+XLSX-273,정수 제한,no-contract,,,,,,,
+XLSX-274,소수 제한,no-contract,,,,,,,
+XLSX-275,날짜 제한,no-contract,,,,,,,
+XLSX-276,시간 제한,no-contract,,,,,,,
+XLSX-277,문자 길이 제한,no-contract,,,,,,,
+XLSX-278,사용자 수식 제한,no-contract,,,,,,,
+XLSX-279,입력 메시지,no-contract,,,,,,,
+XLSX-280,오류 경고,no-contract,,,,,,,
+XLSX-281,셀 값 비교,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-281.json
+XLSX-282,텍스트 포함 규칙,no-contract,,,,,,,
+XLSX-283,수식 기반 규칙,no-contract,,,,,,,
+XLSX-284,중복값 강조,no-contract,,,,,,,
+XLSX-285,고유값 강조,no-contract,,,,,,,
+XLSX-286,상위·하위 규칙,no-contract,,,,,,,
+XLSX-287,데이터 막대,no-contract,,,,,,,
+XLSX-288,색조 스케일,no-contract,,,,,,,
+XLSX-289,아이콘 집합,no-contract,,,,,,,
+XLSX-290,규칙 우선순위,no-contract,,,,,,,
+XLSX-291,세로 막대 차트,unit-tested,adapter,True,False,False,True,False,specs/xlsx/XLSX-291.json
+XLSX-292,가로 막대 차트,no-contract,,,,,,,
+XLSX-293,꺾은선 차트,no-contract,,,,,,,
+XLSX-294,원형 차트,unit-tested,adapter,True,False,False,True,False,specs/xlsx/XLSX-294.json
+XLSX-295,도넛 차트,no-contract,,,,,,,
+XLSX-296,영역 차트,no-contract,,,,,,,
+XLSX-297,산점도,no-contract,,,,,,,
+XLSX-298,누적 차트,no-contract,,,,,,,
+XLSX-299,100% 누적 차트,no-contract,,,,,,,
+XLSX-300,혼합 차트,no-contract,,,,,,,
+XLSX-301,데이터 범위 변경,unit-tested,adapter,True,False,False,True,False,specs/xlsx/XLSX-301.json
+XLSX-302,계열 추가,no-contract,,,,,,,
+XLSX-303,계열 삭제,no-contract,,,,,,,
+XLSX-304,행열 전환,no-contract,,,,,,,
+XLSX-305,차트 제목,no-contract,,,,,,,
+XLSX-306,축 제목,no-contract,,,,,,,
+XLSX-307,범례 위치,no-contract,,,,,,,
+XLSX-308,데이터 레이블,no-contract,,,,,,,
+XLSX-309,보조 축,no-contract,,,,,,,
+XLSX-310,추세선,no-contract,,,,,,,
+XLSX-311,원본 범위 선택,no-contract,,,,,,,
+XLSX-312,표 원본 연결,no-contract,,,,,,,
+XLSX-313,피벗 생성,unsupported,unsupported,False,False,False,False,False,specs/xlsx/XLSX-313.json
+XLSX-314,새 시트 배치,no-contract,,,,,,,
+XLSX-315,기존 시트 배치,no-contract,,,,,,,
+XLSX-316,행 필드,no-contract,,,,,,,
+XLSX-317,열 필드,no-contract,,,,,,,
+XLSX-318,값 필드,no-contract,,,,,,,
+XLSX-319,보고서 필터,no-contract,,,,,,,
+XLSX-320,필드 재배치,no-contract,,,,,,,
+XLSX-321,피벗 합계,unsupported,unsupported,False,False,False,False,False,specs/xlsx/XLSX-321.json
+XLSX-322,피벗 개수,no-contract,,,,,,,
+XLSX-323,피벗 평균,no-contract,,,,,,,
+XLSX-324,피벗 최대·최소,no-contract,,,,,,,
+XLSX-325,피벗 숫자 개수,no-contract,,,,,,,
+XLSX-326,피벗 소계,no-contract,,,,,,,
+XLSX-327,피벗 총합계,no-contract,,,,,,,
+XLSX-328,피벗 정렬,no-contract,,,,,,,
+XLSX-329,피벗 레이아웃,no-contract,,,,,,,
+XLSX-330,피벗 숫자 형식,no-contract,,,,,,,
+XLSX-331,피벗 새로고침,unsupported,unsupported,False,False,False,False,False,specs/xlsx/XLSX-331.json
+XLSX-332,캐시 공유,no-contract,,,,,,,
+XLSX-333,날짜 그룹화,no-contract,,,,,,,
+XLSX-334,숫자 그룹화,no-contract,,,,,,,
+XLSX-335,레이블 필터,no-contract,,,,,,,
+XLSX-336,값 필터,no-contract,,,,,,,
+XLSX-337,백분율 표시,no-contract,,,,,,,
+XLSX-338,피벗 드릴다운,no-contract,,,,,,,
+XLSX-339,피벗 슬라이서,no-contract,,,,,,,
+XLSX-340,피벗 차트,no-contract,,,,,,,
+XLSX-341,첫 행 고정,unit-tested,native,True,False,True,True,False,specs/xlsx/XLSX-341.json
+XLSX-342,첫 열 고정,no-contract,,,,,,,
+XLSX-343,선택 셀 기준 틀 고정,no-contract,,,,,,,
+XLSX-344,틀 고정 해제,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-344.json
+XLSX-345,창 나누기,no-contract,,,,,,,
+XLSX-346,확대 축소,no-contract,,,,,,,
+XLSX-347,눈금선 표시,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-347.json
+XLSX-348,머리글 표시,no-contract,,,,,,,
+XLSX-349,선택 영역 복구,no-contract,,,,,,,
+XLSX-350,이동 및 찾아가기,no-contract,,,,,,,
+XLSX-351,인쇄 영역,unit-tested,native,True,False,True,True,False,specs/xlsx/XLSX-351.json
+XLSX-352,인쇄 영역 해제,no-contract,,,,,,,
+XLSX-353,용지 방향,no-contract,,,,,,,
+XLSX-354,용지 크기,no-contract,,,,,,,
+XLSX-355,인쇄 여백,no-contract,,,,,,,
+XLSX-356,너비 한 페이지 맞춤,no-contract,,,,,,,
+XLSX-357,높이 맞춤,no-contract,,,,,,,
+XLSX-358,제목 행 반복,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-358.json
+XLSX-359,제목 열 반복,no-contract,,,,,,,
+XLSX-360,페이지 나누기,no-contract,,,,,,,
+XLSX-361,셀 잠금,no-contract,,,,,,,
+XLSX-362,수식 숨김,no-contract,,,,,,,
+XLSX-363,시트 보호,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-363.json
+XLSX-364,워크북 구조 보호,no-contract,,,,,,,
+XLSX-365,보호 해제,no-contract,,,,,,,
+XLSX-366,선행 셀 추적,no-contract,,,,,,,
+XLSX-367,종속 셀 추적,no-contract,,,,,,,
+XLSX-368,수식 오류 검사,no-contract,,,,,,,
+XLSX-369,순환 참조 탐색,no-contract,,,,,,,
+XLSX-370,수식 단계 평가,no-contract,,,,,,,
+XLSX-371,CSV 열기,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-371.json
+XLSX-372,TSV 열기,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-372.json
+XLSX-373,텍스트 나누기,no-contract,,,,,,,
+XLSX-374,고정 폭 나누기,no-contract,,,,,,,
+XLSX-375,가져오기 열 타입,no-contract,,,,,,,
+XLSX-376,공백 정리,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-376.json
+XLSX-377,빈 행 제거,no-contract,,,,,,,
+XLSX-378,CSV 내보내기,unit-tested,adapter,True,False,True,False,False,specs/xlsx/XLSX-378.json
+XLSX-379,외부 연결 보존,no-contract,,,,,,,
+XLSX-380,외부 새로고침 통제,no-contract,,,,,,,
+XLSX-381,행 그룹,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-381.json
+XLSX-382,열 그룹,no-contract,,,,,,,
+XLSX-383,그룹 접기,no-contract,,,,,,,
+XLSX-384,그룹 펼치기,no-contract,,,,,,,
+XLSX-385,개요 그룹 해제,no-contract,,,,,,,
+XLSX-386,부분합 생성,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-386.json
+XLSX-387,부분합 제거,no-contract,,,,,,,
+XLSX-388,목표값 찾기,no-contract,,,,,,,
+XLSX-389,가상 분석 데이터 표,no-contract,,,,,,,
+XLSX-390,시나리오 저장,no-contract,,,,,,,
+XLSX-391,셀 메모 삽입,unit-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-391.json
+XLSX-392,메모 편집,no-contract,,,,,,,
+XLSX-393,메모 삭제,no-contract,,,,,,,
+XLSX-394,스레드 댓글,no-contract,,,,,,,
+XLSX-395,댓글 해결,no-contract,,,,,,,
+XLSX-396,셀 하이퍼링크,no-contract,,,,,,,
+XLSX-397,시트 그림 삽입,no-contract,,,,,,,
+XLSX-398,시트 도형 삽입,no-contract,,,,,,,
+XLSX-399,이미지 셀 이동 연동,no-contract,,,,,,,
+XLSX-400,스파크라인,no-contract,,,,,,,
+XLSX-401,SUMSQ,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-401.json
+XLSX-402,SUMX2MY2,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-402.json
+XLSX-403,SUMX2PY2,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-403.json
+XLSX-404,SUMXMY2,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-404.json
+XLSX-405,GCD,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-405.json
+XLSX-406,LCM,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-406.json
+XLSX-407,QUOTIENT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-407.json
+XLSX-408,SIGN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-408.json
+XLSX-409,EVEN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-409.json
+XLSX-410,ODD,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-410.json
+XLSX-411,CEILING,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-411.json
+XLSX-412,FLOOR,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-412.json
+XLSX-413,CEILING.PRECISE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-413.json
+XLSX-414,FLOOR.PRECISE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-414.json
+XLSX-415,ISO.CEILING,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-415.json
+XLSX-416,MULTINOMIAL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-416.json
+XLSX-417,FACT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-417.json
+XLSX-418,FACTDOUBLE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-418.json
+XLSX-419,COMBIN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-419.json
+XLSX-420,COMBINA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-420.json
+XLSX-421,LOG10,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-421.json
+XLSX-422,ACOS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-422.json
+XLSX-423,ASIN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-423.json
+XLSX-424,ATAN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-424.json
+XLSX-425,ATAN2,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-425.json
+XLSX-426,COT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-426.json
+XLSX-427,ACOT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-427.json
+XLSX-428,SEC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-428.json
+XLSX-429,CSC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-429.json
+XLSX-430,COTH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-430.json
+XLSX-431,SINH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-431.json
+XLSX-432,COSH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-432.json
+XLSX-433,TANH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-433.json
+XLSX-434,ASINH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-434.json
+XLSX-435,ACOSH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-435.json
+XLSX-436,ATANH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-436.json
+XLSX-437,ACOTH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-437.json
+XLSX-438,SECH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-438.json
+XLSX-439,CSCH,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-439.json
+XLSX-440,ATANH 경계 정의역,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-440.json
+XLSX-441,RAND,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-441.json
+XLSX-442,RANDBETWEEN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-442.json
+XLSX-443,ROMAN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-443.json
+XLSX-444,ARABIC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-444.json
+XLSX-445,BASE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-445.json
+XLSX-446,DECIMAL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-446.json
+XLSX-447,MDETERM,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-447.json
+XLSX-448,MINVERSE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-448.json
+XLSX-449,MMULT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-449.json
+XLSX-450,MUNIT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-450.json
+XLSX-451,CHAR,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-451.json
+XLSX-452,CODE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-452.json
+XLSX-453,UNICHAR,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-453.json
+XLSX-454,UNICODE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-454.json
+XLSX-455,T,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-455.json
+XLSX-456,NUMBERVALUE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-456.json
+XLSX-457,DOLLAR,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-457.json
+XLSX-458,FIXED,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-458.json
+XLSX-459,BAHTTEXT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-459.json
+XLSX-460,PHONETIC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-460.json
+XLSX-461,TEXTBEFORE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-461.json
+XLSX-462,TEXTAFTER,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-462.json
+XLSX-463,TEXTSPLIT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-463.json
+XLSX-464,ARRAYTOTEXT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-464.json
+XLSX-465,VALUETOTEXT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-465.json
+XLSX-466,ASC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-466.json
+XLSX-467,DBCS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-467.json
+XLSX-468,UPPER/LOWER 혼합 로캘,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-468.json
+XLSX-469,JIS 호환 이름,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-469.json
+XLSX-470,FINDB,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-470.json
+XLSX-471,LEFTB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-471.json
+XLSX-472,RIGHTB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-472.json
+XLSX-473,MIDB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-473.json
+XLSX-474,LENB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-474.json
+XLSX-475,REPLACEB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-475.json
+XLSX-476,SEARCHB,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-476.json
+XLSX-477,REGEXTEST,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-477.json
+XLSX-478,REGEXEXTRACT,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-478.json
+XLSX-479,REGEXREPLACE,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-479.json
+XLSX-480,DETECTLANGUAGE,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-480.json
+XLSX-481,DATEVALUE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-481.json
+XLSX-482,TIMEVALUE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-482.json
+XLSX-483,DAYS360,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-483.json
+XLSX-484,WORKDAY.INTL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-484.json
+XLSX-485,NETWORKDAYS.INTL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-485.json
+XLSX-486,ISOWEEKNUM 경계 주차,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-486.json
+XLSX-487,EDATE 말일 경계,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-487.json
+XLSX-488,EOMONTH 윤년 경계,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-488.json
+XLSX-489,WEEKNUM 연말 경계,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-489.json
+XLSX-490,YEARFRAC 기준 0~4,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-490.json
+XLSX-491,ADDRESS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-491.json
+XLSX-492,AREAS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-492.json
+XLSX-493,COLUMN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-493.json
+XLSX-494,COLUMNS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-494.json
+XLSX-495,ROW,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-495.json
+XLSX-496,ROWS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-496.json
+XLSX-497,SHEET,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-497.json
+XLSX-498,SHEETS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-498.json
+XLSX-499,FORMULATEXT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-499.json
+XLSX-500,HYPERLINK,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-500.json
+XLSX-501,TAKE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-501.json
+XLSX-502,DROP,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-502.json
+XLSX-503,CHOOSECOLS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-503.json
+XLSX-504,CHOOSEROWS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-504.json
+XLSX-505,TOROW,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-505.json
+XLSX-506,TOCOL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-506.json
+XLSX-507,WRAPROWS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-507.json
+XLSX-508,WRAPCOLS,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-508.json
+XLSX-509,EXPAND,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-509.json
+XLSX-510,VSTACK,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-510.json
+XLSX-511,HSTACK,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-511.json
+XLSX-512,MAP,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-512.json
+XLSX-513,REDUCE,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-513.json
+XLSX-514,SCAN,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-514.json
+XLSX-515,BYROW,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-515.json
+XLSX-516,BYCOL,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-516.json
+XLSX-517,MAKEARRAY,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-517.json
+XLSX-518,ISOMITTED,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-518.json
+XLSX-519,LAMBDA 재귀,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-519.json
+XLSX-520,LET 이름 가림,roundtrip-tested,adapter,True,True,True,True,False,specs/xlsx/XLSX-520.json
+XLSX-521,CELL,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-521.json
+XLSX-522,INFO,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-522.json
+XLSX-523,ERROR.TYPE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-523.json
+XLSX-524,ISFORMULA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-524.json
+XLSX-525,ISREF,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-525.json
+XLSX-526,ISEVEN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-526.json
+XLSX-527,ISODD,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-527.json
+XLSX-528,ISNONTEXT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-528.json
+XLSX-529,ISLOGICAL 참조,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-529.json
+XLSX-530,ISNUMBER 오류 입력,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-530.json
+XLSX-531,AVEDEV,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-531.json
+XLSX-532,AVERAGEA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-532.json
+XLSX-533,DEVSQ,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-533.json
+XLSX-534,GEOMEAN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-534.json
+XLSX-535,HARMEAN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-535.json
+XLSX-536,TRIMMEAN,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-536.json
+XLSX-537,KURT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-537.json
+XLSX-538,SKEW,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-538.json
+XLSX-539,SKEW.P,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-539.json
+XLSX-540,STANDARDIZE,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-540.json
+XLSX-541,PERCENTILE.EXC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-541.json
+XLSX-542,PERCENTRANK.INC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-542.json
+XLSX-543,PERCENTRANK.EXC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-543.json
+XLSX-544,QUARTILE.INC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-544.json
+XLSX-545,QUARTILE.EXC,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-545.json
+XLSX-546,RANK.AVG,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-546.json
+XLSX-547,MODE.MULT,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-547.json
+XLSX-548,STDEVA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-548.json
+XLSX-549,STDEVPA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-549.json
+XLSX-550,VARA,roundtrip-tested,native,True,True,True,True,False,specs/xlsx/XLSX-550.json
+XLSX-551,NORM.DIST,no-contract,,,,,,,
+XLSX-552,NORM.INV,no-contract,,,,,,,
+XLSX-553,NORM.S.DIST,no-contract,,,,,,,
+XLSX-554,NORM.S.INV,no-contract,,,,,,,
+XLSX-555,LOGNORM.DIST,no-contract,,,,,,,
+XLSX-556,LOGNORM.INV,no-contract,,,,,,,
+XLSX-557,EXPON.DIST,no-contract,,,,,,,
+XLSX-558,WEIBULL.DIST,no-contract,,,,,,,
+XLSX-559,BETA.DIST,no-contract,,,,,,,
+XLSX-560,BETA.INV,no-contract,,,,,,,
+XLSX-561,GAMMA,no-contract,,,,,,,
+XLSX-562,GAMMA.DIST,no-contract,,,,,,,
+XLSX-563,GAMMA.INV,no-contract,,,,,,,
+XLSX-564,GAMMALN,no-contract,,,,,,,
+XLSX-565,GAMMALN.PRECISE,no-contract,,,,,,,
+XLSX-566,CHISQ.DIST,no-contract,,,,,,,
+XLSX-567,CHISQ.DIST.RT,no-contract,,,,,,,
+XLSX-568,CHISQ.INV,no-contract,,,,,,,
+XLSX-569,CHISQ.INV.RT,no-contract,,,,,,,
+XLSX-570,CHISQ.TEST,no-contract,,,,,,,
+XLSX-571,BINOM.DIST,no-contract,,,,,,,
+XLSX-572,BINOM.DIST.RANGE,no-contract,,,,,,,
+XLSX-573,BINOM.INV,no-contract,,,,,,,
+XLSX-574,NEGBINOM.DIST,no-contract,,,,,,,
+XLSX-575,HYPGEOM.DIST,no-contract,,,,,,,
+XLSX-576,POISSON.DIST,no-contract,,,,,,,
+XLSX-577,PROB,no-contract,,,,,,,
+XLSX-578,F.DIST,no-contract,,,,,,,
+XLSX-579,F.DIST.RT,no-contract,,,,,,,
+XLSX-580,F.INV,no-contract,,,,,,,
+XLSX-581,F.INV.RT,no-contract,,,,,,,
+XLSX-582,F.TEST,no-contract,,,,,,,
+XLSX-583,T.DIST,no-contract,,,,,,,
+XLSX-584,T.DIST.2T,no-contract,,,,,,,
+XLSX-585,T.DIST.RT,no-contract,,,,,,,
+XLSX-586,T.INV,no-contract,,,,,,,
+XLSX-587,T.INV.2T,no-contract,,,,,,,
+XLSX-588,T.TEST,no-contract,,,,,,,
+XLSX-589,Z.TEST,no-contract,,,,,,,
+XLSX-590,CONFIDENCE.NORM,no-contract,,,,,,,
+XLSX-591,CONFIDENCE.T,no-contract,,,,,,,
+XLSX-592,CORREL,no-contract,,,,,,,
+XLSX-593,PEARSON,no-contract,,,,,,,
+XLSX-594,COVARIANCE.P,no-contract,,,,,,,
+XLSX-595,COVARIANCE.S,no-contract,,,,,,,
+XLSX-596,RSQ,no-contract,,,,,,,
+XLSX-597,SLOPE,no-contract,,,,,,,
+XLSX-598,INTERCEPT,no-contract,,,,,,,
+XLSX-599,STEYX,no-contract,,,,,,,
+XLSX-600,FORECAST.LINEAR,no-contract,,,,,,,
+XLSX-601,TREND,no-contract,,,,,,,
+XLSX-602,GROWTH,no-contract,,,,,,,
+XLSX-603,LINEST,no-contract,,,,,,,
+XLSX-604,LOGEST,no-contract,,,,,,,
+XLSX-605,FORECAST.ETS,no-contract,,,,,,,
+XLSX-606,FORECAST.ETS.CONFINT,no-contract,,,,,,,
+XLSX-607,FORECAST.ETS.SEASONALITY,no-contract,,,,,,,
+XLSX-608,FORECAST.ETS.STAT,no-contract,,,,,,,
+XLSX-609,FREQUENCY,no-contract,,,,,,,
+XLSX-610,GAUSS,no-contract,,,,,,,
+XLSX-611,IPMT,no-contract,,,,,,,
+XLSX-612,PPMT,no-contract,,,,,,,
+XLSX-613,CUMIPMT,no-contract,,,,,,,
+XLSX-614,CUMPRINC,no-contract,,,,,,,
+XLSX-615,ISPMT,no-contract,,,,,,,
+XLSX-616,FVSCHEDULE,no-contract,,,,,,,
+XLSX-617,EFFECT,no-contract,,,,,,,
+XLSX-618,NOMINAL,no-contract,,,,,,,
+XLSX-619,PDURATION,no-contract,,,,,,,
+XLSX-620,RRI,no-contract,,,,,,,
+XLSX-621,XNPV,no-contract,,,,,,,
+XLSX-622,XIRR,no-contract,,,,,,,
+XLSX-623,MIRR,no-contract,,,,,,,
+XLSX-624,SLN,no-contract,,,,,,,
+XLSX-625,SYD,no-contract,,,,,,,
+XLSX-626,DB,no-contract,,,,,,,
+XLSX-627,DDB,no-contract,,,,,,,
+XLSX-628,VDB,no-contract,,,,,,,
+XLSX-629,DOLLARDE,no-contract,,,,,,,
+XLSX-630,DOLLARFR,no-contract,,,,,,,
+XLSX-631,ACCRINT,no-contract,,,,,,,
+XLSX-632,ACCRINTM,no-contract,,,,,,,
+XLSX-633,DISC,no-contract,,,,,,,
+XLSX-634,INTRATE,no-contract,,,,,,,
+XLSX-635,PRICEDISC,no-contract,,,,,,,
+XLSX-636,PRICEMAT,no-contract,,,,,,,
+XLSX-637,RECEIVED,no-contract,,,,,,,
+XLSX-638,YIELDDISC,no-contract,,,,,,,
+XLSX-639,YIELDMAT,no-contract,,,,,,,
+XLSX-640,PRICE,no-contract,,,,,,,
+XLSX-641,YIELD,no-contract,,,,,,,
+XLSX-642,DURATION,no-contract,,,,,,,
+XLSX-643,MDURATION,no-contract,,,,,,,
+XLSX-644,COUPDAYBS,no-contract,,,,,,,
+XLSX-645,COUPDAYS,no-contract,,,,,,,
+XLSX-646,COUPDAYSNC,no-contract,,,,,,,
+XLSX-647,COUPNCD,no-contract,,,,,,,
+XLSX-648,COUPNUM,no-contract,,,,,,,
+XLSX-649,COUPPCD,no-contract,,,,,,,
+XLSX-650,TBILLEQ,no-contract,,,,,,,
+XLSX-651,TBILLPRICE,no-contract,,,,,,,
+XLSX-652,TBILLYIELD,no-contract,,,,,,,
+XLSX-653,ODDFPRICE,no-contract,,,,,,,
+XLSX-654,ODDFYIELD,no-contract,,,,,,,
+XLSX-655,ODDLPRICE,no-contract,,,,,,,
+XLSX-656,ODDLYIELD,no-contract,,,,,,,
+XLSX-657,AMORDEGRC,no-contract,,,,,,,
+XLSX-658,AMORLINC,no-contract,,,,,,,
+XLSX-659,DISC 음수 수익률,no-contract,,,,,,,
+XLSX-660,IRR 복수 근,no-contract,,,,,,,
+XLSX-661,CONVERT,no-contract,,,,,,,
+XLSX-662,BIN2DEC,no-contract,,,,,,,
+XLSX-663,BIN2HEX,no-contract,,,,,,,
+XLSX-664,BIN2OCT,no-contract,,,,,,,
+XLSX-665,DEC2BIN,no-contract,,,,,,,
+XLSX-666,DEC2HEX,no-contract,,,,,,,
+XLSX-667,DEC2OCT,no-contract,,,,,,,
+XLSX-668,HEX2BIN,no-contract,,,,,,,
+XLSX-669,HEX2DEC,no-contract,,,,,,,
+XLSX-670,HEX2OCT,no-contract,,,,,,,
+XLSX-671,OCT2BIN,no-contract,,,,,,,
+XLSX-672,OCT2DEC,no-contract,,,,,,,
+XLSX-673,OCT2HEX,no-contract,,,,,,,
+XLSX-674,BITAND,no-contract,,,,,,,
+XLSX-675,BITOR,no-contract,,,,,,,
+XLSX-676,BITXOR,no-contract,,,,,,,
+XLSX-677,BITLSHIFT,no-contract,,,,,,,
+XLSX-678,BITRSHIFT,no-contract,,,,,,,
+XLSX-679,DELTA,no-contract,,,,,,,
+XLSX-680,GESTEP,no-contract,,,,,,,
+XLSX-681,COMPLEX,no-contract,,,,,,,
+XLSX-682,IMABS,no-contract,,,,,,,
+XLSX-683,IMAGINARY,no-contract,,,,,,,
+XLSX-684,IMREAL,no-contract,,,,,,,
+XLSX-685,IMARGUMENT,no-contract,,,,,,,
+XLSX-686,IMCONJUGATE,no-contract,,,,,,,
+XLSX-687,IMSUM,no-contract,,,,,,,
+XLSX-688,IMSUB,no-contract,,,,,,,
+XLSX-689,IMPRODUCT,no-contract,,,,,,,
+XLSX-690,IMDIV,no-contract,,,,,,,
+XLSX-691,IMEXP,no-contract,,,,,,,
+XLSX-692,IMLN,no-contract,,,,,,,
+XLSX-693,IMLOG10,no-contract,,,,,,,
+XLSX-694,IMLOG2,no-contract,,,,,,,
+XLSX-695,IMPOWER,no-contract,,,,,,,
+XLSX-696,IMSQRT,no-contract,,,,,,,
+XLSX-697,IMSIN,no-contract,,,,,,,
+XLSX-698,IMCOS,no-contract,,,,,,,
+XLSX-699,IMTAN,no-contract,,,,,,,
+XLSX-700,IMSINH,no-contract,,,,,,,
+XLSX-701,IMCOSH,no-contract,,,,,,,
+XLSX-702,IMCOT,no-contract,,,,,,,
+XLSX-703,IMSEC,no-contract,,,,,,,
+XLSX-704,IMCSC,no-contract,,,,,,,
+XLSX-705,IMSECH,no-contract,,,,,,,
+XLSX-706,IMCSCH,no-contract,,,,,,,
+XLSX-707,BESSELI,no-contract,,,,,,,
+XLSX-708,BESSELJ,no-contract,,,,,,,
+XLSX-709,BESSELK,no-contract,,,,,,,
+XLSX-710,BESSELY,no-contract,,,,,,,
+XLSX-711,DSUM,no-contract,,,,,,,
+XLSX-712,DAVERAGE,no-contract,,,,,,,
+XLSX-713,DCOUNT,no-contract,,,,,,,
+XLSX-714,DCOUNTA,no-contract,,,,,,,
+XLSX-715,DGET,no-contract,,,,,,,
+XLSX-716,DMAX,no-contract,,,,,,,
+XLSX-717,DMIN,no-contract,,,,,,,
+XLSX-718,DPRODUCT,no-contract,,,,,,,
+XLSX-719,DSTDEV,no-contract,,,,,,,
+XLSX-720,DSTDEVP,no-contract,,,,,,,
+XLSX-721,DVAR,no-contract,,,,,,,
+XLSX-722,DVARP,no-contract,,,,,,,
+XLSX-723,ERF,no-contract,,,,,,,
+XLSX-724,ERF.PRECISE,no-contract,,,,,,,
+XLSX-725,ERFC,no-contract,,,,,,,
+XLSX-726,ERFC.PRECISE,no-contract,,,,,,,
+XLSX-727,FISHER,no-contract,,,,,,,
+XLSX-728,FISHERINV,no-contract,,,,,,,
+XLSX-729,PHI,no-contract,,,,,,,
+XLSX-730,VARPA,no-contract,,,,,,,
+XLSX-731,STDEV,no-contract,,,,,,,
+XLSX-732,STDEVP,no-contract,,,,,,,
+XLSX-733,VAR,no-contract,,,,,,,
+XLSX-734,VARP,no-contract,,,,,,,
+XLSX-735,RANK,no-contract,,,,,,,
+XLSX-736,PERCENTILE,no-contract,,,,,,,
+XLSX-737,PERCENTRANK,no-contract,,,,,,,
+XLSX-738,QUARTILE,no-contract,,,,,,,
+XLSX-739,MODE,no-contract,,,,,,,
+XLSX-740,FORECAST,no-contract,,,,,,,
+XLSX-741,BETADIST,no-contract,,,,,,,
+XLSX-742,BETAINV,no-contract,,,,,,,
+XLSX-743,BINOMDIST,no-contract,,,,,,,
+XLSX-744,CHIDIST,no-contract,,,,,,,
+XLSX-745,CHIINV,no-contract,,,,,,,
+XLSX-746,CHITEST,no-contract,,,,,,,
+XLSX-747,CONFIDENCE,no-contract,,,,,,,
+XLSX-748,COVAR,no-contract,,,,,,,
+XLSX-749,CRITBINOM,no-contract,,,,,,,
+XLSX-750,EXPONDIST,no-contract,,,,,,,
+XLSX-751,FDIST,no-contract,,,,,,,
+XLSX-752,FINV,no-contract,,,,,,,
+XLSX-753,FTEST,no-contract,,,,,,,
+XLSX-754,GAMMADIST,no-contract,,,,,,,
+XLSX-755,GAMMAINV,no-contract,,,,,,,
+XLSX-756,HYPGEOMDIST,no-contract,,,,,,,
+XLSX-757,LOGINV,no-contract,,,,,,,
+XLSX-758,LOGNORMDIST,no-contract,,,,,,,
+XLSX-759,NEGBINOMDIST,no-contract,,,,,,,
+XLSX-760,NORMDIST,no-contract,,,,,,,
+XLSX-761,NORMINV,no-contract,,,,,,,
+XLSX-762,NORMSDIST,no-contract,,,,,,,
+XLSX-763,NORMSINV,no-contract,,,,,,,
+XLSX-764,POISSON,no-contract,,,,,,,
+XLSX-765,TDIST,no-contract,,,,,,,
+XLSX-766,TINV,no-contract,,,,,,,
+XLSX-767,TTEST,no-contract,,,,,,,
+XLSX-768,WEIBULL,no-contract,,,,,,,
+XLSX-769,ZTEST,no-contract,,,,,,,
+XLSX-770,CEILING 레거시 음수,no-contract,,,,,,,
+XLSX-771,CUBEMEMBER,no-contract,,,,,,,
+XLSX-772,CUBEVALUE,no-contract,,,,,,,
+XLSX-773,CUBESET,no-contract,,,,,,,
+XLSX-774,CUBESETCOUNT,no-contract,,,,,,,
+XLSX-775,CUBERANKEDMEMBER,no-contract,,,,,,,
+XLSX-776,CUBEMEMBERPROPERTY,no-contract,,,,,,,
+XLSX-777,CUBEKPIMEMBER,no-contract,,,,,,,
+XLSX-778,RTD,no-contract,,,,,,,
+XLSX-779,WEBSERVICE,no-contract,,,,,,,
+XLSX-780,FILTERXML,no-contract,,,,,,,
+XLSX-781,ENCODEURL,no-contract,,,,,,,
+XLSX-782,STOCKHISTORY,no-contract,,,,,,,
+XLSX-783,IMAGE,no-contract,,,,,,,
+XLSX-784,TRANSLATE,no-contract,,,,,,,
+XLSX-785,GROUPBY,no-contract,,,,,,,
+XLSX-786,PIVOTBY,no-contract,,,,,,,
+XLSX-787,TRIMRANGE,no-contract,,,,,,,
+XLSX-788,GETPIVOTDATA,no-contract,,,,,,,
+XLSX-789,FIELDVALUE,no-contract,,,,,,,
+XLSX-790,ISERROR 외부 연결 오류,no-contract,,,,,,,
+XLSX-791,UNIQUE exactly_once,no-contract,,,,,,,
+XLSX-792,FILTER 빈 결과 인수,no-contract,,,,,,,
+XLSX-793,SORTBY 다중 배열,no-contract,,,,,,,
+XLSX-794,XLOOKUP 역방향 검색,no-contract,,,,,,,
+XLSX-795,XMATCH 와일드카드,no-contract,,,,,,,
+XLSX-796,MATCH 근사 일치,no-contract,,,,,,,
+XLSX-797,VLOOKUP 근사 일치,no-contract,,,,,,,
+XLSX-798,HLOOKUP 근사 일치,no-contract,,,,,,,
+XLSX-799,INDEX 참조형,no-contract,,,,,,,
+XLSX-800,OFFSET 음수 이동,no-contract,,,,,,,
+XLSX-801,선행 0 문자열 고정,no-contract,,,,,,,
+XLSX-802,긴 숫자 텍스트 고정,no-contract,,,,,,,
+XLSX-803,과학 표기 자동 인식,no-contract,,,,,,,
+XLSX-804,큰 정수 정밀도 경고,no-contract,,,,,,,
+XLSX-805,소수 구분자 로캘,no-contract,,,,,,,
+XLSX-806,천 단위 구분자 로캘,no-contract,,,,,,,
+XLSX-807,TRUE 텍스트와 논리 구분,no-contract,,,,,,,
+XLSX-808,수식처럼 보이는 텍스트,no-contract,,,,,,,
+XLSX-809,빈 문자열과 진짜 빈 셀,no-contract,,,,,,,
+XLSX-810,입력값 맨 앞 작은따옴표,no-contract,,,,,,,
+XLSX-811,1900 날짜 체계,no-contract,,,,,,,
+XLSX-812,1904 날짜 체계,no-contract,,,,,,,
+XLSX-813,1900 윤년 호환,no-contract,,,,,,,
+XLSX-814,날짜 체계 간 붙여넣기,no-contract,,,,,,,
+XLSX-815,음수 날짜 표시,no-contract,,,,,,,
+XLSX-816,시간 24시간 초과,no-contract,,,,,,,
+XLSX-817,시간 음수 입력,no-contract,,,,,,,
+XLSX-818,날짜 소수 부분,no-contract,,,,,,,
+XLSX-819,날짜 경계 직렬화,no-contract,,,,,,,
+XLSX-820,타임존 없는 날짜 저장,no-contract,,,,,,,
+XLSX-821,셀 내 줄바꿈,no-contract,,,,,,,
+XLSX-822,셀 입력 중 방향키,no-contract,,,,,,,
+XLSX-823,다중 셀 동일값 입력,no-contract,,,,,,,
+XLSX-824,연속 범위 편집,no-contract,,,,,,,
+XLSX-825,불연속 범위 편집 정책,no-contract,,,,,,,
+XLSX-826,행 전체 내용 삭제,no-contract,,,,,,,
+XLSX-827,열 전체 내용 삭제,no-contract,,,,,,,
+XLSX-828,선택 셀 서식 지우기,no-contract,,,,,,,
+XLSX-829,선택 셀 메모 지우기,no-contract,,,,,,,
+XLSX-830,선택 셀 링크 지우기,no-contract,,,,,,,
+XLSX-831,숨긴 행 다시 표시,no-contract,,,,,,,
+XLSX-832,숨긴 열 다시 표시,no-contract,,,,,,,
+XLSX-833,여러 행 동시 높이 변경,no-contract,,,,,,,
+XLSX-834,여러 열 동시 폭 변경,no-contract,,,,,,,
+XLSX-835,마우스 행 크기 조절,no-contract,,,,,,,
+XLSX-836,마우스 열 크기 조절,no-contract,,,,,,,
+XLSX-837,표준 행 높이,no-contract,,,,,,,
+XLSX-838,표준 열 너비,no-contract,,,,,,,
+XLSX-839,최대 행 끝 이동,no-contract,,,,,,,
+XLSX-840,최대 열 끝 이동,no-contract,,,,,,,
+XLSX-841,셀 삽입 오른쪽 이동,no-contract,,,,,,,
+XLSX-842,셀 삽입 아래 이동,no-contract,,,,,,,
+XLSX-843,셀 삭제 왼쪽 이동,no-contract,,,,,,,
+XLSX-844,셀 삭제 위 이동,no-contract,,,,,,,
+XLSX-845,행 복제 삽입,no-contract,,,,,,,
+XLSX-846,열 복제 삽입,no-contract,,,,,,,
+XLSX-847,행 드래그 이동,no-contract,,,,,,,
+XLSX-848,열 드래그 이동,no-contract,,,,,,,
+XLSX-849,숨김 행 복사 정책,no-contract,,,,,,,
+XLSX-850,숨김 열 복사 정책,no-contract,,,,,,,
+XLSX-851,시트 탭 다중 선택,no-contract,,,,,,,
+XLSX-852,그룹 시트 편집,no-contract,,,,,,,
+XLSX-853,그룹 시트 편집 해제,no-contract,,,,,,,
+XLSX-854,매우 숨김 시트 보존,no-contract,,,,,,,
+XLSX-855,시트 탭 컨텍스트 메뉴,no-contract,,,,,,,
+XLSX-856,시트 이름 길이 유효성,no-contract,,,,,,,
+XLSX-857,시트 이름 금지 문자,no-contract,,,,,,,
+XLSX-858,시트 이름 중복 처리,no-contract,,,,,,,
+XLSX-859,시트 복제 이름 충돌,no-contract,,,,,,,
+XLSX-860,마지막 가시 시트 삭제 거부,no-contract,,,,,,,
+XLSX-861,시트 간 같은 이름 스코프,no-contract,,,,,,,
+XLSX-862,로컬 이름 우선,no-contract,,,,,,,
+XLSX-863,이름 유효 문자 검사,no-contract,,,,,,,
+XLSX-864,이름 삭제 참조 오류,no-contract,,,,,,,
+XLSX-865,이름 참조 범위 수정,no-contract,,,,,,,
+XLSX-866,이름을 수식으로 정의,no-contract,,,,,,,
+XLSX-867,숨김 이름 읽기,no-contract,,,,,,,
+XLSX-868,이름 설명 보존,no-contract,,,,,,,
+XLSX-869,외부 이름 참조 보존,no-contract,,,,,,,
+XLSX-870,잘못된 이름 경고,no-contract,,,,,,,
+XLSX-871,단항 음수,no-contract,,,,,,,
+XLSX-872,단항 양수,no-contract,,,,,,,
+XLSX-873,거듭제곱 결합,no-contract,,,,,,,
+XLSX-874,백분율 연산,no-contract,,,,,,,
+XLSX-875,참조 콜론,no-contract,,,,,,,
+XLSX-876,참조 교집합,no-contract,,,,,,,
+XLSX-877,참조 합집합,no-contract,,,,,,,
+XLSX-878,문자열 따옴표 escape,no-contract,,,,,,,
+XLSX-879,시트명 인용,no-contract,,,,,,,
+XLSX-880,배열 리터럴,no-contract,,,,,,,
+XLSX-881,행 방향 상대 참조 복사,no-contract,,,,,,,
+XLSX-882,열 방향 상대 참조 복사,no-contract,,,,,,,
+XLSX-883,두 축 절대 참조 복사,no-contract,,,,,,,
+XLSX-884,행 절대 혼합 참조,no-contract,,,,,,,
+XLSX-885,열 절대 혼합 참조,no-contract,,,,,,,
+XLSX-886,다른 시트 이름 변경 참조,no-contract,,,,,,,
+XLSX-887,시트 삭제 참조 오류,no-contract,,,,,,,
+XLSX-888,행 삽입 범위 확장,no-contract,,,,,,,
+XLSX-889,열 삭제 범위 축소,no-contract,,,,,,,
+XLSX-890,참조 끝 경계 초과,no-contract,,,,,,,
+XLSX-891,빈 셀 산술,no-contract,,,,,,,
+XLSX-892,빈 문자열 산술,no-contract,,,,,,,
+XLSX-893,문자 숫자 변환,no-contract,,,,,,,
+XLSX-894,논리 산술,no-contract,,,,,,,
+XLSX-895,0으로 나눔,no-contract,,,,,,,
+XLSX-896,정의되지 않은 이름,no-contract,,,,,,,
+XLSX-897,유효하지 않은 참조,no-contract,,,,,,,
+XLSX-898,수치 오버플로,no-contract,,,,,,,
+XLSX-899,배열 크기 불일치,no-contract,,,,,,,
+XLSX-900,오류 전파 단락,no-contract,,,,,,,
+XLSX-901,자동 계산 모드,no-contract,,,,,,,
+XLSX-902,자동 계산 제외 데이터표 모드,no-contract,,,,,,,
+XLSX-903,현재 시트 계산,no-contract,,,,,,,
+XLSX-904,캐시 무효화,no-contract,,,,,,,
+XLSX-905,변경된 이름 의존성,no-contract,,,,,,,
+XLSX-906,삭제된 이름 의존성,no-contract,,,,,,,
+XLSX-907,타 시트 의존성,no-contract,,,,,,,
+XLSX-908,긴 의존성 체인,no-contract,,,,,,,
+XLSX-909,다중 의존성 분기,no-contract,,,,,,,
+XLSX-910,순환 참조 반복 수렴,no-contract,,,,,,,
+XLSX-911,대규모 SUM 범위,no-contract,,,,,,,
+XLSX-912,대규모 COUNTIF 범위,no-contract,,,,,,,
+XLSX-913,수십 시트 의존 그래프,no-contract,,,,,,,
+XLSX-914,영향 없는 셀 변경,no-contract,,,,,,,
+XLSX-915,수식 이동 후 그래프 수정,no-contract,,,,,,,
+XLSX-916,배열 결과 캐시,no-contract,,,,,,,
+XLSX-917,휘발성 함수 그래프,no-contract,,,,,,,
+XLSX-918,계산 중 취소,no-contract,,,,,,,
+XLSX-919,계산 Worker 오류 복구,no-contract,,,,,,,
+XLSX-920,재계산 진행 표시,no-contract,,,,,,,
+XLSX-921,스필 앵커 편집,no-contract,,,,,,,
+XLSX-922,스필 자식 편집 거부,no-contract,,,,,,,
+XLSX-923,스필 병합셀 충돌,no-contract,,,,,,,
+XLSX-924,스필 워크시트 경계,no-contract,,,,,,,
+XLSX-925,스필 테이블 내부 제한,no-contract,,,,,,,
+XLSX-926,스필 범위 축소 정리,no-contract,,,,,,,
+XLSX-927,스필 범위 확대,no-contract,,,,,,,
+XLSX-928,스필 참조 삭제 오류,no-contract,,,,,,,
+XLSX-929,암시적 교차 연산자,no-contract,,,,,,,
+XLSX-930,레거시 배열 범위 고정,no-contract,,,,,,,
+XLSX-931,수식 중 줄바꿈,no-contract,,,,,,,
+XLSX-932,수식 괄호 짝 강조,no-contract,,,,,,,
+XLSX-933,함수 도움말 열기,no-contract,,,,,,,
+XLSX-934,함수 인수 이동,no-contract,,,,,,,
+XLSX-935,범위 절대 참조 전환,no-contract,,,,,,,
+XLSX-936,타 시트 범위 선택,no-contract,,,,,,,
+XLSX-937,수식 직접 표시 복사,no-contract,,,,,,,
+XLSX-938,수식 결과 복사,no-contract,,,,,,,
+XLSX-939,수식 오류 추적 이동,no-contract,,,,,,,
+XLSX-940,수식 인수 구분자 로캘,no-contract,,,,,,,
+XLSX-941,글꼴 테마 상속,no-contract,,,,,,,
+XLSX-942,글꼴 색 자동,no-contract,,,,,,,
+XLSX-943,글자 위첨자,no-contract,,,,,,,
+XLSX-944,글자 아래첨자,no-contract,,,,,,,
+XLSX-945,회계 밑줄,no-contract,,,,,,,
+XLSX-946,글꼴 윤곽 보존,no-contract,,,,,,,
+XLSX-947,글꼴 그림자 보존,no-contract,,,,,,,
+XLSX-948,셀 채우기 테마색,no-contract,,,,,,,
+XLSX-949,셀 색조 조정,no-contract,,,,,,,
+XLSX-950,서식 스타일 중복 합치기,no-contract,,,,,,,
+XLSX-951,이중 테두리,no-contract,,,,,,,
+XLSX-952,굵은 테두리,no-contract,,,,,,,
+XLSX-953,가는 테두리,no-contract,,,,,,,
+XLSX-954,점선 테두리,no-contract,,,,,,,
+XLSX-955,대각선 하향 테두리,no-contract,,,,,,,
+XLSX-956,대각선 상향 테두리,no-contract,,,,,,,
+XLSX-957,RGB 선 색,no-contract,,,,,,,
+XLSX-958,테마 선 색,no-contract,,,,,,,
+XLSX-959,대각선 텍스트 회전,no-contract,,,,,,,
+XLSX-960,세로 텍스트 정렬,no-contract,,,,,,,
+XLSX-961,선택 영역 가운데 맞춤,no-contract,,,,,,,
+XLSX-962,양쪽 맞춤,no-contract,,,,,,,
+XLSX-963,분산 맞춤,no-contract,,,,,,,
+XLSX-964,텍스트 축소 맞춤,no-contract,,,,,,,
+XLSX-965,세로 분산 정렬,no-contract,,,,,,,
+XLSX-966,셀 읽기 방향,no-contract,,,,,,,
+XLSX-967,병합에 여러 값 경고,no-contract,,,,,,,
+XLSX-968,병합 셀 선택 범위,no-contract,,,,,,,
+XLSX-969,병합 셀 복사 정책,no-contract,,,,,,,
+XLSX-970,병합 셀 행열 삽입,no-contract,,,,,,,
+XLSX-971,음수 괄호 형식,no-contract,,,,,,,
+XLSX-972,음수 빨간색 형식,no-contract,,,,,,,
+XLSX-973,0 숨김 형식,no-contract,,,,,,,
+XLSX-974,텍스트 접두사 서식,no-contract,,,,,,,
+XLSX-975,소수 선택 자리,no-contract,,,,,,,
+XLSX-976,유효 숫자 표현,no-contract,,,,,,,
+XLSX-977,분수 분모 고정,no-contract,,,,,,,
+XLSX-978,조건부 숫자 형식,no-contract,,,,,,,
+XLSX-979,로캘 코드 날짜 형식,no-contract,,,,,,,
+XLSX-980,경과 시간 [h] 형식,no-contract,,,,,,,
+XLSX-981,백슬래시 리터럴,no-contract,,,,,,,
+XLSX-982,인용 문자열,no-contract,,,,,,,
+XLSX-983,별표 패딩,no-contract,,,,,,,
+XLSX-984,밑줄 공백 예약,no-contract,,,,,,,
+XLSX-985,숫자 위치 0 채움,no-contract,,,,,,,
+XLSX-986,숫자 위치 # 선택,no-contract,,,,,,,
+XLSX-987,숫자 위치 ? 정렬,no-contract,,,,,,,
+XLSX-988,천 단위 스케일 쉼표,no-contract,,,,,,,
+XLSX-989,퍼센트 다중 기호,no-contract,,,,,,,
+XLSX-990,서식 오류 거부,no-contract,,,,,,,
+XLSX-991,붙여넣기 연산 더하기,no-contract,,,,,,,
+XLSX-992,붙여넣기 연산 빼기,no-contract,,,,,,,
+XLSX-993,붙여넣기 연산 곱하기,no-contract,,,,,,,
+XLSX-994,붙여넣기 연산 나누기,no-contract,,,,,,,
+XLSX-995,값과 숫자 형식 붙여넣기,no-contract,,,,,,,
+XLSX-996,수식과 숫자 형식 붙여넣기,no-contract,,,,,,,
+XLSX-997,열 너비 붙여넣기,no-contract,,,,,,,
+XLSX-998,테두리 제외 붙여넣기,no-contract,,,,,,,
+XLSX-999,메모만 붙여넣기,no-contract,,,,,,,
+XLSX-1000,유효성 검사만 붙여넣기,no-contract,,,,,,,
+XLSX-1001,채우기 값만 복사,no-contract,,,,,,,
+XLSX-1002,채우기 서식만 복사,no-contract,,,,,,,
+XLSX-1003,채우기 서식 제외,no-contract,,,,,,,
+XLSX-1004,사용자 목록 채우기,no-contract,,,,,,,
+XLSX-1005,요일 채우기,no-contract,,,,,,,
+XLSX-1006,월 이름 채우기,no-contract,,,,,,,
+XLSX-1007,분기 숫자 채우기,no-contract,,,,,,,
+XLSX-1008,증가율 계열,no-contract,,,,,,,
+XLSX-1009,날짜 근무일 채우기,no-contract,,,,,,,
+XLSX-1010,중간값 보간,no-contract,,,,,,,
+XLSX-1011,셀 색상 정렬,no-contract,,,,,,,
+XLSX-1012,글자색 정렬,no-contract,,,,,,,
+XLSX-1013,아이콘 정렬,no-contract,,,,,,,
+XLSX-1014,사용자 지정 목록 정렬,no-contract,,,,,,,
+XLSX-1015,왼쪽에서 오른쪽 정렬,no-contract,,,,,,,
+XLSX-1016,대소문자 구분 정렬,no-contract,,,,,,,
+XLSX-1017,숫자 문자열 정렬 정책,no-contract,,,,,,,
+XLSX-1018,빈 셀 정렬 순서,no-contract,,,,,,,
+XLSX-1019,오류값 정렬 정책,no-contract,,,,,,,
+XLSX-1020,병합셀 정렬 거부,no-contract,,,,,,,
+XLSX-1021,빈 셀 필터,no-contract,,,,,,,
+XLSX-1022,비어있지 않은 셀 필터,no-contract,,,,,,,
+XLSX-1023,두 조건 AND,no-contract,,,,,,,
+XLSX-1024,두 조건 OR,no-contract,,,,,,,
+XLSX-1025,상위 N 필터,no-contract,,,,,,,
+XLSX-1026,하위 N 필터,no-contract,,,,,,,
+XLSX-1027,상위 백분율 필터,no-contract,,,,,,,
+XLSX-1028,평균 초과 필터,no-contract,,,,,,,
+XLSX-1029,셀 색 필터,no-contract,,,,,,,
+XLSX-1030,아이콘 필터,no-contract,,,,,,,
+XLSX-1031,오늘 필터,no-contract,,,,,,,
+XLSX-1032,어제 필터,no-contract,,,,,,,
+XLSX-1033,이번 주 필터,no-contract,,,,,,,
+XLSX-1034,지난 달 필터,no-contract,,,,,,,
+XLSX-1035,이번 분기 필터,no-contract,,,,,,,
+XLSX-1036,올해 필터,no-contract,,,,,,,
+XLSX-1037,날짜 그룹 트리,no-contract,,,,,,,
+XLSX-1038,필터 재적용,no-contract,,,,,,,
+XLSX-1039,다른 열 필터 독립,no-contract,,,,,,,
+XLSX-1040,필터된 영역 복사,no-contract,,,,,,,
+XLSX-1041,표 자동 확장 행,no-contract,,,,,,,
+XLSX-1042,표 자동 확장 열,no-contract,,,,,,,
+XLSX-1043,표 헤더 이름 중복 방지,no-contract,,,,,,,
+XLSX-1044,표 열 이름 변경 참조 갱신,no-contract,,,,,,,
+XLSX-1045,표 열 삭제 참조 변경,no-contract,,,,,,,
+XLSX-1046,총계 COUNT,no-contract,,,,,,,
+XLSX-1047,총계 AVERAGE,no-contract,,,,,,,
+XLSX-1048,총계 MIN/MAX,no-contract,,,,,,,
+XLSX-1049,총계 사용자 수식,no-contract,,,,,,,
+XLSX-1050,표 자체 필터 제거,no-contract,,,,,,,
+XLSX-1051,첫 열 강조,no-contract,,,,,,,
+XLSX-1052,마지막 열 강조,no-contract,,,,,,,
+XLSX-1053,줄무늬 행,no-contract,,,,,,,
+XLSX-1054,줄무늬 열,no-contract,,,,,,,
+XLSX-1055,헤더 색 변경,no-contract,,,,,,,
+XLSX-1056,총계 행 스타일,no-contract,,,,,,,
+XLSX-1057,표 스타일 사용자 정의,no-contract,,,,,,,
+XLSX-1058,표 서식만 초기화,no-contract,,,,,,,
+XLSX-1059,테이블 슬라이서 연결,no-contract,,,,,,,
+XLSX-1060,테이블 슬라이서 필터 해제,no-contract,,,,,,,
+XLSX-1061,정수 이상 제한,no-contract,,,,,,,
+XLSX-1062,정수 이하 제한,no-contract,,,,,,,
+XLSX-1063,정수 사이 제한,no-contract,,,,,,,
+XLSX-1064,정수 사이 제외,no-contract,,,,,,,
+XLSX-1065,소수 같은 값 제한,no-contract,,,,,,,
+XLSX-1066,문자 길이 최대 제한,no-contract,,,,,,,
+XLSX-1067,날짜 초기값 제한,no-contract,,,,,,,
+XLSX-1068,시간 구간 제한,no-contract,,,,,,,
+XLSX-1069,공백 무시 설정,no-contract,,,,,,,
+XLSX-1070,범위 밖 기존 값 표시,no-contract,,,,,,,
+XLSX-1071,이름 범위 목록,no-contract,,,,,,,
+XLSX-1072,직접 문자열 목록,no-contract,,,,,,,
+XLSX-1073,시트간 목록 참조,no-contract,,,,,,,
+XLSX-1074,상대 참조 입력 수식,no-contract,,,,,,,
+XLSX-1075,오류 메시지 제목,no-contract,,,,,,,
+XLSX-1076,오류 중지 모드,no-contract,,,,,,,
+XLSX-1077,오류 경고 모드,no-contract,,,,,,,
+XLSX-1078,오류 정보 모드,no-contract,,,,,,,
+XLSX-1079,검사 규칙 복사,no-contract,,,,,,,
+XLSX-1080,검사 규칙 삭제,no-contract,,,,,,,
+XLSX-1081,셀 값 이상 규칙,no-contract,,,,,,,
+XLSX-1082,셀 값 이하 규칙,no-contract,,,,,,,
+XLSX-1083,셀 값 사이 규칙,no-contract,,,,,,,
+XLSX-1084,셀 값 같음 규칙,no-contract,,,,,,,
+XLSX-1085,텍스트 시작 규칙,no-contract,,,,,,,
+XLSX-1086,텍스트 끝 규칙,no-contract,,,,,,,
+XLSX-1087,텍스트 제외 규칙,no-contract,,,,,,,
+XLSX-1088,날짜 발생 규칙,no-contract,,,,,,,
+XLSX-1089,공백 강조 규칙,no-contract,,,,,,,
+XLSX-1090,오류값 강조 규칙,no-contract,,,,,,,
+XLSX-1091,평균 초과 강조,no-contract,,,,,,,
+XLSX-1092,평균 이하 강조,no-contract,,,,,,,
+XLSX-1093,표준편차 기준 강조,no-contract,,,,,,,
+XLSX-1094,데이터 막대 음수,no-contract,,,,,,,
+XLSX-1095,데이터 막대 최소값,no-contract,,,,,,,
+XLSX-1096,데이터 막대 최대값,no-contract,,,,,,,
+XLSX-1097,색상 2단계 스케일,no-contract,,,,,,,
+XLSX-1098,색상 3단계 스케일,no-contract,,,,,,,
+XLSX-1099,아이콘 역순,no-contract,,,,,,,
+XLSX-1100,값 없이 아이콘만 표시,no-contract,,,,,,,
+XLSX-1101,규칙 목록 보기,no-contract,,,,,,,
+XLSX-1102,규칙 복제,no-contract,,,,,,,
+XLSX-1103,규칙 조건 변경,no-contract,,,,,,,
+XLSX-1104,규칙 적용 범위 변경,no-contract,,,,,,,
+XLSX-1105,규칙 위로 이동,no-contract,,,,,,,
+XLSX-1106,규칙 아래로 이동,no-contract,,,,,,,
+XLSX-1107,규칙 stopIfTrue 변경,no-contract,,,,,,,
+XLSX-1108,선택 범위 규칙 삭제,no-contract,,,,,,,
+XLSX-1109,시트 규칙 모두 삭제,no-contract,,,,,,,
+XLSX-1110,복사 시 상대 참조 조정,no-contract,,,,,,,
+XLSX-1111,분산 직선 표시,no-contract,,,,,,,
+XLSX-1112,분산 곡선 표시,no-contract,,,,,,,
+XLSX-1113,거품 차트,no-contract,,,,,,,
+XLSX-1114,레이더 차트,no-contract,,,,,,,
+XLSX-1115,주식 차트,no-contract,,,,,,,
+XLSX-1116,히스토그램,no-contract,,,,,,,
+XLSX-1117,파레토 차트,no-contract,,,,,,,
+XLSX-1118,상자 수염 차트,no-contract,,,,,,,
+XLSX-1119,폭포 차트,no-contract,,,,,,,
+XLSX-1120,트리맵 차트,no-contract,,,,,,,
+XLSX-1121,선버스트 차트,no-contract,,,,,,,
+XLSX-1122,깔때기 차트,no-contract,,,,,,,
+XLSX-1123,지도 차트 보존,no-contract,,,,,,,
+XLSX-1124,표면 차트,no-contract,,,,,,,
+XLSX-1125,3D 막대 보존,no-contract,,,,,,,
+XLSX-1126,3D 원형 보존,no-contract,,,,,,,
+XLSX-1127,누적 영역 차트,no-contract,,,,,,,
+XLSX-1128,100% 누적 영역 차트,no-contract,,,,,,,
+XLSX-1129,세로 누적 막대,no-contract,,,,,,,
+XLSX-1130,가로 누적 막대,no-contract,,,,,,,
+XLSX-1131,비연속 데이터 범위,no-contract,,,,,,,
+XLSX-1132,이름 범위 차트 참조,no-contract,,,,,,,
+XLSX-1133,표 범위 차트 참조,no-contract,,,,,,,
+XLSX-1134,시트 간 차트 참조,no-contract,,,,,,,
+XLSX-1135,빈 값 간격 표시,no-contract,,,,,,,
+XLSX-1136,빈 값 0 표시,no-contract,,,,,,,
+XLSX-1137,빈 값 연결 표시,no-contract,,,,,,,
+XLSX-1138,숨긴 데이터 포함 옵션,no-contract,,,,,,,
+XLSX-1139,계열 순서 변경,no-contract,,,,,,,
+XLSX-1140,데이터 원본 오류 처리,no-contract,,,,,,,
+XLSX-1141,축 최소값 고정,no-contract,,,,,,,
+XLSX-1142,축 최대값 고정,no-contract,,,,,,,
+XLSX-1143,주 단위 간격,no-contract,,,,,,,
+XLSX-1144,보조 단위 간격,no-contract,,,,,,,
+XLSX-1145,로그 축,no-contract,,,,,,,
+XLSX-1146,역순 축,no-contract,,,,,,,
+XLSX-1147,시간 축,no-contract,,,,,,,
+XLSX-1148,범주 축,no-contract,,,,,,,
+XLSX-1149,축 교차 위치,no-contract,,,,,,,
+XLSX-1150,축 숫자 형식,no-contract,,,,,,,
+XLSX-1151,안쪽 값 레이블,no-contract,,,,,,,
+XLSX-1152,바깥쪽 값 레이블,no-contract,,,,,,,
+XLSX-1153,데이터 레이블 사용자 셀 참조,no-contract,,,,,,,
+XLSX-1154,범주명 레이블,no-contract,,,,,,,
+XLSX-1155,계열명 레이블,no-contract,,,,,,,
+XLSX-1156,범례 글꼴,no-contract,,,,,,,
+XLSX-1157,차트 영역 채우기,no-contract,,,,,,,
+XLSX-1158,플롯 영역 채우기,no-contract,,,,,,,
+XLSX-1159,차트 눈금선,no-contract,,,,,,,
+XLSX-1160,마커 모양 및 크기,no-contract,,,,,,,
+XLSX-1161,선형 추세선,no-contract,,,,,,,
+XLSX-1162,지수 추세선,no-contract,,,,,,,
+XLSX-1163,로그 추세선,no-contract,,,,,,,
+XLSX-1164,다항 추세선,no-contract,,,,,,,
+XLSX-1165,이동 평균 추세선,no-contract,,,,,,,
+XLSX-1166,추세선 R제곱 표시,no-contract,,,,,,,
+XLSX-1167,추세선 수식 표시,no-contract,,,,,,,
+XLSX-1168,표준편차 오차 막대,no-contract,,,,,,,
+XLSX-1169,고정값 오차 막대,no-contract,,,,,,,
+XLSX-1170,사용자 오차 범위,no-contract,,,,,,,
+XLSX-1171,피벗 이름 변경,no-contract,,,,,,,
+XLSX-1172,피벗 위치 이동,no-contract,,,,,,,
+XLSX-1173,피벗 원본 범위 변경,no-contract,,,,,,,
+XLSX-1174,피벗 필드 이름 변경,no-contract,,,,,,,
+XLSX-1175,피벗 동일 값 필드 반복,no-contract,,,,,,,
+XLSX-1176,피벗 빈값 처리,no-contract,,,,,,,
+XLSX-1177,피벗 오류값 처리,no-contract,,,,,,,
+XLSX-1178,피벗 데이터 형식 혼합,no-contract,,,,,,,
+XLSX-1179,피벗 새 필드 추가,no-contract,,,,,,,
+XLSX-1180,피벗 필드 원본 삭제 처리,no-contract,,,,,,,
+XLSX-1181,피벗 곱 집계,no-contract,,,,,,,
+XLSX-1182,피벗 표본 표준편차,no-contract,,,,,,,
+XLSX-1183,피벗 모집단 표준편차,no-contract,,,,,,,
+XLSX-1184,피벗 표본 분산,no-contract,,,,,,,
+XLSX-1185,피벗 모집단 분산,no-contract,,,,,,,
+XLSX-1186,피벗 고유 개수 지원 범위,no-contract,,,,,,,
+XLSX-1187,피벗 계산 필드,no-contract,,,,,,,
+XLSX-1188,피벗 계산 항목,no-contract,,,,,,,
+XLSX-1189,피벗 빈 셀 표시,no-contract,,,,,,,
+XLSX-1190,피벗 오류 표시 문자열,no-contract,,,,,,,
+XLSX-1191,행 합계 백분율,no-contract,,,,,,,
+XLSX-1192,열 합계 백분율,no-contract,,,,,,,
+XLSX-1193,총합계 백분율,no-contract,,,,,,,
+XLSX-1194,상위 행 합계 백분율,no-contract,,,,,,,
+XLSX-1195,상위 열 합계 백분율,no-contract,,,,,,,
+XLSX-1196,기준 항목과 차이,no-contract,,,,,,,
+XLSX-1197,기준 항목 대비 차이율,no-contract,,,,,,,
+XLSX-1198,누적 합계,no-contract,,,,,,,
+XLSX-1199,누적 백분율,no-contract,,,,,,,
+XLSX-1200,순위 표시,no-contract,,,,,,,
+XLSX-1201,피벗 항목 레이블 반복,no-contract,,,,,,,
+XLSX-1202,피벗 레이블 반복 해제,no-contract,,,,,,,
+XLSX-1203,피벗 빈 줄 삽입,no-contract,,,,,,,
+XLSX-1204,피벗 빈 줄 제거,no-contract,,,,,,,
+XLSX-1205,피벗 행 소계 위쪽,no-contract,,,,,,,
+XLSX-1206,피벗 행 소계 아래쪽,no-contract,,,,,,,
+XLSX-1207,개별 필드 소계 설정,no-contract,,,,,,,
+XLSX-1208,필드 접기,no-contract,,,,,,,
+XLSX-1209,필드 펼치기,no-contract,,,,,,,
+XLSX-1210,필드별 사용자 정렬,no-contract,,,,,,,
+XLSX-1211,파일 열 때 피벗 갱신,no-contract,,,,,,,
+XLSX-1212,갱신 중 원본 누락,no-contract,,,,,,,
+XLSX-1213,피벗 삭제 항목 캐시 유지 정책,no-contract,,,,,,,
+XLSX-1214,피벗 타임라인,no-contract,,,,,,,
+XLSX-1215,타임라인 연도 단위,no-contract,,,,,,,
+XLSX-1216,타임라인 월 단위,no-contract,,,,,,,
+XLSX-1217,슬라이서 다중 선택,no-contract,,,,,,,
+XLSX-1218,슬라이서 보고서 연결,no-contract,,,,,,,
+XLSX-1219,피벗 필터 수동 해제,no-contract,,,,,,,
+XLSX-1220,피벗 필터 전체 초기화,no-contract,,,,,,,
+XLSX-1221,CSV 연결 메타데이터,no-contract,,,,,,,
+XLSX-1222,텍스트 연결 메타데이터,no-contract,,,,,,,
+XLSX-1223,웹 연결 보존,no-contract,,,,,,,
+XLSX-1224,ODBC 연결 보존,no-contract,,,,,,,
+XLSX-1225,OLE DB 연결 보존,no-contract,,,,,,,
+XLSX-1226,자격 증명 미포함 저장,no-contract,,,,,,,
+XLSX-1227,연결별 갱신 정책,no-contract,,,,,,,
+XLSX-1228,백그라운드 갱신 상태,no-contract,,,,,,,
+XLSX-1229,갱신 취소,no-contract,,,,,,,
+XLSX-1230,연결 끊김 후 캐시 표시,no-contract,,,,,,,
+XLSX-1231,데이터 모델 가져오기,no-contract,,,,,,,
+XLSX-1232,데이터 모델 관계 읽기,no-contract,,,,,,,
+XLSX-1233,테이블 관계 생성 범위,no-contract,,,,,,,
+XLSX-1234,관계 방향 설정,no-contract,,,,,,,
+XLSX-1235,일대다 관계 검사,no-contract,,,,,,,
+XLSX-1236,측정값 정의 보존,no-contract,,,,,,,
+XLSX-1237,DAX 측정값 읽기,no-contract,,,,,,,
+XLSX-1238,모델 피벗 읽기,no-contract,,,,,,,
+XLSX-1239,모델 새로고침 제어,no-contract,,,,,,,
+XLSX-1240,데이터 모델 제거 확인,no-contract,,,,,,,
+XLSX-1241,일반 보기,no-contract,,,,,,,
+XLSX-1242,페이지 나누기 미리보기,no-contract,,,,,,,
+XLSX-1243,페이지 레이아웃 보기,no-contract,,,,,,,
+XLSX-1244,선택 영역 확대,no-contract,,,,,,,
+XLSX-1245,여러 창 보기,no-contract,,,,,,,
+XLSX-1246,동기 스크롤 보기,no-contract,,,,,,,
+XLSX-1247,고정된 스크롤 복원,no-contract,,,,,,,
+XLSX-1248,숨김 시트 제외 탐색,no-contract,,,,,,,
+XLSX-1249,이름 범위 탐색,no-contract,,,,,,,
+XLSX-1250,이동 옵션 빈 셀 선택,no-contract,,,,,,,
+XLSX-1251,인쇄 눈금선,no-contract,,,,,,,
+XLSX-1252,인쇄 행열 머리글,no-contract,,,,,,,
+XLSX-1253,인쇄 가운데 가로 맞춤,no-contract,,,,,,,
+XLSX-1254,인쇄 가운데 세로 맞춤,no-contract,,,,,,,
+XLSX-1255,인쇄 흑백,no-contract,,,,,,,
+XLSX-1256,인쇄 초안 모드,no-contract,,,,,,,
+XLSX-1257,인쇄 오류 표시 설정,no-contract,,,,,,,
+XLSX-1258,인쇄 메모 위치 설정,no-contract,,,,,,,
+XLSX-1259,페이지 머리글 페이지 번호,no-contract,,,,,,,
+XLSX-1260,바닥글 파일명 표시,no-contract,,,,,,,
+XLSX-1261,사용자 배율 인쇄,no-contract,,,,,,,
+XLSX-1262,한 페이지 전체 맞춤,no-contract,,,,,,,
+XLSX-1263,다중 인쇄 영역,no-contract,,,,,,,
+XLSX-1264,선택 범위 인쇄,no-contract,,,,,,,
+XLSX-1265,활성 시트 인쇄,no-contract,,,,,,,
+XLSX-1266,전체 통합문서 인쇄,no-contract,,,,,,,
+XLSX-1267,반복 머리글 첫 페이지 예외,no-contract,,,,,,,
+XLSX-1268,홀짝 머리글 인쇄,no-contract,,,,,,,
+XLSX-1269,인쇄 페이지 순서,no-contract,,,,,,,
+XLSX-1270,사용자 지정 페이지 나누기 제거,no-contract,,,,,,,
+XLSX-1271,잠긴 셀 선택 허용,no-contract,,,,,,,
+XLSX-1272,잠금 해제 셀 선택,no-contract,,,,,,,
+XLSX-1273,보호 중 정렬 허용,no-contract,,,,,,,
+XLSX-1274,보호 중 필터 허용,no-contract,,,,,,,
+XLSX-1275,보호 중 행 삽입 제한,no-contract,,,,,,,
+XLSX-1276,보호 중 열 삽입 제한,no-contract,,,,,,,
+XLSX-1277,보호 중 개체 편집 제한,no-contract,,,,,,,
+XLSX-1278,보호 중 피벗 사용 제한,no-contract,,,,,,,
+XLSX-1279,편집 허용 범위,no-contract,,,,,,,
+XLSX-1280,보호 암호 검증 범위,no-contract,,,,,,,
+XLSX-1281,메모 상시 표시,no-contract,,,,,,,
+XLSX-1282,메모 숨김,no-contract,,,,,,,
+XLSX-1283,모든 메모 표시,no-contract,,,,,,,
+XLSX-1284,메모 서식 보존,no-contract,,,,,,,
+XLSX-1285,댓글 답글,no-contract,,,,,,,
+XLSX-1286,댓글 재열기,no-contract,,,,,,,
+XLSX-1287,댓글 작성자 구분,no-contract,,,,,,,
+XLSX-1288,주석 포함 인쇄,no-contract,,,,,,,
+XLSX-1289,시트 도형 순서 변경,no-contract,,,,,,,
+XLSX-1290,스파크라인 그룹 설정,no-contract,,,,,,,
+XLSX-1291,CSV BOM 처리,no-contract,,,,,,,
+XLSX-1292,CSV 개행 포함 인용,no-contract,,,,,,,
+XLSX-1293,CSV 빈 마지막 열,no-contract,,,,,,,
+XLSX-1294,CSV 탭 포함 문자열,no-contract,,,,,,,
+XLSX-1295,CSV 수식 주입 안전 내보내기,no-contract,,,,,,,
+XLSX-1296,행 단위 스트리밍 가져오기,no-contract,,,,,,,
+XLSX-1297,사용자 지정 구분자,no-contract,,,,,,,
+XLSX-1298,큰 파일 한도 경고,no-contract,,,,,,,
+XLSX-1299,XLSB 읽기 지원 조사,no-contract,,,,,,,
+XLSX-1300,XLSM 매크로 비실행 보존,no-contract,,,,,,,
+PPTX-001,빈 슬라이드 생성,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-001.json
+PPTX-002,레이아웃 선택 추가,no-contract,,,,,,,
+PPTX-003,슬라이드 삭제,no-contract,,,,,,,
+PPTX-004,슬라이드 복제,no-contract,,,,,,,
+PPTX-005,순서 변경,no-contract,,,,,,,
+PPTX-006,슬라이드 다중 선택,no-contract,,,,,,,
+PPTX-007,슬라이드 숨기기,no-contract,,,,,,,
+PPTX-008,슬라이드 숨김 해제,no-contract,,,,,,,
+PPTX-009,슬라이드 가져오기,no-contract,,,,,,,
+PPTX-010,썸네일 갱신,no-contract,,,,,,,
+PPTX-011,와이드 화면,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-011.json
+PPTX-012,표준 화면,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-012.json
+PPTX-013,사용자 크기,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-013.json
+PPTX-014,크기 변경 맞춤,no-contract,,,,,,,
+PPTX-015,크기 변경 최대화,no-contract,,,,,,,
+PPTX-016,배경 단색,no-contract,,,,,,,
+PPTX-017,배경 그라데이션,no-contract,,,,,,,
+PPTX-018,배경 이미지,no-contract,,,,,,,
+PPTX-019,배경 모두 적용,no-contract,,,,,,,
+PPTX-020,배경 초기화,no-contract,,,,,,,
+PPTX-021,개체 선택,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-021.json
+PPTX-022,개체 다중 선택,no-contract,,,,,,,
+PPTX-023,영역 선택,no-contract,,,,,,,
+PPTX-024,개체 이동,no-contract,,,,,,,
+PPTX-025,크기 조절,no-contract,,,,,,,
+PPTX-026,비율 잠금,no-contract,,,,,,,
+PPTX-027,회전,no-contract,,,,,,,
+PPTX-028,가로 뒤집기,no-contract,,,,,,,
+PPTX-029,세로 뒤집기,no-contract,,,,,,,
+PPTX-030,개체 삭제,no-contract,,,,,,,
+PPTX-031,왼쪽 맞춤,unit-tested,adapter,True,True,True,True,False,specs/pptx/PPTX-031.json
+PPTX-032,가운데 가로 맞춤,no-contract,,,,,,,
+PPTX-033,오른쪽 맞춤,no-contract,,,,,,,
+PPTX-034,위쪽 맞춤,no-contract,,,,,,,
+PPTX-035,세로 가운데 맞춤,no-contract,,,,,,,
+PPTX-036,아래쪽 맞춤,no-contract,,,,,,,
+PPTX-037,가로 배분,no-contract,,,,,,,
+PPTX-038,세로 배분,no-contract,,,,,,,
+PPTX-039,스마트 가이드,no-contract,,,,,,,
+PPTX-040,스냅 격자,no-contract,,,,,,,
+PPTX-041,그룹화,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-041.json
+PPTX-042,그룹 해제,no-contract,,,,,,,
+PPTX-043,그룹 내부 편집,no-contract,,,,,,,
+PPTX-044,중첩 그룹,no-contract,,,,,,,
+PPTX-045,맨 앞으로,no-contract,,,,,,,
+PPTX-046,앞으로 한 단계,no-contract,,,,,,,
+PPTX-047,뒤로 한 단계,no-contract,,,,,,,
+PPTX-048,맨 뒤로,no-contract,,,,,,,
+PPTX-049,선택 창 이름 수정,no-contract,,,,,,,
+PPTX-050,선택 창 숨김,no-contract,,,,,,,
+PPTX-051,사각형,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-051.json
+PPTX-052,둥근 사각형,no-contract,,,,,,,
+PPTX-053,타원,no-contract,,,,,,,
+PPTX-054,삼각형,no-contract,,,,,,,
+PPTX-055,마름모,no-contract,,,,,,,
+PPTX-056,별,no-contract,,,,,,,
+PPTX-057,말풍선,no-contract,,,,,,,
+PPTX-058,화살표 도형,no-contract,,,,,,,
+PPTX-059,자유형 도형,no-contract,,,,,,,
+PPTX-060,도형 변경,no-contract,,,,,,,
+PPTX-061,직선 삽입,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-061.json
+PPTX-062,꺾인 연결선,no-contract,,,,,,,
+PPTX-063,곡선 연결선,no-contract,,,,,,,
+PPTX-064,시작 개체 연결,no-contract,,,,,,,
+PPTX-065,끝 개체 연결,no-contract,,,,,,,
+PPTX-066,연결선 자동 재배치,no-contract,,,,,,,
+PPTX-067,선 굵기,no-contract,,,,,,,
+PPTX-068,선 점선,no-contract,,,,,,,
+PPTX-069,시작 화살표,no-contract,,,,,,,
+PPTX-070,끝 화살표,no-contract,,,,,,,
+PPTX-071,단색 채우기,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-071.json
+PPTX-072,채우기 없음,no-contract,,,,,,,
+PPTX-073,그라데이션,no-contract,,,,,,,
+PPTX-074,패턴 채우기,no-contract,,,,,,,
+PPTX-075,그림 채우기,no-contract,,,,,,,
+PPTX-076,채우기 투명도,no-contract,,,,,,,
+PPTX-077,윤곽선 색,no-contract,,,,,,,
+PPTX-078,윤곽선 없음,no-contract,,,,,,,
+PPTX-079,그림자,no-contract,,,,,,,
+PPTX-080,광선 및 부드러운 가장자리,no-contract,,,,,,,
+PPTX-081,텍스트 상자 삽입,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-081.json
+PPTX-082,텍스트 입력,no-contract,,,,,,,
+PPTX-083,텍스트 삭제,no-contract,,,,,,,
+PPTX-084,텍스트 선택,no-contract,,,,,,,
+PPTX-085,문단 분리,no-contract,,,,,,,
+PPTX-086,소프트 줄바꿈,no-contract,,,,,,,
+PPTX-087,텍스트 상자 여백,no-contract,,,,,,,
+PPTX-088,텍스트 방향,no-contract,,,,,,,
+PPTX-089,자동 맞춤 축소,no-contract,,,,,,,
+PPTX-090,상자 자동 크기,no-contract,,,,,,,
+PPTX-091,글꼴 지정,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-091.json
+PPTX-092,글자 크기,no-contract,,,,,,,
+PPTX-093,굵게,no-contract,,,,,,,
+PPTX-094,기울임,no-contract,,,,,,,
+PPTX-095,밑줄,no-contract,,,,,,,
+PPTX-096,취소선,no-contract,,,,,,,
+PPTX-097,글자색,no-contract,,,,,,,
+PPTX-098,위 첨자,no-contract,,,,,,,
+PPTX-099,아래 첨자,no-contract,,,,,,,
+PPTX-100,자간 조정,no-contract,,,,,,,
+PPTX-101,왼쪽 정렬,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-101.json
+PPTX-102,가운데 정렬,no-contract,,,,,,,
+PPTX-103,오른쪽 정렬,no-contract,,,,,,,
+PPTX-104,양쪽 정렬,no-contract,,,,,,,
+PPTX-105,글머리 기호,no-contract,,,,,,,
+PPTX-106,번호 매기기,no-contract,,,,,,,
+PPTX-107,목록 수준,no-contract,,,,,,,
+PPTX-108,줄 간격,no-contract,,,,,,,
+PPTX-109,문단 앞뒤 간격,no-contract,,,,,,,
+PPTX-110,세로 정렬,no-contract,,,,,,,
+PPTX-111,테마 적용,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-111.json
+PPTX-112,테마 색 변경,no-contract,,,,,,,
+PPTX-113,테마 글꼴 변경,no-contract,,,,,,,
+PPTX-114,테마 형식 효과,no-contract,,,,,,,
+PPTX-115,테마 색 변형,no-contract,,,,,,,
+PPTX-116,테마 가져오기,no-contract,,,,,,,
+PPTX-117,테마 내보내기,no-contract,,,,,,,
+PPTX-118,색 매핑,no-contract,,,,,,,
+PPTX-119,테마 미리보기,no-contract,,,,,,,
+PPTX-120,사용자 디자인 저장,no-contract,,,,,,,
+PPTX-121,마스터 열기,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-121.json
+PPTX-122,마스터 추가,no-contract,,,,,,,
+PPTX-123,마스터 제거,no-contract,,,,,,,
+PPTX-124,마스터 이름 변경,no-contract,,,,,,,
+PPTX-125,레이아웃 생성,no-contract,,,,,,,
+PPTX-126,레이아웃 변경,no-contract,,,,,,,
+PPTX-127,레이아웃 이름 변경,no-contract,,,,,,,
+PPTX-128,자리표시자 삽입,no-contract,,,,,,,
+PPTX-129,자리표시자 재설정,no-contract,,,,,,,
+PPTX-130,마스터 그래픽 숨김,no-contract,,,,,,,
+PPTX-131,그림 삽입,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-131.json
+PPTX-132,그림 교체,no-contract,,,,,,,
+PPTX-133,그림 자르기,no-contract,,,,,,,
+PPTX-134,도형으로 자르기,no-contract,,,,,,,
+PPTX-135,그림 회전,no-contract,,,,,,,
+PPTX-136,그림 비율 유지,no-contract,,,,,,,
+PPTX-137,그림 색 보정,no-contract,,,,,,,
+PPTX-138,그림 투명도,no-contract,,,,,,,
+PPTX-139,그림 테두리,no-contract,,,,,,,
+PPTX-140,그림 대체 텍스트,no-contract,,,,,,,
+PPTX-141,표 생성,unit-tested,native,True,True,True,True,False,specs/pptx/PPTX-141.json
+PPTX-142,행 삽입,no-contract,,,,,,,
+PPTX-143,행 삭제,no-contract,,,,,,,
+PPTX-144,열 삽입,no-contract,,,,,,,
+PPTX-145,열 삭제,no-contract,,,,,,,
+PPTX-146,셀 가로 병합,no-contract,,,,,,,
+PPTX-147,셀 세로 병합,no-contract,,,,,,,
+PPTX-148,셀 분할,no-contract,,,,,,,
+PPTX-149,표 열 행 크기 변경,no-contract,,,,,,,
+PPTX-150,셀 내 텍스트 편집,no-contract,,,,,,,
+PPTX-151,표 스타일 선택,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-151.json
+PPTX-152,첫 행 강조,no-contract,,,,,,,
+PPTX-153,마지막 행 강조,no-contract,,,,,,,
+PPTX-154,첫 열 강조,no-contract,,,,,,,
+PPTX-155,마지막 열 강조,no-contract,,,,,,,
+PPTX-156,줄무늬 행,no-contract,,,,,,,
+PPTX-157,줄무늬 열,no-contract,,,,,,,
+PPTX-158,셀 채우기,no-contract,,,,,,,
+PPTX-159,셀 테두리,no-contract,,,,,,,
+PPTX-160,셀 정렬 및 여백,no-contract,,,,,,,
+PPTX-161,막대 차트 삽입,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-161.json
+PPTX-162,꺾은선 차트 삽입,no-contract,,,,,,,
+PPTX-163,원형 차트 삽입,no-contract,,,,,,,
+PPTX-164,차트 데이터 편집,no-contract,,,,,,,
+PPTX-165,계열 추가·삭제,no-contract,,,,,,,
+PPTX-166,차트 타입 변경,no-contract,,,,,,,
+PPTX-167,차트 제목 편집,no-contract,,,,,,,
+PPTX-168,범례 설정,no-contract,,,,,,,
+PPTX-169,축 구성,no-contract,,,,,,,
+PPTX-170,차트 레이블,no-contract,,,,,,,
+PPTX-171,SmartArt 읽기,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-171.json
+PPTX-172,SmartArt 편집,no-contract,,,,,,,
+PPTX-173,SmartArt 대체 표현,no-contract,,,,,,,
+PPTX-174,수식 개체 삽입,no-contract,,,,,,,
+PPTX-175,기호 삽입,no-contract,,,,,,,
+PPTX-176,WordArt 텍스트,no-contract,,,,,,,
+PPTX-177,포함 워크북 보존,no-contract,,,,,,,
+PPTX-178,OLE 개체 보존,no-contract,,,,,,,
+PPTX-179,SVG 그림,no-contract,,,,,,,
+PPTX-180,아이콘 삽입,no-contract,,,,,,,
+PPTX-181,오디오 삽입,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-181.json
+PPTX-182,비디오 삽입,no-contract,,,,,,,
+PPTX-183,비디오 포스터,no-contract,,,,,,,
+PPTX-184,자동 재생 설정,no-contract,,,,,,,
+PPTX-185,클릭 재생 설정,no-contract,,,,,,,
+PPTX-186,반복 재생,no-contract,,,,,,,
+PPTX-187,음량 설정,no-contract,,,,,,,
+PPTX-188,미디어 자르기,no-contract,,,,,,,
+PPTX-189,외부 링크,no-contract,,,,,,,
+PPTX-190,내부 슬라이드 링크,no-contract,,,,,,,
+PPTX-191,전환 없음,preserve-only,preserve-only,True,False,True,False,False,specs/pptx/PPTX-191.json
+PPTX-192,페이드 전환,no-contract,,,,,,,
+PPTX-193,밀기 전환,no-contract,,,,,,,
+PPTX-194,닦아내기 전환,no-contract,,,,,,,
+PPTX-195,분할 전환,no-contract,,,,,,,
+PPTX-196,전환 방향,no-contract,,,,,,,
+PPTX-197,전환 지속시간,no-contract,,,,,,,
+PPTX-198,클릭 전환,no-contract,,,,,,,
+PPTX-199,자동 전환 시간,no-contract,,,,,,,
+PPTX-200,전환 모두 적용,no-contract,,,,,,,
+PPTX-201,나타내기,preserve-only,preserve-only,True,False,True,False,False,specs/pptx/PPTX-201.json
+PPTX-202,페이드 등장,no-contract,,,,,,,
+PPTX-203,날아오기,no-contract,,,,,,,
+PPTX-204,사라지기,no-contract,,,,,,,
+PPTX-205,강조 효과,no-contract,,,,,,,
+PPTX-206,이동 경로,no-contract,,,,,,,
+PPTX-207,애니메이션 순서,no-contract,,,,,,,
+PPTX-208,클릭 시 시작,no-contract,,,,,,,
+PPTX-209,이전 효과와 함께,no-contract,,,,,,,
+PPTX-210,이전 효과 다음,no-contract,,,,,,,
+PPTX-211,효과 지속시간,preserve-only,preserve-only,True,False,True,False,False,specs/pptx/PPTX-211.json
+PPTX-212,효과 지연,no-contract,,,,,,,
+PPTX-213,반복 횟수,no-contract,,,,,,,
+PPTX-214,자동 반전,no-contract,,,,,,,
+PPTX-215,문단별 애니메이션,no-contract,,,,,,,
+PPTX-216,트리거 지정,no-contract,,,,,,,
+PPTX-217,효과 순서 변경,no-contract,,,,,,,
+PPTX-218,효과 삭제,no-contract,,,,,,,
+PPTX-219,재생 미리보기,no-contract,,,,,,,
+PPTX-220,미지원 애니메이션 보존,no-contract,,,,,,,
+PPTX-221,첫 장부터 발표,implemented,adapter,True,False,False,True,False,specs/pptx/PPTX-221.json
+PPTX-222,현재 장부터 발표,no-contract,,,,,,,
+PPTX-223,다음 슬라이드,no-contract,,,,,,,
+PPTX-224,이전 슬라이드,no-contract,,,,,,,
+PPTX-225,슬라이드 번호 이동,no-contract,,,,,,,
+PPTX-226,검은 화면,no-contract,,,,,,,
+PPTX-227,흰 화면,no-contract,,,,,,,
+PPTX-228,발표 종료,no-contract,,,,,,,
+PPTX-229,사용자 지정 쇼,no-contract,,,,,,,
+PPTX-230,발표자 보기,no-contract,,,,,,,
+PPTX-231,발표자 노트 생성,unit-tested,adapter,True,True,True,True,False,specs/pptx/PPTX-231.json
+PPTX-232,노트 텍스트 수정,no-contract,,,,,,,
+PPTX-233,노트 삭제,no-contract,,,,,,,
+PPTX-234,노트 마스터,no-contract,,,,,,,
+PPTX-235,노트 인쇄,unit-tested,adapter,True,False,True,False,False,specs/pptx/PPTX-235.json
+PPTX-236,슬라이드 댓글 생성,no-contract,,,,,,,
+PPTX-237,댓글 수정,no-contract,,,,,,,
+PPTX-238,댓글 답글,no-contract,,,,,,,
+PPTX-239,댓글 해결,no-contract,,,,,,,
+PPTX-240,댓글 이동,no-contract,,,,,,,
+PPTX-241,전체 슬라이드 PDF,implemented,adapter,True,False,True,True,False,specs/pptx/PPTX-241.json
+PPTX-242,선택 슬라이드 PDF,unit-tested,adapter,True,False,True,True,False,specs/pptx/PPTX-242.json
+PPTX-243,슬라이드 PNG,no-contract,,,,,,,
+PPTX-244,유인물 2장,no-contract,,,,,,,
+PPTX-245,유인물 4장,no-contract,,,,,,,
+PPTX-246,유인물 6장,no-contract,,,,,,,
+PPTX-247,숨긴 슬라이드 출력 선택,no-contract,,,,,,,
+PPTX-248,개체 대체 텍스트 검사,unit-tested,adapter,True,False,False,True,False,specs/pptx/PPTX-248.json
+PPTX-249,개요 보기,unit-tested,adapter,True,False,False,True,False,specs/pptx/PPTX-249.json
+PPTX-250,전체 텍스트 찾기·바꾸기,unit-tested,adapter,True,False,False,True,False,specs/pptx/PPTX-250.json
+PPTX-251,썸네일 드래그 순서 변경,no-contract,,,,,,,
+PPTX-252,슬라이드 다중 복제,no-contract,,,,,,,
+PPTX-253,슬라이드 다중 삭제,no-contract,,,,,,,
+PPTX-254,연속 슬라이드 선택,no-contract,,,,,,,
+PPTX-255,불연속 슬라이드 선택,no-contract,,,,,,,
+PPTX-256,슬라이드 잘라내기,no-contract,,,,,,,
+PPTX-257,슬라이드 복사,no-contract,,,,,,,
+PPTX-258,슬라이드 붙여넣기,no-contract,,,,,,,
+PPTX-259,원본 디자인 유지 가져오기,no-contract,,,,,,,
+PPTX-260,대상 디자인 사용 가져오기,no-contract,,,,,,,
+PPTX-261,구역 추가,no-contract,,,,,,,
+PPTX-262,구역 이름 변경,no-contract,,,,,,,
+PPTX-263,구역 내 슬라이드 이동,no-contract,,,,,,,
+PPTX-264,구역 순서 변경,no-contract,,,,,,,
+PPTX-265,구역 접기,no-contract,,,,,,,
+PPTX-266,구역 펼치기,no-contract,,,,,,,
+PPTX-267,빈 구역 삭제,no-contract,,,,,,,
+PPTX-268,구역만 삭제,no-contract,,,,,,,
+PPTX-269,구역과 슬라이드 삭제,no-contract,,,,,,,
+PPTX-270,구역 단위 복제,no-contract,,,,,,,
+PPTX-271,A4 슬라이드,no-contract,,,,,,,
+PPTX-272,A3 슬라이드,no-contract,,,,,,,
+PPTX-273,Letter 슬라이드,no-contract,,,,,,,
+PPTX-274,세로 슬라이드,no-contract,,,,,,,
+PPTX-275,가로 슬라이드,no-contract,,,,,,,
+PPTX-276,화면 맞춤 정책,no-contract,,,,,,,
+PPTX-277,콘텐츠 유지 정책,no-contract,,,,,,,
+PPTX-278,여백 영역 경고,no-contract,,,,,,,
+PPTX-279,마스터 크기 갱신,no-contract,,,,,,,
+PPTX-280,슬라이드 크기 원복,no-contract,,,,,,,
+PPTX-281,테마 배경색,no-contract,,,,,,,
+PPTX-282,RGB 배경색,no-contract,,,,,,,
+PPTX-283,배경 투명도,no-contract,,,,,,,
+PPTX-284,선형 배경 그라데이션,no-contract,,,,,,,
+PPTX-285,방사형 배경 그라데이션,no-contract,,,,,,,
+PPTX-286,패턴 배경,no-contract,,,,,,,
+PPTX-287,배경 그림 타일,no-contract,,,,,,,
+PPTX-288,배경 그림 채우기,no-contract,,,,,,,
+PPTX-289,선택 슬라이드 배경 적용,no-contract,,,,,,,
+PPTX-290,배경 디자인 상속,no-contract,,,,,,,
+PPTX-291,위치 수치 입력 X,no-contract,,,,,,,
+PPTX-292,위치 수치 입력 Y,no-contract,,,,,,,
+PPTX-293,너비 수치 입력,no-contract,,,,,,,
+PPTX-294,높이 수치 입력,no-contract,,,,,,,
+PPTX-295,회전 각도 수치 입력,no-contract,,,,,,,
+PPTX-296,중심 좌표 회전,no-contract,,,,,,,
+PPTX-297,모서리 크기 조정,no-contract,,,,,,,
+PPTX-298,변 중심 크기 조정,no-contract,,,,,,,
+PPTX-299,가로만 크기 변경,no-contract,,,,,,,
+PPTX-300,세로만 크기 변경,no-contract,,,,,,,
+PPTX-301,방향키 미세 이동,no-contract,,,,,,,
+PPTX-302,큰 간격 키보드 이동,no-contract,,,,,,,
+PPTX-303,수직 제한 드래그,no-contract,,,,,,,
+PPTX-304,수평 제한 드래그,no-contract,,,,,,,
+PPTX-305,Shift 비율 유지,no-contract,,,,,,,
+PPTX-306,중심 기준 크기 조절,no-contract,,,,,,,
+PPTX-307,회전 각도 스냅,no-contract,,,,,,,
+PPTX-308,스냅 일시 해제,no-contract,,,,,,,
+PPTX-309,개체 위치 초기화,no-contract,,,,,,,
+PPTX-310,개체 크기 초기화,no-contract,,,,,,,
+PPTX-311,슬라이드 좌측 맞춤,no-contract,,,,,,,
+PPTX-312,슬라이드 우측 맞춤,no-contract,,,,,,,
+PPTX-313,슬라이드 가로 중심 맞춤,no-contract,,,,,,,
+PPTX-314,슬라이드 위쪽 맞춤,no-contract,,,,,,,
+PPTX-315,슬라이드 아래쪽 맞춤,no-contract,,,,,,,
+PPTX-316,슬라이드 세로 중심 맞춤,no-contract,,,,,,,
+PPTX-317,선택 영역 기준 가로 배분,no-contract,,,,,,,
+PPTX-318,슬라이드 기준 가로 배분,no-contract,,,,,,,
+PPTX-319,선택 영역 기준 세로 배분,no-contract,,,,,,,
+PPTX-320,슬라이드 기준 세로 배분,no-contract,,,,,,,
+PPTX-321,가로 안내선 추가,no-contract,,,,,,,
+PPTX-322,세로 안내선 추가,no-contract,,,,,,,
+PPTX-323,안내선 위치 이동,no-contract,,,,,,,
+PPTX-324,안내선 삭제,no-contract,,,,,,,
+PPTX-325,안내선 잠금 정책,no-contract,,,,,,,
+PPTX-326,안내선 색상,no-contract,,,,,,,
+PPTX-327,눈금자 단위,no-contract,,,,,,,
+PPTX-328,격자 간격 설정,no-contract,,,,,,,
+PPTX-329,개체 가장자리 스냅,no-contract,,,,,,,
+PPTX-330,개체 중심 스냅,no-contract,,,,,,,
+PPTX-331,그룹 이동,no-contract,,,,,,,
+PPTX-332,그룹 크기 변경,no-contract,,,,,,,
+PPTX-333,그룹 회전,no-contract,,,,,,,
+PPTX-334,그룹 반전,no-contract,,,,,,,
+PPTX-335,그룹 내부 선택,no-contract,,,,,,,
+PPTX-336,그룹 내부 개체 삭제,no-contract,,,,,,,
+PPTX-337,그룹 내부 개체 추가,no-contract,,,,,,,
+PPTX-338,그룹 재구성,no-contract,,,,,,,
+PPTX-339,그룹 복제,no-contract,,,,,,,
+PPTX-340,그룹 클립보드 붙여넣기,no-contract,,,,,,,
+PPTX-341,겹친 개체 순환 선택,no-contract,,,,,,,
+PPTX-342,지정 이름 개체 찾기,no-contract,,,,,,,
+PPTX-343,Tab으로 다음 개체,no-contract,,,,,,,
+PPTX-344,역방향 개체 탐색,no-contract,,,,,,,
+PPTX-345,선택 창 다중 선택,no-contract,,,,,,,
+PPTX-346,개체 잠금,no-contract,,,,,,,
+PPTX-347,개체 잠금 해제,no-contract,,,,,,,
+PPTX-348,선택 창 순서 이동,no-contract,,,,,,,
+PPTX-349,개체 복제 시 ID 갱신,no-contract,,,,,,,
+PPTX-350,숨긴 개체 다시 표시,no-contract,,,,,,,
+PPTX-351,평행사변형,no-contract,,,,,,,
+PPTX-352,사다리꼴,no-contract,,,,,,,
+PPTX-353,직각삼각형,no-contract,,,,,,,
+PPTX-354,오각형,no-contract,,,,,,,
+PPTX-355,육각형,no-contract,,,,,,,
+PPTX-356,칠각형,no-contract,,,,,,,
+PPTX-357,팔각형,no-contract,,,,,,,
+PPTX-358,십자가,no-contract,,,,,,,
+PPTX-359,원형 호,no-contract,,,,,,,
+PPTX-360,부채꼴,no-contract,,,,,,,
+PPTX-361,구름 도형,no-contract,,,,,,,
+PPTX-362,번개 도형,no-contract,,,,,,,
+PPTX-363,하트 도형,no-contract,,,,,,,
+PPTX-364,초승달 도형,no-contract,,,,,,,
+PPTX-365,태양 도형,no-contract,,,,,,,
+PPTX-366,웃는 얼굴 도형,no-contract,,,,,,,
+PPTX-367,금지 표식 도형,no-contract,,,,,,,
+PPTX-368,리본 도형,no-contract,,,,,,,
+PPTX-369,접힌 모서리 도형,no-contract,,,,,,,
+PPTX-370,모서리 잘린 사각형,no-contract,,,,,,,
+PPTX-371,오른쪽 화살표,no-contract,,,,,,,
+PPTX-372,왼쪽 화살표,no-contract,,,,,,,
+PPTX-373,위쪽 화살표,no-contract,,,,,,,
+PPTX-374,아래쪽 화살표,no-contract,,,,,,,
+PPTX-375,양방향 가로 화살표,no-contract,,,,,,,
+PPTX-376,양방향 세로 화살표,no-contract,,,,,,,
+PPTX-377,네 방향 화살표,no-contract,,,,,,,
+PPTX-378,U턴 화살표,no-contract,,,,,,,
+PPTX-379,곡선 화살표,no-contract,,,,,,,
+PPTX-380,원형 화살표,no-contract,,,,,,,
+PPTX-381,프로세스 도형,no-contract,,,,,,,
+PPTX-382,판단 도형,no-contract,,,,,,,
+PPTX-383,시작 종료 도형,no-contract,,,,,,,
+PPTX-384,데이터 도형,no-contract,,,,,,,
+PPTX-385,문서 도형,no-contract,,,,,,,
+PPTX-386,멀티문서 도형,no-contract,,,,,,,
+PPTX-387,수동 입력 도형,no-contract,,,,,,,
+PPTX-388,데이터 저장소 도형,no-contract,,,,,,,
+PPTX-389,준비 도형,no-contract,,,,,,,
+PPTX-390,페이지 외 연결 도형,no-contract,,,,,,,
+PPTX-391,경로 점 추가,no-contract,,,,,,,
+PPTX-392,경로 점 삭제,no-contract,,,,,,,
+PPTX-393,직선 간선 변환,no-contract,,,,,,,
+PPTX-394,곡선 간선 변환,no-contract,,,,,,,
+PPTX-395,곡선 제어점 조정,no-contract,,,,,,,
+PPTX-396,닫힌 경로 만들기,no-contract,,,,,,,
+PPTX-397,도형 합집합,no-contract,,,,,,,
+PPTX-398,도형 교집합,no-contract,,,,,,,
+PPTX-399,도형 빼기,no-contract,,,,,,,
+PPTX-400,도형 조각내기,no-contract,,,,,,,
+PPTX-401,둥근 선 끝,no-contract,,,,,,,
+PPTX-402,사각 선 끝,no-contract,,,,,,,
+PPTX-403,직각 선 끝,no-contract,,,,,,,
+PPTX-404,둥근 모서리 접합,no-contract,,,,,,,
+PPTX-405,사각 접합,no-contract,,,,,,,
+PPTX-406,비스듬한 접합,no-contract,,,,,,,
+PPTX-407,사용자 점선 간격,no-contract,,,,,,,
+PPTX-408,양끝 화살표,no-contract,,,,,,,
+PPTX-409,화살표 폭 설정,no-contract,,,,,,,
+PPTX-410,화살표 길이 설정,no-contract,,,,,,,
+PPTX-411,테마 색조 밝게,no-contract,,,,,,,
+PPTX-412,테마 색조 어둡게,no-contract,,,,,,,
+PPTX-413,그라데이션 정지점 추가,no-contract,,,,,,,
+PPTX-414,정지점 삭제,no-contract,,,,,,,
+PPTX-415,정지점 위치 변경,no-contract,,,,,,,
+PPTX-416,정지점 투명도,no-contract,,,,,,,
+PPTX-417,그라데이션 방향 반전,no-contract,,,,,,,
+PPTX-418,선형 채우기 각도,no-contract,,,,,,,
+PPTX-419,원형 그라데이션 중심,no-contract,,,,,,,
+PPTX-420,패턴 전경·배경색,no-contract,,,,,,,
+PPTX-421,외부 그림자 각도,no-contract,,,,,,,
+PPTX-422,외부 그림자 거리,no-contract,,,,,,,
+PPTX-423,외부 그림자 투명도,no-contract,,,,,,,
+PPTX-424,내부 그림자,no-contract,,,,,,,
+PPTX-425,반사 효과,no-contract,,,,,,,
+PPTX-426,광선 색상,no-contract,,,,,,,
+PPTX-427,광선 크기,no-contract,,,,,,,
+PPTX-428,부드러운 테두리,no-contract,,,,,,,
+PPTX-429,3D 회전 보존,no-contract,,,,,,,
+PPTX-430,입체 베벨 보존,no-contract,,,,,,,
+PPTX-431,한글 IME 텍스트,no-contract,,,,,,,
+PPTX-432,한글 자모 결합,no-contract,,,,,,,
+PPTX-433,이모지 복합 문자,no-contract,,,,,,,
+PPTX-434,RTL 텍스트,no-contract,,,,,,,
+PPTX-435,동아시아 세로 텍스트,no-contract,,,,,,,
+PPTX-436,연속 공백 보존,no-contract,,,,,,,
+PPTX-437,탭 입력,no-contract,,,,,,,
+PPTX-438,텍스트 범위 붙여넣기,no-contract,,,,,,,
+PPTX-439,텍스트 서식 지우기,no-contract,,,,,,,
+PPTX-440,텍스트 상자 내 선택 전체,no-contract,,,,,,,
+PPTX-441,텍스트 상자 회전 유지,no-contract,,,,,,,
+PPTX-442,텍스트 여러 단,no-contract,,,,,,,
+PPTX-443,단 간격 설정,no-contract,,,,,,,
+PPTX-444,텍스트 wrap 없음,no-contract,,,,,,,
+PPTX-445,텍스트 wrap 자동,no-contract,,,,,,,
+PPTX-446,상자 overflow 정책,no-contract,,,,,,,
+PPTX-447,상자 세로 중앙 정렬,no-contract,,,,,,,
+PPTX-448,텍스트 세로 분산,no-contract,,,,,,,
+PPTX-449,텍스트 세로 균등,no-contract,,,,,,,
+PPTX-450,자리표시자 글자 크기 상속,no-contract,,,,,,,
+PPTX-451,라틴 테마 글꼴,no-contract,,,,,,,
+PPTX-452,동아시아 테마 글꼴,no-contract,,,,,,,
+PPTX-453,복합 스크립트 글꼴,no-contract,,,,,,,
+PPTX-454,문자 스타일 상속,no-contract,,,,,,,
+PPTX-455,문자 대소문자 표현,no-contract,,,,,,,
+PPTX-456,작은 대문자,no-contract,,,,,,,
+PPTX-457,문자 기준선 이동,no-contract,,,,,,,
+PPTX-458,글자 윤곽,no-contract,,,,,,,
+PPTX-459,글자 채우기 그라데이션,no-contract,,,,,,,
+PPTX-460,글자 그림자 효과,no-contract,,,,,,,
+PPTX-461,이중 밑줄,no-contract,,,,,,,
+PPTX-462,점선 밑줄,no-contract,,,,,,,
+PPTX-463,물결 밑줄,no-contract,,,,,,,
+PPTX-464,밑줄 색,no-contract,,,,,,,
+PPTX-465,단일 취소선,no-contract,,,,,,,
+PPTX-466,이중 취소선,no-contract,,,,,,,
+PPTX-467,문자 형광펜,no-contract,,,,,,,
+PPTX-468,글자 간격 확대,no-contract,,,,,,,
+PPTX-469,글자 간격 축소,no-contract,,,,,,,
+PPTX-470,문자 커닝,no-contract,,,,,,,
+PPTX-471,번호 시작값 지정,no-contract,,,,,,,
+PPTX-472,번호 다시 시작,no-contract,,,,,,,
+PPTX-473,로마자 목록,no-contract,,,,,,,
+PPTX-474,알파벳 목록,no-contract,,,,,,,
+PPTX-475,글머리 색,no-contract,,,,,,,
+PPTX-476,글머리 크기,no-contract,,,,,,,
+PPTX-477,그림 글머리,no-contract,,,,,,,
+PPTX-478,첫 줄 들여쓰기,no-contract,,,,,,,
+PPTX-479,내어쓰기,no-contract,,,,,,,
+PPTX-480,문단 탭 정지점,no-contract,,,,,,,
+PPTX-481,테마 배경1 색,no-contract,,,,,,,
+PPTX-482,테마 배경2 색,no-contract,,,,,,,
+PPTX-483,테마 텍스트1 색,no-contract,,,,,,,
+PPTX-484,테마 텍스트2 색,no-contract,,,,,,,
+PPTX-485,강조 색상 집합,no-contract,,,,,,,
+PPTX-486,링크 테마색,no-contract,,,,,,,
+PPTX-487,방문 링크색,no-contract,,,,,,,
+PPTX-488,제목 글꼴,no-contract,,,,,,,
+PPTX-489,본문 글꼴,no-contract,,,,,,,
+PPTX-490,테마 색 매핑 override,no-contract,,,,,,,
+PPTX-491,복수 마스터 선택,no-contract,,,,,,,
+PPTX-492,마스터 복제,no-contract,,,,,,,
+PPTX-493,마스터 순서 변경,no-contract,,,,,,,
+PPTX-494,마스터 보존 플래그,no-contract,,,,,,,
+PPTX-495,마스터 배경 변경,no-contract,,,,,,,
+PPTX-496,마스터 기본 텍스트 스타일,no-contract,,,,,,,
+PPTX-497,마스터 제목 자리표시자,no-contract,,,,,,,
+PPTX-498,마스터 날짜 자리표시자,no-contract,,,,,,,
+PPTX-499,마스터 번호 자리표시자,no-contract,,,,,,,
+PPTX-500,마스터 바닥글 자리표시자,no-contract,,,,,,,
+PPTX-501,빈 레이아웃,no-contract,,,,,,,
+PPTX-502,제목 레이아웃,no-contract,,,,,,,
+PPTX-503,제목과 내용 레이아웃,no-contract,,,,,,,
+PPTX-504,두 콘텐츠 레이아웃,no-contract,,,,,,,
+PPTX-505,비교 레이아웃,no-contract,,,,,,,
+PPTX-506,제목만 레이아웃,no-contract,,,,,,,
+PPTX-507,콘텐츠와 캡션 레이아웃,no-contract,,,,,,,
+PPTX-508,그림과 캡션 레이아웃,no-contract,,,,,,,
+PPTX-509,세로 텍스트 레이아웃,no-contract,,,,,,,
+PPTX-510,레이아웃 복제,no-contract,,,,,,,
+PPTX-511,날짜 자리표시자,no-contract,,,,,,,
+PPTX-512,시간 자리표시자,no-contract,,,,,,,
+PPTX-513,슬라이드 번호 자리표시자,no-contract,,,,,,,
+PPTX-514,바닥글 자리표시자,no-contract,,,,,,,
+PPTX-515,콘텐츠 자리표시자,no-contract,,,,,,,
+PPTX-516,그림 자리표시자,no-contract,,,,,,,
+PPTX-517,차트 자리표시자,no-contract,,,,,,,
+PPTX-518,표 자리표시자,no-contract,,,,,,,
+PPTX-519,제목 슬라이드 바닥글 제외,no-contract,,,,,,,
+PPTX-520,마스터 변경 후 자리표시자 재배치,no-contract,,,,,,,
+PPTX-521,PNG 삽입,no-contract,,,,,,,
+PPTX-522,JPEG 삽입,no-contract,,,,,,,
+PPTX-523,SVG 삽입,no-contract,,,,,,,
+PPTX-524,GIF 정지 표현,no-contract,,,,,,,
+PPTX-525,그림 자르기 채우기,no-contract,,,,,,,
+PPTX-526,그림 자르기 맞춤,no-contract,,,,,,,
+PPTX-527,그림 원본 크기 복원,no-contract,,,,,,,
+PPTX-528,그림 가로 반전,no-contract,,,,,,,
+PPTX-529,그림 세로 반전,no-contract,,,,,,,
+PPTX-530,그림 배경 제거 지원 조사,no-contract,,,,,,,
+PPTX-531,그림 밝기,no-contract,,,,,,,
+PPTX-532,그림 대비,no-contract,,,,,,,
+PPTX-533,그림 선명도,no-contract,,,,,,,
+PPTX-534,그림 회색조,no-contract,,,,,,,
+PPTX-535,그림 색조,no-contract,,,,,,,
+PPTX-536,그림 그림자,no-contract,,,,,,,
+PPTX-537,그림 광선,no-contract,,,,,,,
+PPTX-538,그림 모서리 부드럽게,no-contract,,,,,,,
+PPTX-539,그림 반사,no-contract,,,,,,,
+PPTX-540,그림 압축 사본 정책,no-contract,,,,,,,
+PPTX-541,표 행 위 삽입,no-contract,,,,,,,
+PPTX-542,표 행 아래 삽입,no-contract,,,,,,,
+PPTX-543,표 열 왼쪽 삽입,no-contract,,,,,,,
+PPTX-544,표 열 오른쪽 삽입,no-contract,,,,,,,
+PPTX-545,표 셀 영역 선택,no-contract,,,,,,,
+PPTX-546,표 행 전체 선택,no-contract,,,,,,,
+PPTX-547,표 열 전체 선택,no-contract,,,,,,,
+PPTX-548,표 열 균등 배분,no-contract,,,,,,,
+PPTX-549,표 행 균등 배분,no-contract,,,,,,,
+PPTX-550,표 텍스트 줄바꿈,no-contract,,,,,,,
+PPTX-551,상단 테두리,no-contract,,,,,,,
+PPTX-552,하단 테두리,no-contract,,,,,,,
+PPTX-553,좌측 테두리,no-contract,,,,,,,
+PPTX-554,우측 테두리,no-contract,,,,,,,
+PPTX-555,대각선 테두리,no-contract,,,,,,,
+PPTX-556,표 외부 테두리,no-contract,,,,,,,
+PPTX-557,표 내부 테두리,no-contract,,,,,,,
+PPTX-558,셀 세로 가운데 정렬,no-contract,,,,,,,
+PPTX-559,셀 텍스트 세로 쓰기,no-contract,,,,,,,
+PPTX-560,셀 채우기 투명도,no-contract,,,,,,,
+PPTX-561,가로 막대 차트,no-contract,,,,,,,
+PPTX-562,누적 막대 차트,no-contract,,,,,,,
+PPTX-563,100% 누적 차트,no-contract,,,,,,,
+PPTX-564,영역 차트,no-contract,,,,,,,
+PPTX-565,산점도 차트,no-contract,,,,,,,
+PPTX-566,도넛 차트,no-contract,,,,,,,
+PPTX-567,레이더 차트,no-contract,,,,,,,
+PPTX-568,거품 차트,no-contract,,,,,,,
+PPTX-569,혼합 차트,no-contract,,,,,,,
+PPTX-570,보조 축 혼합 차트,no-contract,,,,,,,
+PPTX-571,계열 순서 변경,no-contract,,,,,,,
+PPTX-572,범주 데이터 수정,no-contract,,,,,,,
+PPTX-573,차트 행열 전환,no-contract,,,,,,,
+PPTX-574,축 최소 최대,no-contract,,,,,,,
+PPTX-575,축 제목 설정,no-contract,,,,,,,
+PPTX-576,가로 눈금선,no-contract,,,,,,,
+PPTX-577,세로 눈금선,no-contract,,,,,,,
+PPTX-578,차트 스타일 선택,no-contract,,,,,,,
+PPTX-579,데이터 레이블 위치,no-contract,,,,,,,
+PPTX-580,추세선 지원 범위,no-contract,,,,,,,
+PPTX-581,목록 SmartArt,no-contract,,,,,,,
+PPTX-582,프로세스 SmartArt,no-contract,,,,,,,
+PPTX-583,순환 SmartArt,no-contract,,,,,,,
+PPTX-584,계층 SmartArt,no-contract,,,,,,,
+PPTX-585,관계 SmartArt,no-contract,,,,,,,
+PPTX-586,행렬 SmartArt,no-contract,,,,,,,
+PPTX-587,피라미드 SmartArt,no-contract,,,,,,,
+PPTX-588,SmartArt 노드 추가,no-contract,,,,,,,
+PPTX-589,SmartArt 노드 삭제,no-contract,,,,,,,
+PPTX-590,SmartArt 계층 이동,no-contract,,,,,,,
+PPTX-591,인라인 수식,no-contract,,,,,,,
+PPTX-592,분수 수식,no-contract,,,,,,,
+PPTX-593,근호 수식,no-contract,,,,,,,
+PPTX-594,첨자 수식,no-contract,,,,,,,
+PPTX-595,적분 수식,no-contract,,,,,,,
+PPTX-596,합계 수식,no-contract,,,,,,,
+PPTX-597,행렬 수식,no-contract,,,,,,,
+PPTX-598,괄호 수식,no-contract,,,,,,,
+PPTX-599,수식 기호,no-contract,,,,,,,
+PPTX-600,수식 독립 블록,no-contract,,,,,,,
+PPTX-601,링크 동작 클릭,no-contract,,,,,,,
+PPTX-602,링크 동작 마우스오버 지원 조사,no-contract,,,,,,,
+PPTX-603,첫 장 이동 링크,no-contract,,,,,,,
+PPTX-604,마지막 장 이동 링크,no-contract,,,,,,,
+PPTX-605,이전 장 링크,no-contract,,,,,,,
+PPTX-606,다음 장 링크,no-contract,,,,,,,
+PPTX-607,쇼 종료 링크,no-contract,,,,,,,
+PPTX-608,동작 단추,no-contract,,,,,,,
+PPTX-609,파일 외부 링크 경고,no-contract,,,,,,,
+PPTX-610,미디어 누락 포스터 유지,no-contract,,,,,,,
+PPTX-611,오디오 페이드인,no-contract,,,,,,,
+PPTX-612,오디오 페이드아웃,no-contract,,,,,,,
+PPTX-613,오디오 슬라이드 간 재생,no-contract,,,,,,,
+PPTX-614,오디오 재생 후 숨김,no-contract,,,,,,,
+PPTX-615,비디오 컨트롤 표시,no-contract,,,,,,,
+PPTX-616,비디오 전체화면 재생,no-contract,,,,,,,
+PPTX-617,비디오 되감기,no-contract,,,,,,,
+PPTX-618,비디오 자막 보존,no-contract,,,,,,,
+PPTX-619,미디어 북마크 지원 조사,no-contract,,,,,,,
+PPTX-620,오프라인 미디어 누락 경고,no-contract,,,,,,,
+PPTX-621,커버 전환,no-contract,,,,,,,
+PPTX-622,언커버 전환,no-contract,,,,,,,
+PPTX-623,컷 전환,no-contract,,,,,,,
+PPTX-624,셔터 전환,no-contract,,,,,,,
+PPTX-625,와이프 방향 선택,no-contract,,,,,,,
+PPTX-626,윈도우 전환,no-contract,,,,,,,
+PPTX-627,시계 전환,no-contract,,,,,,,
+PPTX-628,휠 전환,no-contract,,,,,,,
+PPTX-629,모핑 보존 및 지원 조사,no-contract,,,,,,,
+PPTX-630,전환 효과음 제어,no-contract,,,,,,,
+PPTX-631,확대 등장,no-contract,,,,,,,
+PPTX-632,축소 등장,no-contract,,,,,,,
+PPTX-633,닦아 등장,no-contract,,,,,,,
+PPTX-634,바운스 등장,no-contract,,,,,,,
+PPTX-635,스핀 강조,no-contract,,,,,,,
+PPTX-636,색 변경 강조,no-contract,,,,,,,
+PPTX-637,크기 변경 강조,no-contract,,,,,,,
+PPTX-638,페이드 퇴장,no-contract,,,,,,,
+PPTX-639,날아가기 퇴장,no-contract,,,,,,,
+PPTX-640,축소 퇴장,no-contract,,,,,,,
+PPTX-641,직선 이동 경로,no-contract,,,,,,,
+PPTX-642,곡선 이동 경로,no-contract,,,,,,,
+PPTX-643,사용자 경로 편집,no-contract,,,,,,,
+PPTX-644,경로 방향 반전,no-contract,,,,,,,
+PPTX-645,경로 상대 위치,no-contract,,,,,,,
+PPTX-646,경로 절대 위치,no-contract,,,,,,,
+PPTX-647,효과 시작 방향,no-contract,,,,,,,
+PPTX-648,텍스트 글자별 애니메이션,no-contract,,,,,,,
+PPTX-649,단어별 애니메이션,no-contract,,,,,,,
+PPTX-650,차트 계열별 애니메이션,no-contract,,,,,,,
+PPTX-651,애니메이션 창 보기,no-contract,,,,,,,
+PPTX-652,다중 효과 동시 선택,no-contract,,,,,,,
+PPTX-653,효과 컷 복사,no-contract,,,,,,,
+PPTX-654,효과 대상 변경,no-contract,,,,,,,
+PPTX-655,시작 조건 변경,no-contract,,,,,,,
+PPTX-656,특정 개체 클릭 트리거,no-contract,,,,,,,
+PPTX-657,슬라이드 진입 시 트리거,no-contract,,,,,,,
+PPTX-658,반복 종료 조건,no-contract,,,,,,,
+PPTX-659,효과 후 숨기기,no-contract,,,,,,,
+PPTX-660,효과 후 색 변경,no-contract,,,,,,,
+PPTX-661,전체 화면 전환,no-contract,,,,,,,
+PPTX-662,창 모드 발표,no-contract,,,,,,,
+PPTX-663,특정 범위 발표,no-contract,,,,,,,
+PPTX-664,숨긴 장 강제 이동,no-contract,,,,,,,
+PPTX-665,키보드 번호 이동,no-contract,,,,,,,
+PPTX-666,Home/End 발표 이동,no-contract,,,,,,,
+PPTX-667,발표 검은 화면 복귀,no-contract,,,,,,,
+PPTX-668,발표 중 확대,no-contract,,,,,,,
+PPTX-669,발표 중 레이저 포인터,no-contract,,,,,,,
+PPTX-670,발표 종료 위치 복원,no-contract,,,,,,,
+PPTX-671,현재 장 미리보기,no-contract,,,,,,,
+PPTX-672,다음 장 미리보기,no-contract,,,,,,,
+PPTX-673,발표 시간 경과 타이머,no-contract,,,,,,,
+PPTX-674,타이머 일시정지,no-contract,,,,,,,
+PPTX-675,타이머 재설정,no-contract,,,,,,,
+PPTX-676,노트 확대 축소,no-contract,,,,,,,
+PPTX-677,두 번째 화면 출력 선택,no-contract,,,,,,,
+PPTX-678,발표 화면 전환 실패 복구,no-contract,,,,,,,
+PPTX-679,발표 중 노트 표시 제어,no-contract,,,,,,,
+PPTX-680,사용자 쇼 전환,no-contract,,,,,,,
+PPTX-681,유인물 1장,no-contract,,,,,,,
+PPTX-682,유인물 3장 노트 공간,no-contract,,,,,,,
+PPTX-683,유인물 9장,no-contract,,,,,,,
+PPTX-684,유인물 가로 배치,no-contract,,,,,,,
+PPTX-685,유인물 세로 배치,no-contract,,,,,,,
+PPTX-686,슬라이드 번호 출력,no-contract,,,,,,,
+PPTX-687,출력 날짜 표시,no-contract,,,,,,,
+PPTX-688,유인물 제목 바닥글,no-contract,,,,,,,
+PPTX-689,흑백 출력,no-contract,,,,,,,
+PPTX-690,회색조 출력,no-contract,,,,,,,
+PPTX-691,슬라이드 제목 누락 검사,no-contract,,,,,,,
+PPTX-692,슬라이드 읽기 순서 설정,no-contract,,,,,,,
+PPTX-693,이미지 대체 텍스트 누락,no-contract,,,,,,,
+PPTX-694,장식 개체 표시,no-contract,,,,,,,
+PPTX-695,의미 있는 링크 텍스트 검사,no-contract,,,,,,,
+PPTX-696,표 헤더 접근성,no-contract,,,,,,,
+PPTX-697,슬라이드 초과 잘림 검사,no-contract,,,,,,,
+PPTX-698,글꼴 누락 검사,no-contract,,,,,,,
+PPTX-699,PPTM 매크로 비실행 보존,no-contract,,,,,,,
+PPTX-700,POTX 템플릿 사본 생성,no-contract,,,,,,,
+CORE-001,형식 식별,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-001.json
+CORE-002,신규 파일 생성,no-contract,,,,,,,
+CORE-003,파일 열기,no-contract,,,,,,,
+CORE-004,저장,no-contract,,,,,,,
+CORE-005,다른 이름 저장,no-contract,,,,,,,
+CORE-006,원본 다운로드,no-contract,,,,,,,
+CORE-007,Strict/Transitional 식별,no-contract,,,,,,,
+CORE-008,미지원 파트 보존,no-contract,,,,,,,
+CORE-009,관계 무결성,no-contract,,,,,,,
+CORE-010,손상 파일 처리,no-contract,,,,,,,
+CORE-011,명령 등록,no-contract,,,,,,,
+CORE-012,명령 인수 검증,no-contract,,,,,,,
+CORE-013,실행 가능 상태,no-contract,,,,,,,
+CORE-014,명령 혼합 상태,no-contract,,,,,,,
+CORE-015,명령 실행 결과,no-contract,,,,,,,
+CORE-016,원자적 변경,no-contract,,,,,,,
+CORE-017,실행 취소,no-contract,,,,,,,
+CORE-018,다시 실행,no-contract,,,,,,,
+CORE-019,명령 구독,no-contract,,,,,,,
+CORE-020,미지원 명령,no-contract,,,,,,,
+CORE-021,저장 단축키,implemented,adapter,True,True,True,False,False,specs/core/CORE-021.json
+CORE-022,찾기 단축키,no-contract,,,,,,,
+CORE-023,바꾸기 단축키,no-contract,,,,,,,
+CORE-024,인쇄 단축키,no-contract,,,,,,,
+CORE-025,실행취소 단축키,no-contract,,,,,,,
+CORE-026,잘라내기,no-contract,,,,,,,
+CORE-027,복사,no-contract,,,,,,,
+CORE-028,붙여넣기,no-contract,,,,,,,
+CORE-029,일반 텍스트 붙여넣기,no-contract,,,,,,,
+CORE-030,기본 단축키 충돌 방지,no-contract,,,,,,,
+CORE-031,다중 탭,no-contract,,,,,,,
+CORE-032,탭 닫기,no-contract,,,,,,,
+CORE-033,최근 문서,no-contract,,,,,,,
+CORE-034,즐겨찾기,no-contract,,,,,,,
+CORE-035,폴더 생성,no-contract,,,,,,,
+CORE-036,폴더 이동,no-contract,,,,,,,
+CORE-037,문서 이름 변경,no-contract,,,,,,,
+CORE-038,휴지통 이동,no-contract,,,,,,,
+CORE-039,휴지통 복원,no-contract,,,,,,,
+CORE-040,문서 검색,no-contract,,,,,,,
+CORE-041,dirty 표시,unit-tested,adapter,True,True,True,True,False,specs/core/CORE-041.json
+CORE-042,디바운스 자동저장,no-contract,,,,,,,
+CORE-043,수동 즉시 저장,no-contract,,,,,,,
+CORE-044,오프라인 초안,no-contract,,,,,,,
+CORE-045,재시작 복구,no-contract,,,,,,,
+CORE-046,저장 중 변경,no-contract,,,,,,,
+CORE-047,버전 충돌,no-contract,,,,,,,
+CORE-048,충돌 사본,no-contract,,,,,,,
+CORE-049,저장 재시도,no-contract,,,,,,,
+CORE-050,저장 한도 초과,no-contract,,,,,,,
+CORE-051,버전 스냅샷,no-contract,,,,,,,
+CORE-052,버전 목록,no-contract,,,,,,,
+CORE-053,버전 미리보기,no-contract,,,,,,,
+CORE-054,버전 비교,unit-tested,adapter,True,False,False,True,False,specs/core/CORE-054.json
+CORE-055,버전 복원,no-contract,,,,,,,
+CORE-056,승인 요청,no-contract,,,,,,,
+CORE-057,승인 처리,no-contract,,,,,,,
+CORE-058,반려 처리,no-contract,,,,,,,
+CORE-059,반려 후 재상신,no-contract,,,,,,,
+CORE-060,감사 이력,no-contract,,,,,,,
+CORE-061,읽기 전용,unit-tested,adapter,True,False,False,True,False,specs/core/CORE-061.json
+CORE-062,편집 권한,no-contract,,,,,,,
+CORE-063,다운로드 권한,no-contract,,,,,,,
+CORE-064,문서 접근 권한,no-contract,,,,,,,
+CORE-065,세션 만료,no-contract,,,,,,,
+CORE-066,XML 안전 파싱,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-066.json
+CORE-067,ZIP 안전 처리,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-067.json
+CORE-068,외부 리소스 제어,no-contract,,,,,,,
+CORE-069,매크로 및 OLE 차단,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-069.json
+CORE-070,입력 콘텐츠 정제,no-contract,,,,,,,
+CORE-071,공동 세션 시작,specified,extend-engine,False,False,False,False,False,specs/core/CORE-071.json
+CORE-072,동시 접속 표시,no-contract,,,,,,,
+CORE-073,원격 커서,no-contract,,,,,,,
+CORE-074,원격 선택,no-contract,,,,,,,
+CORE-075,텍스트 동시 편집,no-contract,,,,,,,
+CORE-076,셀 동시 편집,no-contract,,,,,,,
+CORE-077,슬라이드 동시 편집,no-contract,,,,,,,
+CORE-078,오프라인 재접속,no-contract,,,,,,,
+CORE-079,협업 중 권한 철회,no-contract,,,,,,,
+CORE-080,협업 기록 복구,no-contract,,,,,,,
+CORE-081,인쇄 미리보기,unit-tested,adapter,True,False,True,True,False,specs/core/CORE-081.json
+CORE-082,PDF 생성,no-contract,,,,,,,
+CORE-083,벡터 텍스트 PDF,no-contract,,,,,,,
+CORE-084,래스터 출력 경고,no-contract,,,,,,,
+CORE-085,키보드 메뉴 탐색,no-contract,,,,,,,
+CORE-086,스크린리더 이름,no-contract,,,,,,,
+CORE-087,명암 대비,no-contract,,,,,,,
+CORE-088,고대비 모드,no-contract,,,,,,,
+CORE-089,모바일 편집,no-contract,,,,,,,
+CORE-090,Windows WebView2 호환,no-contract,,,,,,,
+CORE-091,스키마 검증,no-contract,,,,,,,
+CORE-092,무편집 라운드트립,no-contract,,,,,,,
+CORE-093,편집 라운드트립,no-contract,,,,,,,
+CORE-094,Office 재열기,specified,adapter,True,False,False,False,False,specs/core/CORE-094.json
+CORE-095,수식 차등 시험,no-contract,,,,,,,
+CORE-096,렌더링 차등 시험,no-contract,,,,,,,
+CORE-097,인쇄 차등 시험,no-contract,,,,,,,
+CORE-098,성능 벤치마크,unit-tested,adapter,True,False,True,False,False,specs/core/CORE-098.json
+CORE-099,메모리 및 WASM 리소스,no-contract,,,,,,,
+CORE-100,회귀 배포 게이트,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-100.json
+CORE-101,중복 ZIP 엔트리 거부,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-101.json
+CORE-102,CRC 오류 탐지,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-102.json
+CORE-103,ZIP 엔트리 개수 제한,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-103.json
+CORE-104,총 압축해제 크기 제한,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-104.json
+CORE-105,압축 비율 제한,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-105.json
+CORE-106,파일명 경로 정규화,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-106.json
+CORE-107,절대 경로 엔트리 차단,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-107.json
+CORE-108,관계 상대 경로 해석,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-108.json
+CORE-109,관계 ID 중복 검사,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-109.json
+CORE-110,필수 콘텐츠 타입 검사,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-110.json
+CORE-111,mc:Ignorable 보존,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-111.json
+CORE-112,mc:AlternateContent 선택,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-112.json
+CORE-113,mc:Fallback 읽기,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-113.json
+CORE-114,미지원 속성 보존,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-114.json
+CORE-115,미지원 파트 관계 보존,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-115.json
+CORE-116,사용하지 않는 파트 정리 정책,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-116.json
+CORE-117,Strict 네임스페이스 해석,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-117.json
+CORE-118,Transitional 네임스페이스 해석,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-118.json
+CORE-119,혼합 규격 경고,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-119.json
+CORE-120,확장 URI 충돌 검사,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-120.json
+CORE-121,제목 메타데이터,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-121.json
+CORE-122,제목 외 주제 메타데이터,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-122.json
+CORE-123,작성자 메타데이터,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-123.json
+CORE-124,마지막 수정자,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-124.json
+CORE-125,생성 시각,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-125.json
+CORE-126,수정 시각,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-126.json
+CORE-127,문서 설명,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-127.json
+CORE-128,키워드,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-128.json
+CORE-129,사용자 사용자정의 속성,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-129.json
+CORE-130,메타데이터 삭제 선택,roundtrip-tested,adapter,True,True,True,False,False,specs/core/CORE-130.json
+CORE-131,저장 전 파일 해시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-131.json
+CORE-132,저장 후 파일 해시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-132.json
+CORE-133,청크 순서 검증,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-133.json
+CORE-134,청크 해시 검증,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-134.json
+CORE-135,청크 누락 탐지,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-135.json
+CORE-136,중간 저장 실패 롤백,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-136.json
+CORE-137,신규 버전 commit marker,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-137.json
+CORE-138,부분 업로드 정리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-138.json
+CORE-139,중복 요청 idempotency,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-139.json
+CORE-140,최신 버전 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-140.json
+CORE-141,초안 저장 크기 제한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-141.json
+CORE-142,저장소 쿼터 경고,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-142.json
+CORE-143,오프라인 자동저장 간격,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-143.json
+CORE-144,초안 문서 ID 연계,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-144.json
+CORE-145,미동기화 초안 목록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-145.json
+CORE-146,복구본 버전 식별,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-146.json
+CORE-147,초안 복구 후 즉시 저장,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-147.json
+CORE-148,초안 무시 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-148.json
+CORE-149,초안 오래된 버전 정책,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-149.json
+CORE-150,초안 수동 다운로드,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-150.json
+CORE-151,다른 탭 ETag 변경,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-151.json
+CORE-152,다른 사용자 ETag 변경,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-152.json
+CORE-153,읽기 직후 수정 충돌,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-153.json
+CORE-154,저장 직전 삭제 충돌,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-154.json
+CORE-155,이름 변경 중 저장,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-155.json
+CORE-156,충돌 내 버전 미리보기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-156.json
+CORE-157,충돌 상대 버전 미리보기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-157.json
+CORE-158,충돌 사본 새 ID,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-158.json
+CORE-159,충돌 후 재시도 전 재조회,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-159.json
+CORE-160,충돌 감사 기록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-160.json
+CORE-161,조직별 문서 격리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-161.json
+CORE-162,부서별 공개 문서,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-162.json
+CORE-163,작성자 본인 문서,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-163.json
+CORE-164,문서 소유권 이전,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-164.json
+CORE-165,역할별 승인 권한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-165.json
+CORE-166,역할별 읽기 권한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-166.json
+CORE-167,역할별 편집 권한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-167.json
+CORE-168,비공개 링크 접근 거부,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-168.json
+CORE-169,권한 갱신 시 세션 재검사,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-169.json
+CORE-170,휴지통 권한 검사,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-170.json
+CORE-171,미인증 목록 접근,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-171.json
+CORE-172,미인증 파일 접근,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-172.json
+CORE-173,만료 토큰 갱신,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-173.json
+CORE-174,토큰 갱신 실패 처리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-174.json
+CORE-175,로그아웃 초안 정책,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-175.json
+CORE-176,다른 계정 전환 시 캐시 분리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-176.json
+CORE-177,인증 상태 변경 알림,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-177.json
+CORE-178,요청 CSRF 정책,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-178.json
+CORE-179,권한 상향 시 재검증,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-179.json
+CORE-180,권한 철회 시 저장 중단,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-180.json
+CORE-181,HTML 스크립트 제거,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-181.json
+CORE-182,HTML 이벤트 속성 제거,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-182.json
+CORE-183,javascript 링크 차단,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-183.json
+CORE-184,data URL 형식 제한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-184.json
+CORE-185,원격 그림 자동 다운로드 차단,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-185.json
+CORE-186,외부 OOXML 관계 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-186.json
+CORE-187,XML DTD 차단,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-187.json
+CORE-188,XML 과도 깊이 제한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-188.json
+CORE-189,이미지 디코딩 제한,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-189.json
+CORE-190,파일 다운로드 이름 정규화,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-190.json
+CORE-191,폴더 이름 변경,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-191.json
+CORE-192,폴더 중첩 생성,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-192.json
+CORE-193,폴더 순환 이동 거부,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-193.json
+CORE-194,폴더 삭제 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-194.json
+CORE-195,문서 폴더 다중 이동,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-195.json
+CORE-196,문서 다중 휴지통,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-196.json
+CORE-197,문서 다중 복원,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-197.json
+CORE-198,휴지통 영구삭제 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-198.json
+CORE-199,최근 목록 제거,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-199.json
+CORE-200,태그 메타데이터,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-200.json
+CORE-201,제목 부분 일치,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-201.json
+CORE-202,확장자 필터,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-202.json
+CORE-203,작성자 필터,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-203.json
+CORE-204,부서 필터,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-204.json
+CORE-205,수정일 기간 필터,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-205.json
+CORE-206,즐겨찾기 필터,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-206.json
+CORE-207,파일 크기 정렬,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-207.json
+CORE-208,수정일 정렬,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-208.json
+CORE-209,제목 정렬,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-209.json
+CORE-210,검색 페이지네이션,unit-tested,adapter,True,False,False,False,False,specs/core/CORE-210.json
+CORE-211,버전 이름 메모,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-211.json
+CORE-212,버전 목록 페이지네이션,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-212.json
+CORE-213,버전 파일 다운로드,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-213.json
+CORE-214,버전 이력 보존 한도,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-214.json
+CORE-215,복원 사유 기록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-215.json
+CORE-216,상신 전 문서 해시 고정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-216.json
+CORE-217,상신 중 편집 분리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-217.json
+CORE-218,결재 대기 표시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-218.json
+CORE-219,결재 취소 정책,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-219.json
+CORE-220,승인 문서 읽기 전용 미리보기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-220.json
+CORE-221,사용자 필드 정의,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-221.json
+CORE-222,필수 바인딩 검사,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-222.json
+CORE-223,기본값 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-223.json
+CORE-224,날짜 형식 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-224.json
+CORE-225,통화 형식 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-225.json
+CORE-226,숫자 형식 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-226.json
+CORE-227,XLSX 이름 범위 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-227.json
+CORE-228,DOCX 콘텐츠 컨트롤 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-228.json
+CORE-229,PPTX 자리표시자 바인딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-229.json
+CORE-230,바인딩 보고서 생성,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-230.json
+CORE-231,리본 명령 검색,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-231.json
+CORE-232,명령 검색 키워드 한글,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-232.json
+CORE-233,명령 검색 영문 별칭,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-233.json
+CORE-234,명령 상태 disabled 사유,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-234.json
+CORE-235,권한 거부 오류 피드백,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-235.json
+CORE-236,현재 탭 명령 라우팅,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-236.json
+CORE-237,비활성 탭 명령 차단,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-237.json
+CORE-238,IME 중 단축키 무시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-238.json
+CORE-239,텍스트 입력 중 단축키 분리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-239.json
+CORE-240,명령 실행 취소 트랜잭션 합치기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-240.json
+CORE-241,탭 순서,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-241.json
+CORE-242,포커스 링,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-242.json
+CORE-243,대화상자 포커스 가두기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-243.json
+CORE-244,대화상자 종료 후 포커스 복구,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-244.json
+CORE-245,입력 오류 안내,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-245.json
+CORE-246,툴팁 키보드 접근,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-246.json
+CORE-247,상태 알림 읽기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-247.json
+CORE-248,스케일 200% 화면,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-248.json
+CORE-249,고대비 상태 아이콘,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-249.json
+CORE-250,모션 감소 설정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-250.json
+CORE-251,PDF 메타데이터,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-251.json
+CORE-252,글꼴 임베딩 허용 확인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-252.json
+CORE-253,글꼴 대체 기록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-253.json
+CORE-254,PDF 페이지 크기,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-254.json
+CORE-255,PDF 페이지 순서,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-255.json
+CORE-256,인쇄 배율,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-256.json
+CORE-257,프린터 오류 안내,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-257.json
+CORE-258,출력 취소,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-258.json
+CORE-259,부분 출력 파일 정리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-259.json
+CORE-260,대용량 PDF 진행 표시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-260.json
+CORE-261,동일 문단 동시 삽입,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-261.json
+CORE-262,겹치는 텍스트 동시 삭제,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-262.json
+CORE-263,동일 셀 동시 입력,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-263.json
+CORE-264,다른 셀 동시 입력,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-264.json
+CORE-265,동일 개체 동시 이동,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-265.json
+CORE-266,슬라이드 동시 삭제 정책,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-266.json
+CORE-267,순서 변경 충돌,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-267.json
+CORE-268,중복 원격 메시지 제거,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-268.json
+CORE-269,역순 메시지 처리,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-269.json
+CORE-270,연결 재시도 backoff,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-270.json
+CORE-271,유휴 사용자 접속 만료,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-271.json
+CORE-272,동일 사용자 다중 창,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-272.json
+CORE-273,참가자 표시 이름 변경,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-273.json
+CORE-274,커서 색상 할당,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-274.json
+CORE-275,원격 선택 해제,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-275.json
+CORE-276,접속 끊긴 사용자 제거,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-276.json
+CORE-277,서버 승인 전 로컬 변경 표시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-277.json
+CORE-278,잘못된 원격 메시지 거부,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-278.json
+CORE-279,세션 버전 불일치 알림,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-279.json
+CORE-280,동기화 상태 상세 표시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-280.json
+CORE-281,DOCX 엔진 지연 로딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-281.json
+CORE-282,XLSX 엔진 지연 로딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-282.json
+CORE-283,PPTX 엔진 지연 로딩,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-283.json
+CORE-284,WASM 초기화 실패 재시도,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-284.json
+CORE-285,Worker 통신 타임아웃,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-285.json
+CORE-286,Worker 종료 핸들 해제,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-286.json
+CORE-287,문서 닫기 메모리 반환,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-287.json
+CORE-288,큰 문서 스크롤 프레임 측정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-288.json
+CORE-289,자동 저장 메인 스레드 정체 측정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-289.json
+CORE-290,브라우저 장시간 세션 안정성,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-290.json
+CORE-291,문서 fixture 익명화,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-291.json
+CORE-292,기준 Office 버전 기록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-292.json
+CORE-293,폰트 파일 버전 고정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-293.json
+CORE-294,로캘 시간대 고정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-294.json
+CORE-295,비교 허용오차 명시,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-295.json
+CORE-296,무작위 시드 고정,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-296.json
+CORE-297,실패 스크린샷 기록,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-297.json
+CORE-298,OOXML 구조 diff 보고,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-298.json
+CORE-299,실패 기능 ID 자동 연결,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-299.json
+CORE-300,회귀 테스트 변경 승인,unit-tested,adapter,True,True,True,False,False,specs/core/CORE-300.json

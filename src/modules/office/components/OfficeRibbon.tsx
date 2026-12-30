@@ -425,6 +425,50 @@ export function OfficeRibbon({
   const canSave = Boolean(canEdit && onSave && !busy);
   const term = engineKey ? query.trim().toLowerCase() : "";
 
+  const quickCommands = useMemo(() => {
+    const items: { label: string; keywords: string; disabled?: boolean; onRun: () => void }[] = [];
+    if (onSave) items.push({ label: "저장", keywords: "save 저장", disabled: !canSave, onRun: onSave });
+    if (onPrint) items.push({ label: "인쇄 · PDF", keywords: "print pdf 인쇄 출력", disabled: busy, onRun: onPrint });
+    if (onDownload) items.push({ label: "원본 다운로드", keywords: "download 다운로드 내보내기", disabled: saving, onRun: onDownload });
+    if (onSubmitApproval) items.push({ label: "전자결재 상신", keywords: "approval 전자결재 상신", disabled: !canEdit || loading, onRun: onSubmitApproval });
+    if (onMathFunctions) items.push({ label: "함수 모음 (150종)", keywords: "formula function excel 수식 함수 수학 통계 람다 배열 달력", disabled: busy || !canEdit, onRun: onMathFunctions });
+    if (onToc) items.push({ label: "자동 목차", keywords: "toc 목차 차례", disabled: busy || !canEdit, onRun: onToc });
+    if (onMath) items.push({ label: "수식 갤러리 (OMML)", keywords: "math equation omml 수식 분수 근호", disabled: busy || !canEdit, onRun: onMath });
+    if (onLanguage) items.push({ label: "언어 · 맞춤법 검사", keywords: "spell language dictionary 맞춤법 언어 사전 자동 고침", disabled: busy || !canEdit, onRun: onLanguage });
+    if (onProtection) items.push({ label: "문서 보호", keywords: "protect lock 보호 잠금 권한", disabled: busy, onRun: onProtection });
+    if (onHeaders) items.push({ label: "머리글 · 바닥글", keywords: "header footer 머리글 바닥글 쪽번호", disabled: busy || !canEdit, onRun: onHeaders });
+    if (onSections) items.push({ label: "구역 · 용지 설정", keywords: "section paper 구역 용지 쪽번호", disabled: busy || !canEdit, onRun: onSections });
+    if (onPageLayout) items.push({ label: "페이지 여백 · 제본", keywords: "page margin grid 여백 제본 격자", disabled: busy || !canEdit, onRun: onPageLayout });
+    if (onLineNumbers) items.push({ label: "줄 번호 · 인쇄 미리보기", keywords: "line number 줄 번호", disabled: busy || !canEdit, onRun: onLineNumbers });
+    if (onNotes) items.push({ label: "각주 · 미주", keywords: "footnote endnote 각주 미주", disabled: busy || !canEdit, onRun: onNotes });
+    if (onIndex) items.push({ label: "색인 · 참고문헌", keywords: "index citation bibliography 색인 인용 참고문헌", disabled: busy || !canEdit, onRun: onIndex });
+    if (onReferences) items.push({ label: "북마크 · 상호 참조", keywords: "bookmark cross reference 북마크 책갈피 상호 참조", disabled: busy || !canEdit, onRun: onReferences });
+    if (onRevisions) items.push({ label: "변경 추적 · 검토", keywords: "revision track changes 변경 추적 승인 거부", disabled: busy, onRun: onRevisions });
+    if (onComments) items.push({ label: "댓글 관리", keywords: "comment 댓글 메모 답글", disabled: busy, onRun: onComments });
+    if (onFloatingShape) items.push({ label: "부동 도형 · 텍스트 상자", keywords: "shape textbox 도형 텍스트 상자", disabled: busy || !canEdit, onRun: onFloatingShape });
+    if (onMailMerge) items.push({ label: "편지 병합 (CSV/XLSX)", keywords: "mail merge 편지 병합 대량", disabled: busy || !canEdit, onRun: onMailMerge });
+    if (onControls) items.push({ label: "콘텐츠 컨트롤", keywords: "content control 양식 컨트롤", disabled: busy || !canEdit, onRun: onControls });
+    if (onAdvancedFind) items.push({ label: "상세 찾기 · 바꾸기", keywords: "find replace 찾기 바꾸기", disabled: busy || !canEdit, onRun: onAdvancedFind });
+    if (onConversion && !copyRestricted) {
+      items.push({ label: "접근성 검사", keywords: "accessibility 접근성 검사", disabled: busy, onRun: () => onConversion("review") });
+      items.push({ label: "HTML 내보내기", keywords: "html export 변환 내보내기", disabled: busy || !canEdit, onRun: () => onConversion("export") });
+    }
+    if (properties) items.push({ label: "문서 속성 · 정보", keywords: "properties info 문서 속성 정보", disabled: busy, onRun: () => setShowProperties(true) });
+    return items;
+  }, [
+    onSave, canSave, onPrint, onDownload, saving, onSubmitApproval, canEdit, loading,
+    onMathFunctions, busy, onToc, onMath, onLanguage, onProtection, onHeaders, onSections,
+    onPageLayout, onLineNumbers, onNotes, onIndex, onReferences, onRevisions, onComments,
+    onFloatingShape, onMailMerge, onControls, onAdvancedFind, onConversion, copyRestricted, properties,
+  ]);
+
+  const quickSearchMatches = useMemo(() => {
+    if (!term) return [];
+    return quickCommands.filter(
+      (item) => item.label.toLowerCase().includes(term) || item.keywords.toLowerCase().includes(term),
+    );
+  }, [quickCommands, term]);
+
   const searchResults = searchRibbon([...allActions,["실행 취소","undo",null],["다시 실행","redo",null]],term);
   const ribbonRoot=useRef<HTMLDivElement>(null);
   useRibbonHints(ribbonRoot);
@@ -599,11 +643,27 @@ export function OfficeRibbon({
       {term ? (
         <RibbonSection label={`"${query.trim()}" 검색 결과`}>
           <div className="flex items-center gap-1">
+            {quickSearchMatches.slice(0, 6).map((item) => (
+              <button
+                key={"quick:" + item.label}
+                type="button"
+                disabled={item.disabled}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  setQuery("");
+                  item.onRun();
+                }}
+                className="shrink-0 text-[11px] font-semibold rounded-[4px] px-2 py-0.5 text-[#1b3c73] bg-[#edf4ff] border border-[#bfd5f8] hover:bg-[#dce9ff] disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span className="whitespace-nowrap">{item.label}</span>
+              </button>
+            ))}
             {searchResults.map((action) => renderActionButton(action, "compact"))}
-            {!failure && searchResults.length===1 && reasonFor(searchResults[0]) && (
+            {!failure && quickSearchMatches.length === 0 && searchResults.length===1 && reasonFor(searchResults[0]) && (
               <span role="status" className="text-xs text-slate-700">{reasonFor(searchResults[0])}</span>
             )}
-            {searchResults.length === 0 && (
+            {quickSearchMatches.length === 0 && searchResults.length === 0 && (
               <span className="text-xs text-slate-500 px-1">일치하는 명령이 없습니다.</span>
             )}
           </div>
@@ -851,12 +911,12 @@ export function OfficeRibbon({
                     tabIndex={t.key === activeTab || (!tabs.some(tab => tab.key === activeTab) && t.key === "home") ? 0 : -1}
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => selectTab(t.key)}
-                    className={`px-2 py-0.5 text-[12px] rounded-[4px] transition-colors cursor-pointer whitespace-nowrap leading-5 ${
+                    className={`px-2.5 py-0.5 text-[12px] rounded-t-[5px] border-b-2 transition-colors cursor-pointer whitespace-nowrap leading-5 ${
                       active
-                        ? "bg-[#e8f0fe] text-[#1b3c73] font-semibold"
+                        ? "border-[#1b3c73] bg-[#e8f0fe]/90 text-[#1b3c73] font-semibold"
                         : contextual
-                        ? "bg-[#edf2fa] text-[#1b3c73] font-medium hover:bg-[#dce7fb]"
-                        : "bg-transparent text-slate-700 font-medium hover:bg-[#e8eef7] hover:text-[#1b3c73]"
+                        ? "border-amber-400 bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100"
+                        : "border-transparent bg-transparent text-slate-700 font-medium hover:bg-[#e8eef7] hover:text-[#1b3c73]"
                     }`}
                   >
                     {t.label}
@@ -887,13 +947,20 @@ export function OfficeRibbon({
                       latestRequest.current++;
                       setQuery("");
                       setFailure("");
-                    } else if(event.key==="Enter" && searchResults.length===1 && !event.repeat) {
-                      event.preventDefault();
-                      const [label,id,args]=searchResults[0];
-                      void run(label,id,args);
+                    } else if(event.key==="Enter" && !event.repeat) {
+                      if (quickSearchMatches.length === 1 && searchResults.length === 0 && !quickSearchMatches[0].disabled) {
+                        event.preventDefault();
+                        const target = quickSearchMatches[0];
+                        setQuery("");
+                        target.onRun();
+                      } else if (searchResults.length===1 && quickSearchMatches.length === 0) {
+                        event.preventDefault();
+                        const [label,id,args]=searchResults[0];
+                        void run(label,id,args);
+                      }
                     }
                   }}
-                  className="w-36 h-[22px] rounded-full border border-transparent bg-[#edf2fa] text-slate-800 placeholder:text-slate-500 pl-6 pr-2 text-[11px] focus:bg-white focus:border-[#1b3c73]/40 focus:outline-none transition-colors"
+                  className="w-44 focus:w-60 h-[24px] rounded-full border border-[#d7e2f1] bg-[#edf2fa] text-slate-800 placeholder:text-slate-500 pl-6 pr-2.5 text-[11px] focus:bg-white focus:border-[#1b3c73]/50 focus:shadow-xs focus:outline-none transition-all"
                 />
               </div>
             )}
@@ -919,18 +986,19 @@ export function OfficeRibbon({
       {/* 2단: Google Docs 스타일 단일 행 필(Pill) 툴바 — 상단 메뉴 접힘 시에도 항상 유지 */}
       <div className="hb-pill-wrap">
         <div className="hb-pill-bar">
-          {/* 좌측 고정 빠른 실행 (저장 · 실행 취소 · 다시 실행) */}
+          {/* 좌측 고정 빠른 실행 (저장 · 실행 취소 · 다시 실행 · 인쇄 · 다운로드) */}
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
               disabled={!canSave}
               onMouseDown={(event) => event.preventDefault()}
               onClick={onSave}
-              title="저장 (Ctrl+S)"
+              title={unsaved ? "변경 사항 저장 필요 (Ctrl+S)" : "저장 (Ctrl+S)"}
               aria-label="빠른 저장"
-              className="hb-key"
+              className={`hb-key ${unsaved && canSave ? "hb-save-dirty" : ""}`}
             >
               <Save className="w-3.5 h-3.5" />
+              {unsaved && canSave && <span className="text-[11px] font-semibold">저장</span>}
             </button>
             <button
               type="button"
@@ -954,6 +1022,32 @@ export function OfficeRibbon({
             >
               <Redo2 className="w-3.5 h-3.5" />
             </button>
+            {onPrint && (
+              <button
+                type="button"
+                disabled={busy}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={onPrint}
+                title="인쇄 / PDF (Ctrl+P)"
+                aria-label="빠른 인쇄"
+                className="hb-key"
+              >
+                <Printer className="w-3.5 h-3.5" />
+              </button>
+            )}
+            {onDownload && (
+              <button
+                type="button"
+                disabled={saving}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={onDownload}
+                title="원본 다운로드"
+                aria-label="빠른 원본 다운로드"
+                className="hb-key hb-hide-narrow"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <span className="hb-pill-divider" aria-hidden="true" />
@@ -1011,6 +1105,7 @@ export function OfficeStatusBar({
   extraText?: string;
   onZoom?: (scale: number) => void;
 }) {
+  const [activeZoom, setActiveZoom] = useState(1);
   return (
     <div className="px-3 py-1 bg-[#f3f5f8] border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 shrink-0">
       <div className="flex items-center gap-3">
@@ -1028,8 +1123,16 @@ export function OfficeStatusBar({
               <button
                 key={scale}
                 type="button"
-                onClick={() => onZoom(scale)}
-                className="px-1.5 py-0.5 rounded hover:bg-[#f0f4fa] hover:text-[#1b3c73] text-[10px] font-medium cursor-pointer"
+                aria-pressed={activeZoom === scale}
+                onClick={() => {
+                  setActiveZoom(scale);
+                  onZoom(scale);
+                }}
+                className={`px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
+                  activeZoom === scale
+                    ? "bg-[#e8f0fe] text-[#1b3c73] font-semibold"
+                    : "hover:bg-[#f0f4fa] hover:text-[#1b3c73] text-slate-600"
+                }`}
                 title={`화면 배율 ${Math.round(scale * 100)}%`}
               >
                 {Math.round(scale * 100)}%

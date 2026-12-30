@@ -144,7 +144,7 @@ export function HanabokShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-[#f6f9fc]">
       <PortalHeader />
       <main className="flex-1">
         {!activeModule && <PortalHome />}

@@ -41,17 +41,27 @@ export function AuthScreen() {
           다른 교회 선택
         </a>
 
-        <div className="mb-6 flex items-center gap-3">
-          <div
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-white"
-            style={{ backgroundColor: activeTenant.accentColor ?? "#0f766e" }}
-          >
-            <Building2 className="h-5 w-5" />
-          </div>
+        <div className="mb-6 flex items-center gap-3.5">
+          {modules.find(m => m.id === activeModule) ? (
+            <img
+              src={modules.find(m => m.id === activeModule)!.icon}
+              alt=""
+              width={44}
+              height={44}
+              className="h-11 w-11 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-slate-200/80"
+            />
+          ) : (
+            <div
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white"
+              style={{ backgroundColor: activeTenant.accentColor ?? "#1d4e9e" }}
+            >
+              <Building2 className="h-5 w-5" />
+            </div>
+          )}
           <div>
-            <h1 className="text-xl font-bold text-slate-900">{activeTenant.name}</h1>
+            <h1 className="text-xl font-bold text-[#153663]">{activeTenant.name}</h1>
             <p className="text-xs text-slate-500">
-              {modules.find(m => m.id === activeModule)?.name || "하나복 OS"} · {mode === "login" ? "로그인" : "회원가입"}
+              {modules.find(m => m.id === activeModule)?.title || "하나복 OS"} · {mode === "login" ? "로그인" : "회원가입"}
             </p>
           </div>
         </div>
@@ -97,7 +107,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-[#193d6d] py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 disabled:opacity-50"
+            className="portal-primary w-full py-2.5 text-sm"
           >
             {submitting ? "처리 중..." : mode === "login" ? "로그인" : "회원가입"}
           </button>

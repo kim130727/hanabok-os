@@ -13,7 +13,7 @@ export function Entry({ children }: { children: ReactNode }) {
   return (
     <main className="portal-home mx-auto max-w-lg px-4 pb-12">
       <a href="/welcome" className="mb-6 flex justify-center"><Brand /></a>
-      <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 text-slate-700 shadow-sm sm:p-8">
+      <section className="space-y-5 rounded-2xl border border-[#e2eaf2] bg-white p-6 text-slate-700 shadow-[0_8px_24px_rgba(21,52,92,0.06)] sm:p-8">
         {children}
       </section>
       <a className="portal-link mt-3 w-full text-sm" href="/welcome">전체 앱으로 돌아가기</a>
@@ -71,8 +71,21 @@ export function ChurchLogin() {
   }
 
   return <Entry>
-    <h1 className="text-2xl font-bold text-[#193d6d]">{app ? `Hanabok ${app.name} 시작하기` : "하나복 OS 로그인"}</h1>
-    <p className="text-sm">소속 교회를 확인한 후 교회 계정으로 로그인하세요.</p>
+    <div className="flex items-center gap-3.5">
+      {app && (
+        <img
+          src={app.icon}
+          alt=""
+          width={48}
+          height={48}
+          className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-slate-200/80"
+        />
+      )}
+      <div>
+        <h1 className="text-2xl font-bold text-[#153663]">{app ? `${app.title} 시작하기` : "하나복 OS 로그인"}</h1>
+        <p className="mt-0.5 text-sm text-slate-600">소속 교회를 확인한 후 교회 계정으로 로그인하세요.</p>
+      </div>
+    </div>
     <form className="space-y-4" onSubmit={submit}>
       <label className="block font-bold">교회명 또는 교회 코드
         <input required maxLength={100} value={query} onChange={e => setQuery(e.target.value)}

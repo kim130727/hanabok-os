@@ -1,21 +1,54 @@
 import { ArrowLeftRight, ArrowRight, Church, LayoutGrid, LogOut } from "lucide-react";
 import { useTenant } from "../tenant/TenantContext";
-import { ModuleArt } from "./ModuleArt";
 import "./portal.css";
 
 export const modules = [
-  { id: "office", name: "Office", label: "문서 관리", description: "문서를 작성하고 사역에 필요한 자료를 한곳에서 관리하세요." },
-  { id: "erp", name: "ERP", label: "행정·재정", description: "결재할 문서를 확인하고 교회 예산과 지출을 관리하세요." },
-  { id: "members", name: "Members", label: "교적 관리", description: "성도와 새가족을 등록하고 공동체별 출석을 확인하세요." },
+  {
+    id: "office",
+    name: "Office",
+    eyebrow: "HANABOK OFFICE",
+    title: "Hanabok Office",
+    label: "문서 관리",
+    tags: "#문서 #시트 #RustWASM",
+    description: "문서를 작성하고 사역에 필요한 자료를 한곳에서 관리하세요.",
+    status: "active",
+    icon: "/icons/module-office.png",
+  },
+  {
+    id: "erp",
+    name: "ERP",
+    eyebrow: "HANABOK ERP",
+    title: "Hanabok ERP",
+    label: "행정·재정",
+    tags: "#재정 #회계 #예산전표",
+    description: "결재할 문서를 확인하고 교회 예산과 지출을 관리하세요.",
+    status: "active",
+    icon: "/icons/module-erp.png",
+  },
+  {
+    id: "members",
+    name: "Members",
+    eyebrow: "HANABOK MEMBERS",
+    title: "Hanabok Members",
+    label: "교적 관리",
+    tags: "#교적 #부서 #출석관리",
+    description: "성도와 새가족을 등록하고 공동체별 출석을 확인하세요.",
+    status: "active",
+    icon: "/icons/module-members.png",
+  },
 ] as const;
 
 export function Brand() {
   return (
-    <span className="inline-flex items-center gap-2 text-[22px] font-bold tracking-tight text-[#193d6d]">
-      <span className="block h-9 w-14 overflow-hidden">
-        <img src="/hanabok-logo.jpg" alt="" width="56" height="56" />
-      </span>
-      하나복 OS
+    <span className="inline-flex items-center gap-2.5 text-[21px] font-bold tracking-tight text-[#153663]">
+      <img
+        src="/icons/hanabok-logo.png"
+        alt=""
+        width={36}
+        height={36}
+        className="h-9 w-9 shrink-0 object-contain"
+      />
+      <span>하나복 OS</span>
     </span>
   );
 }
@@ -23,7 +56,7 @@ export function Brand() {
 export function PortalHeader() {
   const { activeTenant, activeModule, setActiveModule, signOut, user, access } = useTenant();
   return (
-    <header className="portal-header sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <header className="portal-header sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="portal-bar">
         <button className="portal-brand" onClick={() => setActiveModule(null)} aria-label="하나복 OS 홈">
           <Brand />
@@ -31,25 +64,60 @@ export function PortalHeader() {
         </button>
         {activeTenant && activeModule && (
           <nav aria-label="업무 앱" className="portal-apps">
-            <button onClick={() => setActiveModule(null)}><LayoutGrid size={16} />전체 앱</button>
-            {modules.map(({ id, name }) => (
-              <button key={id} aria-current={id === activeModule ? "page" : undefined} onClick={() => setActiveModule(id)}>{name}</button>
+            <button onClick={() => setActiveModule(null)}>
+              <LayoutGrid size={16} />
+              전체 앱
+            </button>
+            {modules.map(({ id, name, icon }) => (
+              <button
+                key={id}
+                aria-current={id === activeModule ? "page" : undefined}
+                onClick={() => setActiveModule(id)}
+              >
+                <img src={icon} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-[4px] object-cover" />
+                {name}
+              </button>
             ))}
           </nav>
         )}
         <div className="portal-account">
-          {!activeTenant ? <>
-            <a href="/register">교회 등록</a>
-            <a className="portal-primary" href="/login">로그인</a>
-          </> : <>
-            <span className="portal-church" title={activeTenant.name}><Church size={17} /><span>{activeTenant.name}</span></span>
-            {activeTenant.isDemo ? <a href="/welcome">체험 종료</a> : <>
-              <a href="/login"><ArrowLeftRight size={15} />교회 전환</a>
-              {!user && <a className="portal-primary" href={`/c/${activeTenant.id}/login`}>로그인</a>}
-              {user && access?.roles.includes("CHURCH_ADMIN") && <a href={`/c/${activeTenant.id}/settings`}>설정</a>}
-            </>}
-          </>}
-          {user && <button aria-label="로그아웃" onClick={() => void signOut()}><LogOut size={17} /><span className="hidden xl:block">로그아웃</span></button>}
+          {!activeTenant ? (
+            <>
+              <a href="/register">교회 등록</a>
+              <a className="portal-primary" href="/login">로그인</a>
+            </>
+          ) : (
+            <>
+              <span className="portal-church" title={activeTenant.name}>
+                <Church size={17} />
+                <span>{activeTenant.name}</span>
+              </span>
+              {activeTenant.isDemo ? (
+                <a href="/welcome">체험 종료</a>
+              ) : (
+                <>
+                  <a href="/login">
+                    <ArrowLeftRight size={15} />
+                    교회 전환
+                  </a>
+                  {!user && (
+                    <a className="portal-primary" href={`/c/${activeTenant.id}/login`}>
+                      로그인
+                    </a>
+                  )}
+                  {user && access?.roles.includes("CHURCH_ADMIN") && (
+                    <a href={`/c/${activeTenant.id}/settings`}>설정</a>
+                  )}
+                </>
+              )}
+            </>
+          )}
+          {user && (
+            <button aria-label="로그아웃" onClick={() => void signOut()}>
+              <LogOut size={17} />
+              <span className="hidden xl:block">로그아웃</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
@@ -62,33 +130,70 @@ export function PortalHome() {
   const name = access?.displayName || user?.displayName;
   return (
     <div className="portal-home mx-auto max-w-[1192px] px-5 sm:px-9">
-      <h1 className="text-3xl font-bold tracking-tight text-[#152f52] sm:text-4xl">
-        {guest ? activeTenant?.name || "교회와 공동체를 위한 하나복 OS" : `안녕하세요${name ? ", " + name + "님" : ""}`}
-      </h1>
-      <p className="mt-3 text-slate-600">{guest ? "문서 작성부터 교회 행정, 교적 관리까지 한곳에서 시작하세요." : "오늘 사용할 업무 앱을 선택해 주세요."}</p>
+      <div className="portal-hero">
+        <h1 className="text-3xl font-bold tracking-tight text-[#142e52] sm:text-4xl">
+          {guest ? activeTenant?.name || "교회와 공동체를 위한 하나복 OS" : `안녕하세요${name ? ", " + name + "님" : ""}`}
+        </h1>
+        <p className="mt-3 text-[15px] text-slate-600 sm:text-base">
+          {guest ? "문서 작성부터 교회 행정, 교적 관리까지 한곳에서 시작하세요." : "오늘 사용할 업무 앱을 선택해 주세요."}
+        </p>
+      </div>
+
       <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {modules.map(({ id, name, label, description }) => (
-          <button className={`portal-card portal-${id}`} key={id} onClick={() => activeTenant ? setActiveModule(id) : window.location.assign(`/login?module=${id}`)} aria-label={`Hanabok ${name} · ${label} 열기`}>
-            <ModuleArt id={id} />
-            <span className="flex flex-1 flex-col p-6 xl:p-7">
-              <span className="flex flex-wrap items-center gap-3">
-                <strong className="text-[28px] tracking-tight text-[#162d4a]">{name}</strong>
+        {modules.map(({ id, name, eyebrow, title, label, tags, description, status, icon }) => (
+          <button
+            className={`portal-card portal-${id}`}
+            key={id}
+            onClick={() => (activeTenant ? setActiveModule(id) : window.location.assign(`/login?module=${id}`))}
+            aria-label={`${title} · ${label} 열기`}
+          >
+            <span className="portal-card-head">
+              <span className="portal-head-main">
+                <img
+                  src={icon}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className="portal-app-icon"
+                />
+                <span className="portal-head-titles">
+                  <strong className="portal-head-name">{name}</strong>
+                  <span className="portal-head-eyebrow">{eyebrow}</span>
+                </span>
+              </span>
+              <span className="portal-status">{status}</span>
+            </span>
+
+            <span className="portal-card-body">
+              <span className="flex flex-wrap items-center gap-2">
+                <strong className="text-[21px] font-bold tracking-tight text-[#162b46]">{title}</strong>
                 <span className="portal-label">{label}</span>
               </span>
-              <span className="mb-7 mt-2 flex-1 text-base leading-relaxed text-slate-600">{description}</span>
-              <span className="portal-open">{guest ? "시작하기" : "바로가기"} <ArrowRight size={18} /></span>
+              <span className="portal-tags">{tags}</span>
+              <span className="mb-6 mt-2.5 flex-1 text-[15px] leading-relaxed text-[#4f6075]">{description}</span>
+              <span className="portal-open">
+                {guest ? "시작하기" : "바로가기"}
+                <ArrowRight size={17} className="portal-open-arrow" />
+              </span>
             </span>
           </button>
         ))}
       </div>
+
       {!activeTenant && (
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-5 text-sm text-slate-600">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-600">
           <span>하나복 OS가 처음이신가요?</span>
-          <a className="portal-link" href="/c/demo">로그인 없이 체험하기 <ArrowRight size={16}/></a>
-          <a className="portal-link" href="/register">교회 등록 안내</a>
+          <a className="portal-link" href="/c/demo">
+            로그인 없이 체험하기 <ArrowRight size={16} />
+          </a>
+          <a className="portal-link" href="/register">
+            교회 등록 안내
+          </a>
         </div>
       )}
-      <footer className="mt-14 border-t border-slate-200 py-7 text-center text-sm text-slate-500">하나님나라복음 DNA NETWORK</footer>
+      <footer className="mt-14 border-t border-slate-200/80 py-7 text-center text-sm text-slate-500">
+        하나님나라복음 DNA NETWORK
+      </footer>
     </div>
   );
 }

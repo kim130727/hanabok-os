@@ -65,9 +65,24 @@ const fontBytesCache = new Map<string, Promise<ArrayBuffer>>();
 function fetchFontBytesCached(url: string): Promise<ArrayBuffer> {
   let pending = fontBytesCache.get(url);
   if (!pending) {
-    pending = fetch(url).then((res) => {
+    pending = fetch(url).then(async (res) => {
       if (!res.ok) throw new Error(`폰트 로드 실패 (${res.status}): ${url}`);
-      return res.arrayBuffer();
+      const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+      if (contentType.includes("text/html")) {
+        throw new Error(`폰트 경로가 HTML을 반환했습니다: ${url}`);
+      }
+      const buf = await res.arrayBuffer();
+      const head = new Uint8Array(buf, 0, Math.min(buf.byteLength, 4));
+      const isValidFont =
+        head.length === 4 &&
+        ((head[0] === 0x4f && head[1] === 0x54 && head[2] === 0x54 && head[3] === 0x4f) || // OTTO (OTF)
+          (head[0] === 0x00 && head[1] === 0x01 && head[2] === 0x00 && head[3] === 0x00) || // TTF
+          (head[0] === 0x74 && head[1] === 0x72 && head[2] === 0x75 && head[3] === 0x65) || // true (TTF)
+          (head[0] === 0x74 && head[1] === 0x74 && head[2] === 0x63 && head[3] === 0x66)); // ttcf (TTC)
+      if (!isValidFont) {
+        throw new Error(`유효한 폰트 바이너리가 아닙니다: ${url}`);
+      }
+      return buf;
     });
     fontBytesCache.set(url, pending);
     pending.catch(() => fontBytesCache.delete(url));

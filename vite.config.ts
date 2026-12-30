@@ -22,8 +22,30 @@ export default defineConfig({
         return `${styles.slice(0, start)}\n.erp-workspace {\n${scoped}\n}`;
       },
     },
+    {
+      // Office CSS references ../../font/ relative to hanabok-office/src/styles/,
+      // while hanabok-os serves synced fonts from public/fonts/ (/fonts/).
+      name: "hanabok-office-styles",
+      enforce: "pre",
+      transform(css, id) {
+        if (!id.split("?")[0].endsWith("/src/modules/office/styles/office.css")) return;
+        return css.replaceAll("../../font/", "/fonts/");
+      },
+    },
     tailwindcss(),
   ],
+  // Keep each BetterOffice WASM/font asset URL relative to its package during dev.
+  optimizeDeps: {
+    exclude: [
+      "@betteroffice/fonts",
+      "@betteroffice/docx",
+      "@betteroffice/xlsx",
+      "@betteroffice/pptx",
+      "@betteroffice/docx-react",
+      "@betteroffice/xlsx-react",
+      "@betteroffice/pptx-react",
+    ],
+  },
   build: {
     outDir: "dist",
     sourcemap: false,

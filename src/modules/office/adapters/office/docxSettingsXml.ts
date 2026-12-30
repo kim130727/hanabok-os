@@ -1,5 +1,4 @@
 const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
-const settingsPath="word/settings.xml";
 const encode=(doc:XMLDocument)=>new TextEncoder().encode(new XMLSerializer().serializeToString(doc));
 
 export function parse(bytes:Uint8Array,root:string,ns=W) {
@@ -13,29 +12,36 @@ export function parse(bytes:Uint8Array,root:string,ns=W) {
 
 type Files=Record<string,Uint8Array>;
 export function addSettings(files:Files) {
+  return addWordPart(files,"settings");
+}
+export function addWordPart(files:Files,kind:"settings"|"styles"|"comments"|"glossaryDocument") {
+  const glossary=kind==="glossaryDocument";
+  const target=glossary?"glossary/document.xml":kind+".xml";
+  const path="word/"+target;
   const relPath="word/_rels/document.xml.rels";
   const ctPath="[Content_Types].xml";
   const relNs="http://schemas.openxmlformats.org/package/2006/relationships";
   const ctNs="http://schemas.openxmlformats.org/package/2006/content-types";
-  const relType="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
+  const relType="http://schemas.openxmlformats.org/officeDocument/2006/relationships/"+kind;
   const rels=files[relPath]?parse(files[relPath],"Relationships",relNs):document.implementation.createDocument(relNs,"Relationships");
   const types=parse(files[ctPath],"Types",ctNs);
   const links=Array.from(rels.documentElement.children);
   if (links.some(e=>e.getAttribute("Type")===relType) ||
-      Array.from(types.documentElement.children).some(e=>e.getAttribute("PartName")==="/"+settingsPath))
-    throw Error("기존 문서 설정 연결을 확인하세요.");
+      Array.from(types.documentElement.children).some(e=>e.getAttribute("PartName")==="/"+path))
+    throw Error("기존 문서 구성 요소 연결을 확인하세요.");
+  const prefix=kind==="styles"?"rIdStyles":glossary?"rIdGlossary":kind==="settings"?"rIdSettings":"rIdComments";
   let i=1;
-  while (links.some(e=>e.getAttribute("Id")==="rIdSettings"+i)) i++;
+  while (links.some(e=>e.getAttribute("Id")===prefix+i)) i++;
   const rel=rels.createElementNS(relNs,"Relationship");
-  rel.setAttribute("Id","rIdSettings"+i);
-  rel.setAttribute("Target","settings.xml");
+  rel.setAttribute("Id",prefix+i);
+  rel.setAttribute("Target",target);
   rel.setAttribute("Type",relType);
   rels.documentElement.appendChild(rel);
   const type=types.createElementNS(ctNs,"Override");
-  type.setAttribute("PartName","/"+settingsPath);
-  type.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml");
+  type.setAttribute("PartName","/"+path);
+  type.setAttribute("ContentType","application/vnd.openxmlformats-officedocument.wordprocessingml."+(glossary?"document.glossary":kind)+"+xml");
   types.documentElement.appendChild(type);
   files[relPath]=encode(rels);
   files[ctPath]=encode(types);
-  return document.implementation.createDocument(W,"w:settings");
+  return document.implementation.createDocument(W,"w:"+kind);
 }

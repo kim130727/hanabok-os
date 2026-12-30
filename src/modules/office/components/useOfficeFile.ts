@@ -25,6 +25,7 @@ export interface UseOfficeFileShortcuts {
   prepareEdit?: (data: Uint8Array) => Uint8Array;
 }
 
+export {download as downloadOfficeFile};
 function download(data: Binary, title: string, extension: string) {
   const link = document.createElement("a");
   const url = URL.createObjectURL(new Blob([new Uint8Array(data)]));
@@ -330,6 +331,13 @@ export function useOfficeFile(
       restore: (row: RecoveryDraft) => write("save", row.bytes, false, row),
       download: (row: RecoveryDraft) => download(row.bytes, row.title, row.doc_type.toLowerCase()),
     } : undefined,
+    async prepareCopy(data:Uint8Array) {
+      const draft=propertyDraft.current;
+      const output=optionsRef.current.prepareEdit?.(data)??data;
+      if (draft?.id!==doc.id||draft.version!==doc.version) return output;
+      const {applyProperties}=await import("../adapters/office/documentProperties");
+      return applyProperties(output,draft.model);
+    },
     properties: {
       async load() {
         const draft = propertyDraft.current;

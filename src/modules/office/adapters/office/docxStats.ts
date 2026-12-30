@@ -333,7 +333,8 @@ export async function auditDocxStructure(docxBytes: Uint8Array): Promise<DocxStr
   const tableCount = (xml.match(/<w:tbl\b/g) ?? []).length;
   const hyperlinkCount = (xml.match(/<w:hyperlink\b/g) ?? []).length;
   const bookmarkCount = (xml.match(/<w:bookmarkStart\b/g) ?? []).length;
-  const commentCount = (xml.match(/<w:commentRangeStart\b/g) ?? []).length;
+  const commentIds = new Set(Array.from(xml.matchAll(/<w:comment(?:RangeStart|Reference)\b[^>]*?\bw:id=["']([^"']+)["']/g),m=>m[1]));
+  const commentCount = commentIds.size;
   const trackedChangeCount = (xml.match(/<w:(?:ins|del)\b/g) ?? []).length;
   const contentControlCount = (xml.match(/<w:sdt\b/g) ?? []).length;
   const oMathCount = (xml.match(/<m:oMath\b/g) ?? []).length;

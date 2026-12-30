@@ -1,3 +1,8 @@
+import type {AutoKind} from "../adapters/office/docxAutoFields";
+import type {Kind as InfoKind} from "../adapters/office/docxInfoFields";
+import type {Mode as WrapMode} from "../adapters/office/docxPictureWrap";
+import type {Action as StructureAction} from "../adapters/office/docxStructure";
+import type {Side} from "../adapters/office/docxBorders";
 import { CollaborationStatus, type CollaborationStatusProps } from "./CollaborationStatus";
 import { useRibbonHints } from "./useOfficeFocus";
 import { composing, disabledReason, searchRibbon } from "../adapters/office/commandRouting";
@@ -119,6 +124,39 @@ export interface OfficeRibbonProps {
   onClose: () => void;
   onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void;
   underlineMenu?: React.ReactNode;
+  onSections?: ()=>void;
+  onStructure?: (action:StructureAction)=>void;
+  copyRestricted?: boolean;
+  onMathFunctions?: ()=>void;
+  onConversion?: (mode:"import"|"export"|"review")=>void;
+  onAdvancedFind?: ()=>void;
+  onLanguage?: ()=>void;
+  onMath?: ()=>void;
+  onProtection?: ()=>void;
+  onMailMerge?: ()=>void;
+  onControls?: ()=>void;
+  onComments?: ()=>void;
+  onRevisions?: ()=>void;
+  onNotes?: ()=>void;
+  onIndex?: ()=>void;
+  onToc?: ()=>void;
+  onAutoField?: (kind:AutoKind)=>void;
+  onInfoField?: (kind:InfoKind)=>void;
+  onReferences?: ()=>void;
+  onArrange?: ()=>void;
+  onFloatingShape?: ()=>void;
+  onEffects?: ()=>void;
+  onFormat?: (insert:boolean)=>void;
+  onAnchor?: ()=>void;
+  onWrap?: (mode?:WrapMode)=>void;
+  pictureHit?:boolean;
+  onTableData?: ()=>void;
+  onTableStyle?: ()=>void;
+  onBorders?: (side:Side)=>void;
+  onCellSize?: ()=>void;
+  tableHit?:boolean;
+  onFloatTable?: ()=>void;
+  onHeaders?: ()=>void;
   onLineNumbers?: ()=>void;
   onPageLayout?: ()=>void;
   onDirection?: () => void;
@@ -313,6 +351,17 @@ export function OfficeRibbon({
   onStyles,
   onScriptFonts,
   underlineMenu,
+  onSections,
+  onStructure,
+  copyRestricted, onMathFunctions, onConversion, onAdvancedFind, onLanguage, onMath, onProtection, onMailMerge, onControls, onComments, onRevisions, onNotes, onIndex, onToc, onAutoField, onInfoField, onReferences, onArrange, onFloatingShape, onEffects, onFormat, onAnchor, onWrap,
+  pictureHit,
+  onTableData,
+  onTableStyle,
+  onBorders,
+  onCellSize,
+  tableHit,
+  onFloatTable,
+  onHeaders,
   onLineNumbers,
   onPageLayout,
   onDirection,
@@ -339,8 +388,11 @@ export function OfficeRibbon({
       : null;
 
   const layoutTabs = engineKey ? RIBBON_TAB_LAYOUTS[engineKey].filter(tab => {
-    if (tab.key === "picture") return commandAdapter?.canExecute("imageTransform", { action: "flipH" });
-    if (tab.key === "table") return commandAdapter?.canExecute("tableAction", "selectTable");
+    if (tab.key === "formulas") return !!onMathFunctions;
+    if (tab.key === "mailings") return !!onMailMerge;
+    if (tab.key === "developer") return !!onControls;
+    if (tab.key === "picture") return pictureHit || commandAdapter?.canExecute("imageTransform", { action: "flipH" });
+    if (tab.key === "table") return tableHit || commandAdapter?.canExecute("tableAction", "selectTable");
     return true;
   }) : null;
   const lostContext = (activeTab === "table" || activeTab === "picture")
@@ -351,8 +403,8 @@ export function OfficeRibbon({
     [engineKey],
   );
   const allActions = useMemo(
-    () => (engineKey ? (Object.values(officeCommands[engineKey]).flat() as RibbonAction[]) : []),
-    [engineKey],
+    () => (engineKey ? (Object.values(officeCommands[engineKey]).flat() as RibbonAction[]).filter(([,id])=>!copyRestricted||id!=="copy") : []),
+    [engineKey,copyRestricted],
   );
 
   // MS Office 순서: 파일(좌측) -> 홈 -> 삽입 -> (디자인) -> (레이아웃) -> 검토 -> 보기
@@ -529,18 +581,18 @@ export function OfficeRibbon({
 
   const ribbonPanel = !term && activeLayoutTab && activeLayoutTab.key !== "home" &&
     engineKey === "betteroffice-docx" && commandAdapter ? (
-    <DocxRibbon onLineNumbers={onLineNumbers} onPageLayout={onPageLayout} onDirection={onDirection} key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
+    <DocxRibbon onAccessibility={onConversion&&!copyRestricted?()=>onConversion("review"):undefined} onLanguage={onLanguage} onMath={onMath} onProtection={onProtection} onMailMerge={onMailMerge} onControls={onControls} onComments={onComments} onRevisions={onRevisions} onNotes={onNotes} onIndex={onIndex} onToc={onToc} onAutoField={onAutoField} onInfoField={onInfoField} onReferences={onReferences} onArrange={onArrange} onFloatingShape={onFloatingShape} onEffects={onEffects} onFormat={onFormat} onAnchor={onAnchor} onWrap={onWrap} onTableData={commandAdapter.canExecute("tableAction","selectTable")?onTableData:undefined} onStructure={onStructure} onTableStyle={commandAdapter.canExecute("tableAction","selectTable")?onTableStyle:undefined} onBorders={commandAdapter.canExecute("tableAction","selectTable")?onBorders:undefined} onCellSize={commandAdapter.canExecute("tableAction","selectTable")?onCellSize:undefined} onFloatTable={onFloatTable} onSections={onSections} onHeaders={onHeaders} onLineNumbers={onLineNumbers} onPageLayout={onPageLayout} onDirection={onDirection} key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab && activeLayoutTab.key !== "home" &&
     engineKey === "betteroffice-xlsx" && commandAdapter ? (
-    <XlsxRibbon key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
+    <XlsxRibbon onMathFunctions={onMathFunctions} key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab && activeLayoutTab.key !== "home" &&
     engineKey === "betteroffice-pptx" && commandAdapter ? (
     <PptxRibbon key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab?.key === "home" && engineKey && commandAdapter ? (
-    <HomeRibbon key={engineKey} engine={engineKey} adapter={commandAdapter} actions={allActions}
+    <HomeRibbon onAdvancedFind={onAdvancedFind} key={engineKey} engine={engineKey} adapter={commandAdapter} actions={allActions}
       locked={busy || !canEdit} busy={busy} run={run} extras={extraControls} underlineMenu={underlineMenu} onScriptFonts={onScriptFonts} onSpacing={onSpacing} onLists={onLists} onStyles={onStyles} />
   ) : (
     <div className="hb-home">
@@ -584,6 +636,14 @@ export function OfficeRibbon({
             </div>
           </RibbonSection>
 
+          {onConversion&&<RibbonSection label="변환">
+            <div className="flex items-center gap-1">
+              <RibbonButton command="docx.691" icon={<FileText size={14}/>} label="열기·가져오기"
+                disabled={busy||!canEdit||copyRestricted} onClick={()=>onConversion("import")}/>
+              <RibbonButton command="docx.697" icon={<Download size={14}/>} label="HTML 내보내기"
+                disabled={busy||!canEdit||copyRestricted} onClick={()=>onConversion("export")}/>
+            </div>
+          </RibbonSection>}
           <RibbonSection label="내보내기 · 관리">
             <div className="flex items-center gap-1">
               {onRename && (
@@ -985,6 +1045,7 @@ export function OfficeStatusBar({
 }
 
 function RibbonButton({
+  command,
   icon,
   label,
   primary = false,
@@ -993,6 +1054,7 @@ function RibbonButton({
   title,
   onClick,
 }: {
+  command?: string;
   icon: React.ReactNode;
   label: string;
   primary?: boolean;
@@ -1004,6 +1066,7 @@ function RibbonButton({
   return (
     <button
       type="button"
+      data-command={command}
       disabled={disabled || !onClick}
       title={title}
       onMouseDown={(event) => event.preventDefault()}

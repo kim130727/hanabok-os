@@ -200,13 +200,13 @@
   letter-spacing: normal;
 }
 
-/* XLSX uses a separate spacer for the sheet's scroll range. The sticky
-   canvas is sized in rounded CSS pixels. At fractional zoom a subpixel
+/* XLSX uses a separate spacer for the sheet's scroll range. The canvas and
+   plugin overlay are sized in rounded CSS pixels. At fractional zoom a subpixel
    overhang can toggle both native scrollbars on every resize. */
 .hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-scroll"] {
   container-type: size;
 }
-.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-scroll"] canvas[data-painted-sheet] {
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-scroll"] :is(canvas[data-painted-sheet], [data-testid="plugin-overlays"]) {
   max-width: 100cqw;
   max-height: 100cqh;
 }

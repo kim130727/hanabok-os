@@ -1,9 +1,12 @@
+import {normalizeXlsxFormulaCaches} from "../adapters/office/xlsxFormulaCaches.js";
+import {XlsxFunctionGallery} from "./XlsxFunctionGallery";
+import {insertMath,readDestination,type Destination} from "../adapters/office/xlsxIntegerFunctions";
 import { useEngineLifecycle } from "./useEngineLifecycle";
 import { downloadName } from "../adapters/office/inputSafety.js";
 import { useOfficeFile } from "./useOfficeFile";
 import ko from "@betteroffice/xlsx-i18n/ko";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { EditorToolbar, XlsxEditor, type XlsxAsyncEditorApi } from "@betteroffice/xlsx-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { defineXlsxPlugin, type XlsxPluginSelection, EditorToolbar, XlsxEditor, type XlsxAsyncEditorApi } from "@betteroffice/xlsx-react";
 import { BarChart3, BookOpen, Copy, Check, Loader2, SlidersHorizontal } from "lucide-react";
 import { useOfficeStorage } from "../adapters/office/storage";
 import {
@@ -71,6 +74,15 @@ export default function SpreadsheetPanel({
   const [fileBytes, setFileBytes] = useState<Uint8Array | null>(null);
   const [sheetNonce, setSheetNonce] = useState(0);
   const [loading, setLoading] = useState(true);
+  const selection=useRef<XlsxPluginSelection>(null);
+  const selectionPlugins=useMemo(()=>[defineXlsxPlugin({
+    id:"hanabok-formulas",
+    createState:()=>({}),
+    initialize:({snapshot})=>{selection.current=snapshot.selection;},
+    onEvent:({snapshot})=>{selection.current=snapshot.selection;},
+  })],[]);
+  const [gallery,setGallery]=useState<{api:XlsxAsyncEditorApi;dest:Destination}|null>(null);
+  useEffect(()=>setGallery(null),[fileBytes,canEdit]);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [dataToolsOpen, setDataToolsOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
@@ -97,6 +109,7 @@ export default function SpreadsheetPanel({
     write,
     editorRoot, reportError,
   } = useOfficeFile(doc, "XLSX", canEdit, serialize, onUpdated, {
+    prepareEdit: normalizeXlsxFormulaCaches,
     onPrint: () => void commands?.execute("print", null),
     onFind: () => void commands?.execute("findReplace", null),
     onReplace: () => void commands?.execute("findReplace", null),
@@ -232,7 +245,27 @@ export default function SpreadsheetPanel({
           : "bg-white rounded-2xl border-2 border-emerald-200 overflow-hidden shadow-sm flex flex-col h-[calc(100vh-140px)] min-h-[640px]"
       }
     >
+      {gallery&&canEdit&&gallery.api===editorApiRef.current&&<XlsxFunctionGallery api={gallery.api} dest={gallery.dest} bytes={fileBytes}
+        close={()=>{setGallery(null);gallery.api.focus();}}
+        apply={async(entry,args,replace,phonetics)=>{
+          const {api,dest}=gallery;
+          if (!canEdit||saving||transforming||api!==editorApiRef.current) throw Error("편집 상태를 확인하세요.");
+          const message=await insertMath(api,dest,entry,args,replace,phonetics);
+          try {
+            const read=await api.readCells({ranges:[dest.target]});
+            if (read.ok) return message+" · "+dest.target.range.a1+" = "+read.ranges[0].cells[0][0].displayText;
+          } catch { /* The formula was committed even if reading the result fails. */ }
+          return message;
+        }}/>}
       <OfficeRibbon
+        onMathFunctions={async()=>{
+          const api=editorApiRef.current;
+          if (!canEdit||!api||saving||transforming) return;
+          try {
+            const dest=await readDestination(api,selection.current);
+            if (api===editorApiRef.current) setGallery({api,dest});
+          } catch(error) {reportError(error);}
+        }}
         versions={versions}
         recovery={recovery}
         properties={properties}
@@ -837,6 +870,7 @@ export default function SpreadsheetPanel({
       ) : (
         <div className="hanabok-office-canvas flex-1 min-h-0 w-full h-full overflow-hidden flex flex-col [&>*]:flex-1 [&>*]:min-h-0 [&>*]:w-full [&>*]:h-full">
           <XlsxEditor
+            plugins={selectionPlugins}
             toolbar={<EditorToolbar.FormulaBar />}
             showSheetHeaders
             key={`${doc.id}-${sheetNonce}-${engine.attempt}`}

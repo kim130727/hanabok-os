@@ -75,7 +75,7 @@ export function lineFrames(source:LineSource,root:HTMLElement,total:number) {
 
 export type Frames=ReturnType<typeof lineFrames>;
 
-async function pagePng({canvas,overlay}:Frame) {
+export async function pagePng({canvas,overlay}:Frame) {
   if (!canvas.isConnected || !canvas.width || !canvas.height) throw Error(mismatch);
   const copy=document.createElement("canvas");
   copy.width=canvas.width;

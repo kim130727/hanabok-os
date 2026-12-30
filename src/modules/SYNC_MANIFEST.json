@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-29T07:13:46.463Z",
+  "updatedAt": "2026-12-30T04:11:03.671Z",
   "modules": {
     "office": {
       "sourceRepo": "C:\\hanabok_projects\\hanabok-office",
       "branch": "main",
-      "commit": "16e764a",
+      "commit": "4fb67da",
       "dirty": false,
-      "syncedAt": "2026-12-29T07:13:45.638Z"
+      "syncedAt": "2026-12-30T04:11:03.668Z"
     },
     "erp": {
       "sourceRepo": "C:\\hanabok_projects\\hanabok-erp",

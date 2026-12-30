@@ -16,7 +16,7 @@ type Tools = {
   locked: boolean;
   run: (label: string, id: string, args: unknown) => Promise<void>;
 };
-type HomeProps = Tools & { engine: RibbonEngineKey; busy: boolean; onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void; underlineMenu?: ReactNode; extras?: ReactNode };
+type HomeProps = Tools & { engine: RibbonEngineKey; busy: boolean; onAdvancedFind?: ()=>void; onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void; underlineMenu?: ReactNode; extras?: ReactNode };
 
 const icons: Record<string, LucideIcon> = {
   bold: Bold, italic: Italic, underline: Underline, strikethrough: Strikethrough,
@@ -342,7 +342,10 @@ export function HomeRibbon(props: HomeProps) {
       <RibbonMenu label="배치 순서" face={<Layers/>} disabled={locked}>{list("zOrder")}</RibbonMenu>
       {button("deleteObject","",Trash2)}
     </Group> : <Group title="편집">
-      {doc ? <>{button("find","")}{button("replace","")}{button("selectAll","")}</>
+      {doc ? <>{button("find","")}{button("replace","")}
+        {props.onAdvancedFind&&<button type="button" className="hb-key" disabled={locked} aria-haspopup="dialog"
+          data-command="docx.681" onClick={props.onAdvancedFind}><Settings2/>상세 찾기</button>}
+        {button("selectAll","")}</>
         : <>{button("findReplace","")}{button("clearContents","")}</>}
     </Group>}
     {extras && <Group title="하나복"><RibbonMenu label="하나복 도구" face="도구" className="hb-extra">

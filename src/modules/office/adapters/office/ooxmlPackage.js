@@ -1,3 +1,4 @@
+import { pairedOriginals, vectorPixels } from "./docxVector.js";
 /**
  * OOXML (ECMA-376 Part 2 OPC) package integrity inspector.
  * Verifies:
@@ -261,6 +262,7 @@ export function inspectOoxmlPackage(input, expectedFormat) {
   let pixels = totalPixels;
   const relationParts = new Map();
   const types = new Map();
+  const vectors = new Set(), documentImages = new Map();
   const checkedImages = new Set();
   if (hasContentTypes) {
     const name = "[Content_Types].xml";
@@ -278,7 +280,11 @@ export function inspectOoxmlPackage(input, expectedFormat) {
     }
     if (/\.(png|jpe?g|gif|bmp)$/i.test(name) || type.startsWith("image/")) {
       checkedImages.add(name);
-      const count = rasterPixels(bytes, name.slice(name.lastIndexOf(".")+1).toLowerCase());
+      const ext = name.slice(name.lastIndexOf(".")+1).toLowerCase();
+      const vector = name.startsWith("word/media/") && entries.has("word/document.xml") &&
+        ((ext === "emf" && type === "image/x-emf") || (ext === "svg" && type === "image/svg+xml"));
+      if (vector) vectors.add(name);
+      const count = vector ? vectorPixels(bytes, ext) : rasterPixels(bytes, ext);
       if (!count || count > pixels) errors.push("IMAGE_LIMIT: " + name);
       else pixels -= count;
     }
@@ -316,12 +322,20 @@ export function inspectOoxmlPackage(input, expectedFormat) {
         errors.push("EXTERNAL_REL: " + name);
       if (rel.target?.startsWith("#")) continue;
       const resolved = resolveRelTarget(name, (rel.target ?? "").split("#")[0]);
+      if (name === "word/_rels/document.xml.rels" && attrs.Type?.endsWith("/image"))
+        documentImages.set(rel.id, resolved);
+      else if (vectors.has(resolved)) errors.push("IMAGE_LIMIT: " + name);
       if (attrs.Type?.endsWith("/image") && !checkedImages.has(resolved)) errors.push("IMAGE_LIMIT: " + name);
       if (!rel.target || rel.target.startsWith("//") || !entries.has(resolved) || resolved.endsWith("/")) {
         danglingTargets.push({ relsPath: name, target: rel.target, resolved });
         errors.push(`DANGLING_REL: "${name}" -> "${rel.target}" (resolved "${resolved}" not found)`);
       }
     }
+  }
+
+  if (vectors.size) {
+    const paired = pairedOriginals(decoder.decode(readEntryBytes("word/document.xml")), documentImages, types);
+    for (const name of vectors) if (!paired.has(name)) errors.push("IMAGE_LIMIT: " + name);
   }
 
   // Format-specific structural checks

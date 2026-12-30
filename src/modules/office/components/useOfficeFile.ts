@@ -92,7 +92,12 @@ export function useOfficeFile(
 
   const reportError = useCallback((error: unknown) => {
     setFailed(true);
-    setMessage(error instanceof Error ? error.message : "파일 처리에 실패했습니다.");
+    const raw = error instanceof Error ? error.message : "";
+    if (/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError/i.test(raw)) {
+      setMessage("새 버전이 배포되어 모듈을 불러오지 못했습니다. 페이지를 새로고침(Ctrl+F5)해 주세요.");
+      return;
+    }
+    setMessage(raw || "파일 처리에 실패했습니다.");
   }, []);
 
   const write = useCallback(

@@ -325,3 +325,8 @@
   .portal-header .portal-primary { padding-inline: 10px; }
   .portal-header .portal-brand > span:first-child { font-size: 18px; }
 }
+
+/* Hanabok OS 상단 헤더에 이미 하나복 로고가 있으므로, 오피스 모듈 내부의 중복 로고 버튼은 숨긴다 */
+.hanabok-office-root button[aria-label="하나복오피스 홈으로 이동"] {
+  display: none;
+}

@@ -5,6 +5,7 @@ import { createTenantErpApiRequest, createTenantPaymentsPort } from "../adapters
 import { createTenantMembersPort } from "../adapters/membersAdapter";
 import { createTenantOfficePort } from "../adapters/officeAdapter";
 import { adminApi } from "../admin/api";
+import { LocalFileBar } from "../local/LocalFileBar";
 import { createTenantStorageClient } from "../storage/storageClient";
 import { canAccessModule } from "../tenant/permissions";
 import { useTenant } from "../tenant/TenantContext";
@@ -63,6 +64,7 @@ export function HanabokShell() {
 
   const [inviteStatus, setInviteStatus] = useState<"idle" | "accepting" | "done" | "error">("idle");
   const [inviteMessage, setInviteMessage] = useState("");
+  const [localReloadKey, setLocalReloadKey] = useState(0);
 
   // ?invite=inv-... 초대 링크로 로그인 완료 시 자동 초대 수락 처리
   useEffect(() => {
@@ -99,22 +101,22 @@ export function HanabokShell() {
       activeTenant
         ? createTenantOfficePort(activeTenant, firebase, user, storageClient)
         : null,
-    [activeTenant, firebase, user, storageClient],
+    [activeTenant, firebase, user, storageClient, localReloadKey],
   );
 
   const membersPort = useMemo(
     () => (activeTenant ? createTenantMembersPort(activeTenant, firebase) : null),
-    [activeTenant, firebase],
+    [activeTenant, firebase, localReloadKey],
   );
 
   const erpApiRequest = useMemo(
     () => (activeTenant ? createTenantErpApiRequest(activeTenant, firebase, user) : null),
-    [activeTenant, firebase, user],
+    [activeTenant, firebase, user, localReloadKey],
   );
 
   const paymentsPort = useMemo(
     () => (activeTenant ? createTenantPaymentsPort(activeTenant, firebase, getIdToken) : null),
-    [activeTenant, firebase, getIdToken],
+    [activeTenant, firebase, getIdToken, localReloadKey],
   );
 
   const path = window.location.pathname.replace(/\/+$/, "");
@@ -242,6 +244,9 @@ export function HanabokShell() {
   );
 
   if (isChurchAdminRoute) {
+    if (activeTenant.isDemo) {
+      return <Entry>로컬 모드에서는 관리자센터 없이 내 PC 파일로 직접 데이터를 관리합니다.</Entry>;
+    }
     if (!isChurchAdminUser) {
       return <Entry>해당 교회의 관리자만 관리자센터를 열 수 있습니다.</Entry>;
     }
@@ -290,6 +295,9 @@ export function HanabokShell() {
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f9fc]">
       <PortalHeader />
+      {activeTenant.isDemo && (
+        <LocalFileBar onReload={() => setLocalReloadKey((k) => k + 1)} />
+      )}
       <main className="flex-1">
         {!activeModule && <PortalHome />}
         <Suspense
@@ -300,15 +308,15 @@ export function HanabokShell() {
           }
         >
           {activeModule === "office" && officePort && (
-            <HanabokOfficeWorkspace key={`${activeTenant.id}:office`} api={officePort} />
+            <HanabokOfficeWorkspace key={`${activeTenant.id}:office:${localReloadKey}`} api={officePort} />
           )}
           {activeModule === "approvals" && (
-            <ApprovalsInboxPage key={`${activeTenant.id}:approvals`} embedded />
+            <ApprovalsInboxPage key={`${activeTenant.id}:approvals:${localReloadKey}`} embedded />
           )}
           {activeModule === "erp" && erpApiRequest && (
             <div className="erp-workspace mx-auto max-w-7xl p-4">
               <ErpWorkspace
-                key={`${activeTenant.id}:erp`}
+                key={`${activeTenant.id}:erp:${localReloadKey}`}
                 apiRequest={erpApiRequest}
                 paymentsPort={paymentsPort ?? undefined}
               />
@@ -316,7 +324,7 @@ export function HanabokShell() {
           )}
           {activeModule === "members" && membersPort && (
             <div className="mx-auto max-w-7xl p-4">
-              <MembersWorkspace key={`${activeTenant.id}:members`} api={membersPort} />
+              <MembersWorkspace key={`${activeTenant.id}:members:${localReloadKey}`} api={membersPort} />
             </div>
           )}
         </Suspense>

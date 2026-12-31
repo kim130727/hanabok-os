@@ -20,6 +20,13 @@ import {
 } from "../functions/api/admin/church.ts";
 import { canAccessModule } from "../src/tenant/permissions.ts";
 import {
+  __resetLocalWorkspaceForTests,
+  loadLocalWorkspace,
+  parseLocalWorkspaceJson,
+  serializeLocalWorkspace,
+  updateLocalWorkspace,
+} from "../src/local/localWorkspaceStore.ts";
+import {
   handleConfirmPayment,
   handleDecideApproval,
   handleReassignApproval,
@@ -766,4 +773,39 @@ test("교회별 커스텀 역할(운영위원·위원장·장로) 생성, 앱별
     "p-ok",
   );
   assert.equal(okPolicy.status, 200);
+});
+
+test("무료 로컬 모드 워크스페이스(.hanabok.json) 저장·불러오기 왕복 및 잘못된 파일 거부", () => {
+  __resetLocalWorkspaceForTests();
+  const ws = loadLocalWorkspace();
+  assert.equal(ws.format, "hanabok-local-workspace");
+  assert.ok(ws.members.items.length >= 1);
+  assert.ok(ws.erp.payables.length >= 1);
+  assert.ok(ws.approvals.length >= 1);
+  assert.ok(ws.officeDocs.length >= 1);
+
+  updateLocalWorkspace((draft) => {
+    draft.workspaceName = "테스트 로컬 교회";
+    draft.approvals.push({
+      id: "apr-local-2",
+      churchId: "local",
+      title: "로컬 파일 저장 테스트 결의서",
+      docType: "EXPENSE",
+      departmentId: "education",
+      amount: 50000,
+      requesterUid: "local-user",
+      policyId: "local-pol-1",
+      policyVersion: 1,
+      status: "APPROVED",
+      currentStepIndex: 0,
+      steps: [{ stepOrder: 1, approverUid: "local-approver", status: "APPROVED" }],
+      erpPaymentExpenseId: "511",
+    });
+  });
+
+  const json = serializeLocalWorkspace();
+  const restored = parseLocalWorkspaceJson(json);
+  assert.equal(restored.workspaceName, "테스트 로컬 교회");
+  assert.equal(restored.approvals.some((a) => a.id === "apr-local-2"), true);
+  assert.throws(() => parseLocalWorkspaceJson('{"invalid":true}'));
 });

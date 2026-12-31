@@ -30,7 +30,7 @@ export function Registration() {
       <li>발급받은 교회 코드나 전용 주소로 접속하고, 관리자 승인 후 업무를 시작하세요.</li>
     </ol>
     <a href="/login" className="portal-primary w-full">이미 등록된 교회로 로그인</a>
-    <a href="/c/demo" className="portal-link w-full">먼저 체험하기</a>
+    <a href="/c/local" className="portal-link w-full">무료 로컬 모드로 바로 시작하기</a>
   </Entry>;
 }
 
@@ -118,9 +118,9 @@ export function ChurchLogin() {
       <button className="portal-primary w-full" disabled={busy}>{busy ? "확인 중…" : "계속하기"} <ArrowRight size={16}/></button>
     </form>
     <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-3 text-sm">
-      <a className="portal-link" href={`/c/demo${activeModule ? "/" + activeModule : ""}`}>{activeModule === "office" ? "로그인 없이 로컬 문서 작업" : "로그인 없이 체험하기"}</a>
+      <a className="portal-link" href={`/c/local${activeModule ? "/" + activeModule : ""}`}>무료 로컬 모드로 시작하기 (PC 파일 저장)</a>
       <a className="portal-link" href="/register">교회 등록 안내</a>
     </div>
-    {activeModule === "office" && <p className="text-xs">체험 문서함은 임시 공간입니다. 작업한 파일은 기기에 내려받아 보관하세요.</p>}
+    <p className="text-xs text-slate-500">로컬 모드는 서버 없이 무료로 사용하며, 작업한 내용은 내 PC의 <code>.hanabok.json</code> 및 문서 파일로 직접 저장·불러오기할 수 있습니다.</p>
   </Entry>;
 }

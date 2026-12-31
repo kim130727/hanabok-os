@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, Check, FileCheck2, Send, X } from "lucide-react";
 import { enqueueDemoPayable } from "../adapters/erpAdapter";
+import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
 import { PortalHeader } from "../shell/Portal";
 import { useTenant } from "../tenant/TenantContext";
 import { adminApi, type AdminApprovalItem } from "./api";
@@ -55,7 +56,7 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
 
   const [mineOnly, setMineOnly] = useState(true);
   const [approvals, setApprovals] = useState<AdminApprovalItem[]>(() =>
-    isDemo ? INITIAL_DEMO_APPROVALS : [],
+    isDemo ? loadLocalWorkspace().approvals : [],
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -109,10 +110,16 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
         steps: [{ stepOrder: 1, approverUid: "demo-admin", status: "PENDING" }],
         erpPaymentExpenseId: null,
       };
-      setApprovals((prev) => [newItem, ...prev]);
+      setApprovals((prev) => {
+        const next = [newItem, ...prev];
+        updateLocalWorkspace((ws) => {
+          ws.approvals = next;
+        });
+        return next;
+      });
       setTitle("");
       setDescription("");
-      setNotice("체험 결재 문서가 상신되었습니다. 아래 결재함에서 바로 승인해 볼 수 있습니다.");
+      setNotice("로컬 결재 문서가 상신되었습니다. 아래 결재함에서 바로 승인하고 PC 파일로 저장할 수 있습니다.");
       return;
     }
 
@@ -149,8 +156,8 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
         });
         queuedId = String(queued.id);
       }
-      setApprovals((prev) =>
-        prev.map((a) =>
+      setApprovals((prev) => {
+        const next: AdminApprovalItem[] = prev.map((a) =>
           a.id !== approvalId
             ? a
             : {
@@ -162,8 +169,12 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
                 })),
                 erpPaymentExpenseId: queuedId,
               },
-        ),
-      );
+        );
+        updateLocalWorkspace((ws) => {
+          ws.approvals = next;
+        });
+        return next;
+      });
       setNotice(
         queuedId
           ? "최종 승인되어 ERP 지급 대기함에 1건 자동 등록되었습니다. 상단 ERP 앱 → 지급 대기함 탭에서 확인하세요."

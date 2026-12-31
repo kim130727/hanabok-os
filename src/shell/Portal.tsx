@@ -114,7 +114,7 @@ export function PortalHeader() {
                 <span>{activeTenant.name}</span>
               </span>
               {activeTenant.isDemo ? (
-                <a href="/welcome">체험 종료</a>
+                <a href="/welcome">로컬 모드 종료</a>
               ) : (
                 <>
                   <a href="/login">
@@ -208,12 +208,12 @@ export function PortalHome() {
 
       {!activeTenant && (
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-600">
-          <span>하나복 OS가 처음이신가요?</span>
-          <a className="portal-link" href="/c/demo">
-            로그인 없이 체험하기 <ArrowRight size={16} />
+          <span>서버 없이 내 PC 파일로 바로 쓰고 싶으신가요?</span>
+          <a className="portal-link" href="/c/local">
+            무료 로컬 모드로 시작하기 <ArrowRight size={16} />
           </a>
           <a className="portal-link" href="/register">
-            교회 등록 안내
+            서버 모드(교회 등록) 안내
           </a>
         </div>
       )}

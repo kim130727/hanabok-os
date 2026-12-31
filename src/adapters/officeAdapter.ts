@@ -15,6 +15,7 @@ import type {
   OfficeDocumentDetail,
   OfficeDocumentItem,
 } from "../modules/office/types/office";
+import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
 import type { TenantStorageClient } from "../storage/storageClient";
 import { tenantCollectionPath, type TenantFirebaseBundle } from "../tenant/firebasePool";
 import type { ChurchTenantConfig } from "../tenant/types";
@@ -86,20 +87,72 @@ function guessDocType(fileName: string): OfficeDocType {
   return "TXT";
 }
 
+function loadInitialLocalDocs(tenant: ChurchTenantConfig): Map<number, StoredDocRecord> {
+  const ws = loadLocalWorkspace();
+  const map = new Map<number, StoredDocRecord>();
+  for (const d of ws.officeDocs) {
+    const bytes = new TextEncoder().encode(d.textContent);
+    const docType = (d.doc_type as OfficeDocType) || "HTML";
+    const item: OfficeDocumentItem = {
+      id: d.id,
+      title: d.title,
+      doc_type: docType,
+      doc_type_label: docType,
+      mime_type: MIME_BY_TYPE[docType] ?? "text/html",
+      visibility: d.visibility,
+      visibility_label: d.visibility,
+      created_by: { id: 1, username: "local", display_name: "로컬 사용자" },
+      department: null,
+      storage_provider: tenant.storageProvider,
+      storage_folder_id: null,
+      file_size: bytes.byteLength,
+      content_sha256: "",
+      remote_etag: `v${d.version}`,
+      sync_status: "SYNCED",
+      version: d.version,
+      is_starred: d.is_starred,
+      approval_document_id: null,
+      last_opened_at: d.updated_at,
+      created_at: d.created_at,
+      updated_at: d.updated_at,
+    };
+    map.set(d.id, { item, textContent: d.textContent, binary: bytes });
+  }
+  return map;
+}
+
 export function createTenantOfficePort(
   tenant: ChurchTenantConfig,
   firebase: TenantFirebaseBundle | null,
   user: User | null,
   storageClient: TenantStorageClient | null,
 ): OfficeWorkspacePort {
-  const localStore: Map<number, StoredDocRecord> = tenant.isDemo
-    ? makeInitialDemoDocs(tenant)
+  const isLocal = Boolean(tenant.isDemo);
+  const localStore: Map<number, StoredDocRecord> = isLocal
+    ? loadInitialLocalDocs(tenant)
     : new Map();
   let nextId = 2000;
   const colPath = tenantCollectionPath(tenant, "documents");
 
+  function persistLocalDocs() {
+    if (!isLocal) return;
+    updateLocalWorkspace((ws) => {
+      ws.officeDocs = Array.from(localStore.values()).map((r) => ({
+        id: r.item.id,
+        title: r.item.title,
+        doc_type: r.item.doc_type,
+        visibility: r.item.visibility,
+        textContent: r.textContent,
+        version: r.item.version,
+        is_starred: r.item.is_starred,
+        created_at: r.item.created_at,
+        updated_at: r.item.updated_at,
+      }));
+    });
+  }
+
   async function syncFromFirestore(): Promise<OfficeDocumentItem[]> {
-    if (tenant.isDemo) {
+    if (isLocal) {
       return Array.from(localStore.values()).map((r) => r.item);
     }
     if (!firebase) {
@@ -202,6 +255,7 @@ export function createTenantOfficePort(
       };
 
       localStore.set(id, { item, textContent: content, binary: bytes, objectKey });
+      persistLocalDocs();
 
       if (firebase && user && !tenant.isDemo) {
         await setDoc(doc(firebase.db, colPath, String(id)), {
@@ -269,6 +323,7 @@ export function createTenantOfficePort(
       };
       rec.textContent = nextContent;
       rec.binary = bytes;
+      persistLocalDocs();
 
       if (firebase && user && !tenant.isDemo) {
         await updateDoc(doc(firebase.db, colPath, String(id)), {
@@ -288,6 +343,7 @@ export function createTenantOfficePort(
 
     async deleteDocument(id) {
       localStore.delete(id);
+      persistLocalDocs();
       if (firebase && user && !tenant.isDemo) {
         await updateDoc(doc(firebase.db, colPath, String(id)), {
           deleted: true,

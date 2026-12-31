@@ -91,9 +91,8 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const selectedChurchId = initialResolution.churchId;
   const routeKind = initialResolution.routeKind ?? "portal";
-  const [resolving, setResolving] = useState(
-    !!selectedChurchId && selectedChurchId !== "demo",
-  );
+  const isLocalId = selectedChurchId === "demo" || selectedChurchId === "local";
+  const [resolving, setResolving] = useState(!!selectedChurchId && !isLocalId);
   const [activeModule, setActiveModuleState] = useState<HanabokModuleId | null>(
     initialResolution.moduleId,
   );
@@ -113,7 +112,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   // 런타임 Cloudflare Worker(/api/tenants/:churchId)에서 최신 공개 설정 보강
   useEffect(() => {
-    if (!selectedChurchId || selectedChurchId === "demo") return;
+    if (!selectedChurchId || isLocalId) return;
     let cancelled = false;
     void fetchRemoteTenantConfig(selectedChurchId).then((remote) => {
       if (cancelled) return;
@@ -257,7 +256,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         roles: ["CHURCH_ADMIN", "PASTOR", "FINANCE"],
         departmentIds: ["dept-admin", "dept-edu"],
         roleAssignments: [{ roleId: "CHURCH_ADMIN", departmentId: null }],
-        displayName: "체험 관리자",
+        displayName: "로컬 사용자",
       });
       setAccessLoading(false);
       return;

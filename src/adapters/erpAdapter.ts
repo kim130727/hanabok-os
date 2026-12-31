@@ -6,30 +6,12 @@ import {
   setDoc,
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
+import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
 import type { Payable, PaymentsPort } from "../modules/contracts/v1/ports";
 import { tenantCollectionPath, type TenantFirebaseBundle } from "../tenant/firebasePool";
 import type { ChurchTenantConfig } from "../tenant/types";
 
 export type ErpApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
-
-/**
- * 체험 교회(demo)에서 전자결재 최종 승인 -> ERP 지급 대기함 자동 연동을
- * 실시간으로 확인할 수 있도록 하는 인메모리 브리지입니다.
- */
-const demoPayablesStore: Payable[] = [
-  {
-    id: 501,
-    title: "교육부 상반기 교재 구입",
-    department_name: "교육부",
-    approval_document_id: 9001,
-    status: "PARTIALLY_PAID",
-    total_amount: 300000,
-    paid_amount: 100000,
-    remaining_amount: 200000,
-  },
-];
-
-let demoPayableSeq = 510;
 
 export function enqueueDemoPayable(input: {
   title: string;
@@ -37,19 +19,23 @@ export function enqueueDemoPayable(input: {
   amount: number;
   approvalDocumentId?: number;
 }): Payable {
-  const id = ++demoPayableSeq;
-  const item: Payable = {
-    id,
-    title: input.title,
-    department_name: input.departmentName,
-    approval_document_id: input.approvalDocumentId ?? 9000 + id,
-    status: "APPROVED",
-    total_amount: input.amount,
-    paid_amount: 0,
-    remaining_amount: input.amount,
-  };
-  demoPayablesStore.unshift(item);
-  return item;
+  let created!: Payable;
+  updateLocalWorkspace((ws) => {
+    const maxId = ws.erp.payables.reduce((m, p) => Math.max(m, p.id), 510);
+    const id = maxId + 1;
+    created = {
+      id,
+      title: input.title,
+      department_name: input.departmentName,
+      approval_document_id: input.approvalDocumentId ?? 9000 + id,
+      status: "APPROVED",
+      total_amount: input.amount,
+      paid_amount: 0,
+      remaining_amount: input.amount,
+    };
+    ws.erp.payables.unshift(created);
+  });
+  return created;
 }
 
 export function createTenantPaymentsPort(
@@ -57,15 +43,16 @@ export function createTenantPaymentsPort(
   firebase: TenantFirebaseBundle | null,
   getIdToken: () => Promise<string | null>,
 ): PaymentsPort {
-  const isDemo = Boolean(tenant.isDemo);
+  const isLocal = Boolean(tenant.isDemo);
   const colExpenses = tenantCollectionPath(tenant, "expenses");
   const expenseDocIdByNumericId = new Map<number, string>();
 
   return {
     async queue(page = 1) {
       const pageSize = 25;
-      if (isDemo) {
-        const pending = demoPayablesStore.filter((p) => p.remaining_amount > 0);
+      if (isLocal) {
+        const ws = loadLocalWorkspace();
+        const pending = ws.erp.payables.filter((p) => p.remaining_amount > 0);
         const start = (Math.max(1, page) - 1) * pageSize;
         const items = pending.slice(start, start + pageSize);
         const remaining_total = pending.reduce((sum, p) => sum + p.remaining_amount, 0);
@@ -113,15 +100,17 @@ export function createTenantPaymentsPort(
     },
 
     async confirm(expenseId: number, amount: number, reference: string): Promise<void> {
-      if (isDemo) {
-        const target = demoPayablesStore.find((p) => p.id === expenseId);
-        if (!target) throw new Error("지급대기 건을 찾을 수 없습니다.");
-        if (amount > target.remaining_amount) throw new Error("잔액을 초과할 수 없습니다.");
-        target.paid_amount += amount;
-        target.remaining_amount -= amount;
-        if (target.remaining_amount > 0) {
-          target.status = "PARTIALLY_PAID";
-        }
+      if (isLocal) {
+        updateLocalWorkspace((ws) => {
+          const target = ws.erp.payables.find((p) => p.id === expenseId);
+          if (!target) throw new Error("지급대기 건을 찾을 수 없습니다.");
+          if (amount > target.remaining_amount) throw new Error("잔액을 초과할 수 없습니다.");
+          target.paid_amount += amount;
+          target.remaining_amount -= amount;
+          if (target.remaining_amount > 0) {
+            target.status = "PARTIALLY_PAID";
+          }
+        });
         return;
       }
 
@@ -153,74 +142,7 @@ export function createTenantErpApiRequest(
   user: User | null,
 ): ErpApiRequest {
   const year = new Date().getFullYear();
-  const isDemo = Boolean(tenant.isDemo);
-  let localLines = isDemo
-    ? [
-        {
-          id: 1,
-          department_id: 1,
-          item_id: 101,
-          item_code: "EDU-01",
-          item_name: "교육부 교재비",
-          direction: "EXPENSE" as const,
-          category_name: "교육사역",
-          department_name: "교육부",
-          amount: 1000000,
-          approved_amount: 1000000,
-          reserved_amount: 300000,
-          executed_amount: 200000,
-          available_amount: 500000,
-          basis_note: "주일학교 교재 및 활동비",
-        },
-        {
-          id: 2,
-          department_id: 2,
-          item_id: 201,
-          item_code: "WOR-01",
-          item_name: "예배부 음향·방송 유지비",
-          direction: "EXPENSE" as const,
-          category_name: "예배사역",
-          department_name: "예배부",
-          amount: 1500000,
-          approved_amount: 1500000,
-          reserved_amount: 0,
-          executed_amount: 450000,
-          available_amount: 1050000,
-          basis_note: "예배 방송 장비 관리",
-        },
-      ]
-    : [];
-
-  let localExpenses: Array<{
-    id: number;
-    fiscal_year: number;
-    title: string;
-    total_amount: number;
-    paid_amount: number;
-    remaining_amount: number;
-    status: string;
-    status_label: string;
-    approval_document_id: number | null;
-    approval_status: string | null;
-    can_view_document: boolean;
-  }> = isDemo
-    ? [
-        {
-          id: 501,
-          fiscal_year: year,
-          title: `${tenant.name} 교육부 상반기 교재 구입`,
-          total_amount: 300000,
-          paid_amount: 100000,
-          remaining_amount: 200000,
-          status: "PARTIALLY_PAID",
-          status_label: "부분 지급",
-          approval_document_id: 9001,
-          approval_status: "APPROVED",
-          can_view_document: true,
-        },
-      ]
-    : [];
-
+  const isLocal = Boolean(tenant.isDemo);
   let nextExpenseId = 600;
   const colExpenses = tenantCollectionPath(tenant, "expenses");
   const colBudgets = tenantCollectionPath(tenant, "budgets");
@@ -229,9 +151,35 @@ export function createTenantErpApiRequest(
     const method = (init?.method ?? "GET").toUpperCase();
 
     if (path.includes("/budgets")) {
-      if (!isDemo && firebase) {
+      if (isLocal) {
+        const ws = loadLocalWorkspace();
+        return {
+          permissions: {
+            can_manage_budget: true,
+            can_approve_budget: true,
+            can_create_expense: true,
+            can_confirm_payment: true,
+          },
+          fiscal_years: [{ id: 1, year, status: "ACTIVE" }],
+          versions: [
+            {
+              id: 1,
+              fiscal_year: year,
+              version_no: 1,
+              title: `${year}년 본예산 (${ws.workspaceName})`,
+              status: "APPROVED",
+              status_label: "승인됨",
+              approved_at: ws.savedAt,
+            },
+          ],
+          selected_version_id: 1,
+          lines: ws.erp.budgetLines,
+        } as T;
+      }
+
+      const loadedLines: Array<Record<string, unknown>> = [];
+      if (firebase) {
         const snap = await getDocs(collection(firebase.db, colBudgets));
-        const loadedLines: typeof localLines = [];
         let seq = 1;
         snap.forEach((d) => {
           const raw = d.data();
@@ -255,14 +203,13 @@ export function createTenantErpApiRequest(
             basis_note: String(raw.basisNote ?? ""),
           });
         });
-        localLines = loadedLines;
       }
       return {
         permissions: {
-          can_manage_budget: isDemo,
-          can_approve_budget: isDemo,
+          can_manage_budget: false,
+          can_approve_budget: false,
           can_create_expense: true,
-          can_confirm_payment: isDemo,
+          can_confirm_payment: false,
         },
         fiscal_years: [{ id: 1, year, status: "ACTIVE" }],
         versions: [
@@ -277,14 +224,17 @@ export function createTenantErpApiRequest(
           },
         ],
         selected_version_id: 1,
-        lines: localLines,
+        lines: loadedLines,
       } as T;
     }
 
     if (path.includes("/expenses") && method === "GET") {
-      if (firebase && !isDemo) {
+      if (isLocal) {
+        return { expenses: loadLocalWorkspace().erp.expenses } as T;
+      }
+      const loaded: Array<Record<string, unknown>> = [];
+      if (firebase) {
         const snap = await getDocs(collection(firebase.db, colExpenses));
-        const loaded: typeof localExpenses = [];
         snap.forEach((d) => {
           const raw = d.data();
           loaded.push({
@@ -303,9 +253,8 @@ export function createTenantErpApiRequest(
             can_view_document: true,
           });
         });
-        localExpenses = loaded;
       }
-      return { expenses: localExpenses } as T;
+      return { expenses: loaded } as T;
     }
 
     if (path.includes("/expenses") && method === "POST") {
@@ -325,7 +274,11 @@ export function createTenantErpApiRequest(
         approval_status: null,
         can_view_document: true,
       };
-      if (firebase && user && !isDemo) {
+      if (isLocal) {
+        updateLocalWorkspace((ws) => {
+          ws.erp.expenses.unshift(created);
+        });
+      } else if (firebase && user) {
         await setDoc(doc(firebase.db, colExpenses, String(id)), {
           numericId: id,
           fiscalYear: year,
@@ -337,8 +290,6 @@ export function createTenantErpApiRequest(
           updatedAt: serverTimestamp(),
         });
       }
-      localExpenses = [created, ...localExpenses];
-
       return { expense: created } as T;
     }
 

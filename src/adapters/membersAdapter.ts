@@ -17,6 +17,7 @@ import type {
   OrgTreeNode,
   PastoralCareItem,
 } from "../modules/members/contracts/workspace";
+import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
 import { tenantCollectionPath, type TenantFirebaseBundle } from "../tenant/firebasePool";
 import type { ChurchTenantConfig } from "../tenant/types";
 
@@ -73,18 +74,42 @@ export function createTenantMembersPort(
   tenant: ChurchTenantConfig,
   firebase: TenantFirebaseBundle | null,
 ): MembersWorkspacePort {
-  let members: MemberDetail[] = tenant.isDemo ? makeDemoMembers(tenant) : [];
-  let attendance: AttendanceSessionItem[] = [];
-  let pastoral: PastoralCareItem[] = [];
-  let households: HouseholdItem[] = [];
-  let groups: ChurchGroupItem[] = [];
-  let orgNodes: OrgTreeNode[] = [];
+  const isLocal = Boolean(tenant.isDemo);
+  let members: MemberDetail[] = isLocal ? loadLocalWorkspace().members.items : [];
+  let attendance: AttendanceSessionItem[] = isLocal ? loadLocalWorkspace().members.attendance : [];
+  let pastoral: PastoralCareItem[] = isLocal ? loadLocalWorkspace().members.pastoral : [];
+  let households: HouseholdItem[] = isLocal ? loadLocalWorkspace().members.households : [];
+  let groups: ChurchGroupItem[] = isLocal ? loadLocalWorkspace().members.groups : [];
+  let orgNodes: OrgTreeNode[] = isLocal ? loadLocalWorkspace().members.orgNodes : [];
   let nextId = 100;
+
+  function syncLocal() {
+    if (!isLocal) return;
+    updateLocalWorkspace((ws) => {
+      ws.members = {
+        items: members,
+        attendance,
+        pastoral,
+        households,
+        groups,
+        orgNodes,
+      };
+    });
+  }
 
   const colMembers = tenantCollectionPath(tenant, "members");
 
   async function loadMembersFromFirestore(): Promise<MemberDetail[]> {
-    if (tenant.isDemo) return members;
+    if (isLocal) {
+      const ws = loadLocalWorkspace().members;
+      members = ws.items;
+      attendance = ws.attendance;
+      pastoral = ws.pastoral;
+      households = ws.households;
+      groups = ws.groups;
+      orgNodes = ws.orgNodes;
+      return members;
+    }
     if (!firebase) {
       throw new Error("교회 데이터베이스가 연결되지 않았습니다.");
     }
@@ -186,6 +211,7 @@ export function createTenantMembersPort(
         educations: [],
       };
       members = [created, ...members];
+      syncLocal();
 
       if (firebase && !tenant.isDemo) {
         await setDoc(doc(firebase.db, colMembers, String(id)), {
@@ -219,6 +245,7 @@ export function createTenantMembersPort(
         gender: (input.gender as MemberItem["gender"]) ?? members[idx].gender,
       };
       members[idx] = updated;
+      syncLocal();
 
       if (firebase && !tenant.isDemo) {
         await updateDoc(doc(firebase.db, colMembers, String(memberId)), {
@@ -273,6 +300,7 @@ export function createTenantMembersPort(
         },
         ...attendance,
       ];
+      syncLocal();
     },
 
     async listPastoralCare() {
@@ -297,6 +325,7 @@ export function createTenantMembersPort(
         },
         ...pastoral,
       ];
+      syncLocal();
     },
 
     async listHouseholds() {
@@ -312,6 +341,7 @@ export function createTenantMembersPort(
         member_count: 0,
       };
       households = [created, ...households];
+      syncLocal();
       return created;
     },
 
@@ -330,6 +360,7 @@ export function createTenantMembersPort(
         member_count: 0,
       };
       groups = [created, ...groups];
+      syncLocal();
       return created;
     },
 
@@ -345,6 +376,7 @@ export function createTenantMembersPort(
         member_ids: [],
       };
       orgNodes = [...orgNodes, node];
+      syncLocal();
       return node;
     },
   };

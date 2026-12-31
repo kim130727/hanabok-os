@@ -76,7 +76,7 @@ export function LocalFileBar({ onReload }: { onReload: () => void }) {
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <HardDrive className="h-4 w-4 text-sky-700" />
-          <span className="font-bold">무료 로컬 모드</span>
+          <span className="font-bold">로컬 업무 데이터 (전자결재 · ERP · Members)</span>
           <span className="text-sky-800">
             {fileName ? `연결된 파일: ${fileName}` : "브라우저 임시 저장 중 · PC 파일로 저장해 보관하세요"}
           </span>
@@ -111,7 +111,7 @@ export function LocalFileBar({ onReload }: { onReload: () => void }) {
             className="inline-flex items-center gap-1 rounded-lg bg-sky-700 px-2.5 py-1.5 font-semibold text-white hover:bg-sky-800"
           >
             <Save className="h-3.5 w-3.5" />
-            PC에 저장 (.hanabok.json)
+            업무 데이터 저장 (.hanabok.json)
           </button>
           <button
             type="button"

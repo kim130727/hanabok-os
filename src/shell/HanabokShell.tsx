@@ -295,7 +295,7 @@ export function HanabokShell() {
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f9fc]">
       <PortalHeader />
-      {activeTenant.isDemo && (
+      {activeTenant.isDemo && activeModule !== "office" && (
         <LocalFileBar onReload={() => setLocalReloadKey((k) => k + 1)} />
       )}
       <main className="flex-1">

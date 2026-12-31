@@ -1,4 +1,5 @@
 import { ArrowLeftRight, ArrowRight, Church, LayoutGrid, LogOut } from "lucide-react";
+import { canAccessModule } from "../tenant/permissions";
 import { useTenant } from "../tenant/TenantContext";
 import "./portal.css";
 
@@ -70,6 +71,10 @@ export function PortalHeader() {
     access?.roles.includes("CHURCH_ADMIN") ||
       access?.roleAssignments?.some((a) => a.roleId === "church_admin"),
   );
+  const visibleModules =
+    activeTenant && !activeTenant.isDemo && user && access?.active
+      ? modules.filter((m) => canAccessModule(access, m.id, false))
+      : modules;
   return (
     <header className="portal-header sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="portal-bar">
@@ -83,7 +88,7 @@ export function PortalHeader() {
               <LayoutGrid size={16} />
               전체 앱
             </button>
-            {modules.map(({ id, name, icon }) => (
+            {visibleModules.map(({ id, name, icon }) => (
               <button
                 key={id}
                 aria-current={id === activeModule ? "page" : undefined}
@@ -145,6 +150,10 @@ export function PortalHome() {
   const { access, user, activeTenant, setActiveModule } = useTenant();
   const guest = !user && !activeTenant?.isDemo;
   const name = access?.displayName || user?.displayName;
+  const visibleModules =
+    activeTenant && !activeTenant.isDemo && user && access?.active
+      ? modules.filter((m) => canAccessModule(access, m.id, false))
+      : modules;
   return (
     <div className="portal-home mx-auto max-w-[1360px] px-5 sm:px-9">
       <div className="portal-hero">
@@ -157,7 +166,7 @@ export function PortalHome() {
       </div>
 
       <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {modules.map(({ id, name, eyebrow, title, label, tags, description, status, icon }) => (
+        {visibleModules.map(({ id, name, eyebrow, title, label, tags, description, status, icon }) => (
           <button
             className={`portal-card portal-${id}`}
             key={id}

@@ -2,9 +2,11 @@ import {
   handleAcceptInvitation,
   handleChurchAdminOverview,
   handleCreateInvitation,
+  handleDeleteChurchRole,
   handleSearchChurchMembers,
   handleUpdateChurchAccess,
   handleUpsertApprovalPolicy,
+  handleUpsertChurchRole,
 } from "./api/admin/church";
 import {
   handleBootstrapAdmin,
@@ -138,6 +140,16 @@ export default {
       const policyId = decodeSegment(policyMatch[2]);
       if (!churchId || !policyId) return Response.json({ error: "유효하지 않은 경로입니다." }, { status: 400 });
       return handleUpsertApprovalPolicy({ request, env }, churchId, policyId);
+    }
+
+    const roleMatch = /^\/api\/churches\/([^/]+)\/admin\/roles\/([^/]+)$/.exec(pathname);
+    if (roleMatch) {
+      const churchId = decodeSegment(roleMatch[1]);
+      const roleId = decodeSegment(roleMatch[2]);
+      if (!churchId || !roleId) return Response.json({ error: "유효하지 않은 경로입니다." }, { status: 400 });
+      if (method === "PUT") return handleUpsertChurchRole({ request, env }, churchId, roleId);
+      if (method === "DELETE") return handleDeleteChurchRole({ request, env }, churchId, roleId);
+      return Response.json({ error: "Method Not Allowed" }, { status: 405 });
     }
 
     // --- 전자결재 및 ERP 지급 확정 API ---

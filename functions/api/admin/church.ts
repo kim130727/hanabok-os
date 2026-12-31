@@ -1,13 +1,18 @@
 import {
+  ALL_PERMISSION_KEYS,
   AuthError,
   authenticateRequest,
   computeEffectivePermissions,
   deriveLegacyRoles,
+  flattenPermissions,
   getChurchAccess,
+  hasChurchPermission,
   isChurchAdmin,
   loadChurchRoles,
   normalizeRoleAssignments,
+  SENSITIVE_PERMISSION_KEYS,
   VALID_CHURCH_ID_RE,
+  type PermissionKey,
   type RoleAssignment,
 } from "../../_lib/authorization";
 import type { VerifiedFirebaseToken } from "../../_lib/firebaseAuth";
@@ -283,7 +288,9 @@ export async function handleAcceptInvitation(
     }
 
     const roleAssignments = normalizeRoleAssignments(invite.roleAssignments);
-    const roles = deriveLegacyRoles(roleAssignments);
+    const rolesMap = await loadChurchRoles(store, churchId);
+    const roles = deriveLegacyRoles(roleAssignments, rolesMap);
+    const permissions = flattenPermissions(roleAssignments, rolesMap);
     const departmentIds = Array.from(
       new Set(roleAssignments.map((a) => a.departmentId).filter((d): d is string => Boolean(d))),
     );
@@ -300,6 +307,7 @@ export async function handleAcceptInvitation(
         verified.uid,
       email: verified.email ?? "",
       roles,
+      permissions,
       departmentIds,
       roleAssignments,
       updatedAt: now,
@@ -421,7 +429,8 @@ export async function handleUpdateChurchAccess(
     }
 
     const now = new Date().toISOString();
-    const roles = nextActive ? deriveLegacyRoles(nextAssignments) : [];
+    const roles = nextActive ? deriveLegacyRoles(nextAssignments, rolesMap) : [];
+    const permissions = nextActive ? flattenPermissions(nextAssignments, rolesMap) : [];
     const departmentIds = Array.from(
       new Set(nextAssignments.map((a) => a.departmentId).filter((d): d is string => Boolean(d))),
     );
@@ -441,6 +450,7 @@ export async function handleUpdateChurchAccess(
       email:
         body.email?.trim() || (typeof before?.email === "string" ? before.email : ""),
       roles,
+      permissions,
       departmentIds,
       roleAssignments: nextAssignments,
       updatedAt: now,
@@ -552,12 +562,19 @@ export async function handleUpsertApprovalPolicy(
       return Response.json({ error: "동일한 결재자가 중복 지정되었습니다." }, { status: 400 });
     }
 
-    // 모든 결재자가 현재 교회의 활성 소속인지 확인
+    // 모든 결재자가 현재 교회의 활성 소속이며 해당 부서의 `결재 승인(erp.approval.decide)` 권한을 가졌는지 확인
+    const rolesMap = await loadChurchRoles(store, churchId);
     for (const uid of approverUids) {
       const a = await getChurchAccess(store, churchId, uid);
       if (!a?.active) {
         return Response.json(
           { error: `활성 소속이 아닌 결재자(${uid})는 지정할 수 없습니다.` },
+          { status: 400 },
+        );
+      }
+      if (!hasChurchPermission(a, rolesMap, "erp.approval.decide", departmentId)) {
+        return Response.json(
+          { error: `결재 승인 책임 권한이 없는 사용자(${uid})는 결재자로 임명할 수 없습니다.` },
           { status: 400 },
         );
       }
@@ -616,6 +633,132 @@ export async function handleUpsertApprovalPolicy(
     ]);
 
     return Response.json({ policy });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
+
+const VALID_ROLE_ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/;
+
+/**
+ * PUT /api/churches/:churchId/admin/roles/:roleId
+ * 교회가 자체 용어(예: 운영위원, 위원장, 장로, 재정집사 등)로 역할(권한 묶음)을 생성·수정합니다.
+ */
+export async function handleUpsertChurchRole(
+  ctx: ChurchApiContext,
+  churchId: string,
+  roleId: string,
+): Promise<Response> {
+  try {
+    const { store, verified } = await requireChurchAdmin(ctx, churchId);
+    const cleanId = roleId.trim().toLowerCase();
+    if (!VALID_ROLE_ID_RE.test(cleanId)) {
+      return Response.json(
+        { error: "역할 ID는 영문 소문자·숫자·하이픈·밑줄 2~40자여야 합니다." },
+        { status: 400 },
+      );
+    }
+
+    const body = (await ctx.request.json().catch(() => ({}))) as {
+      name?: string;
+      description?: string;
+      permissions?: string[];
+      reason?: string;
+    };
+
+    const name = String(body.name ?? "").trim();
+    if (!name || name.length > 40) {
+      return Response.json({ error: "역할 이름을 1~40자로 입력해 주세요." }, { status: 400 });
+    }
+
+    const allowedSet = new Set<string>(ALL_PERMISSION_KEYS);
+    const permissions = Array.isArray(body.permissions)
+      ? (Array.from(new Set(body.permissions.filter((p): p is string => typeof p === "string" && allowedSet.has(p)))) as PermissionKey[])
+      : [];
+
+    if (permissions.length === 0) {
+      return Response.json({ error: "최소 1개 이상의 앱 또는 책임 권한을 선택해 주세요." }, { status: 400 });
+    }
+    if (cleanId === "church_admin" && !permissions.includes("admin.manage")) {
+      return Response.json(
+        { error: "church_admin 역할에서는 교회 관리자(admin.manage) 권한을 제거할 수 없습니다." },
+        { status: 400 },
+      );
+    }
+
+    const restrictedSelfGrant = permissions.some((p) => SENSITIVE_PERMISSION_KEYS.has(p));
+    const existing = await store.getDoc(`churches/${churchId}/roles/${cleanId}`);
+    const now = new Date().toISOString();
+
+    const roleDoc = {
+      id: cleanId,
+      name,
+      description: String(body.description ?? "").trim(),
+      permissions,
+      restrictedSelfGrant,
+      updatedAt: now,
+      updatedBy: verified.uid,
+    };
+
+    await store.commitWrites([
+      { type: "set", path: `churches/${churchId}/roles/${cleanId}`, data: roleDoc },
+      {
+        type: "set",
+        path: `churches/${churchId}/auditLogs/${randomId("log")}`,
+        data: {
+          action: "UPSERT_ROLE",
+          actorUid: verified.uid,
+          roleId: cleanId,
+          before: existing?.data ?? null,
+          after: roleDoc,
+          reason: String(body.reason ?? "").trim() || `역할(${name}) 저장`,
+          createdAt: now,
+        },
+      },
+    ]);
+
+    return Response.json({ role: roleDoc });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
+
+/**
+ * DELETE /api/churches/:churchId/admin/roles/:roleId
+ */
+export async function handleDeleteChurchRole(
+  ctx: ChurchApiContext,
+  churchId: string,
+  roleId: string,
+): Promise<Response> {
+  try {
+    const { store, verified } = await requireChurchAdmin(ctx, churchId);
+    const cleanId = roleId.trim().toLowerCase();
+    if (cleanId === "church_admin" || cleanId === "member") {
+      return Response.json({ error: "기본 필수 역할(church_admin, member)은 삭제할 수 없습니다." }, { status: 400 });
+    }
+    const existing = await store.getDoc(`churches/${churchId}/roles/${cleanId}`);
+    if (!existing) {
+      return Response.json({ error: "삭제할 역할을 찾을 수 없습니다." }, { status: 404 });
+    }
+
+    const now = new Date().toISOString();
+    await store.commitWrites([
+      { type: "delete", path: `churches/${churchId}/roles/${cleanId}` },
+      {
+        type: "set",
+        path: `churches/${churchId}/auditLogs/${randomId("log")}`,
+        data: {
+          action: "DELETE_ROLE",
+          actorUid: verified.uid,
+          roleId: cleanId,
+          before: existing.data,
+          reason: "사용자 정의 역할 삭제",
+          createdAt: now,
+        },
+      },
+    ]);
+    return Response.json({ deleted: cleanId });
   } catch (err) {
     return errorResponse(err);
   }

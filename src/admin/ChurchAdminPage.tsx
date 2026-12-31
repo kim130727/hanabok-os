@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { AlertTriangle, CheckCircle2, ClipboardList, Copy, Plus, Search, ShieldCheck, Trash2, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ClipboardList, Copy, KeyRound, Plus, Search, ShieldCheck, Trash2, Users } from "lucide-react";
 import { PortalHeader } from "../shell/Portal";
 import { useTenant } from "../tenant/TenantContext";
 import type { ChurchRoleAssignment } from "../tenant/types";
@@ -25,11 +25,41 @@ const PERMISSION_LABELS: Record<string, string> = {
   "erp.payment.confirm": "ERP 실제 지급 확정 (민감)",
 };
 
+const APP_CAPABILITY_GROUPS = [
+  {
+    id: "app-office",
+    label: "Office (문서 관리)",
+    keys: ["office.read", "office.write", "office.share"],
+  },
+  {
+    id: "app-approvals",
+    label: "전자결재 (상신·조회)",
+    keys: ["erp.expense.create"],
+  },
+  {
+    id: "app-erp",
+    label: "ERP (예산·지출·회계)",
+    keys: ["erp.budget.read", "erp.budget.write"],
+  },
+  {
+    id: "app-members",
+    label: "Members (교적·출석)",
+    keys: ["members.read", "members.write"],
+  },
+] as const;
+
+const RESPONSIBILITY_CAPABILITIES = [
+  { key: "erp.approval.decide", label: "결재 승인 (결재선 결재자 임명 가능)" },
+  { key: "erp.payment.confirm", label: "재정 지급 확정 (민감 · 셀프 부여 불가)" },
+  { key: "members.export", label: "교적 내보내기 (민감 · 셀프 부여 불가)" },
+  { key: "admin.manage", label: "교회 관리자 (권한·역할·결재선 관리)" },
+] as const;
+
 export function ChurchAdminPage() {
   const { activeTenant, getIdToken, user } = useTenant();
   const churchId = activeTenant?.id ?? "";
 
-  const [tab, setTab] = useState<"users" | "policies" | "audit">("users");
+  const [tab, setTab] = useState<"users" | "roles" | "policies" | "audit">("users");
   const [overview, setOverview] = useState<ChurchAdminOverview | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -67,6 +97,16 @@ export function ChurchAdminPage() {
   const [newRoleId, setNewRoleId] = useState("member");
   const [newDeptId, setNewDeptId] = useState("");
   const [impactedWarning, setImpactedWarning] = useState<Array<{ id: string; title: string }>>([]);
+
+  // 역할(권한 묶음) 편집
+  const [roleIdInput, setRoleIdInput] = useState("committee_member");
+  const [roleNameInput, setRoleNameInput] = useState("");
+  const [roleDescInput, setRoleDescInput] = useState("");
+  const [rolePermsInput, setRolePermsInput] = useState<string[]>([
+    "office.read",
+    "office.write",
+    "erp.expense.create",
+  ]);
 
   // 결재선 정책 편집
   const [policyId, setPolicyId] = useState("pol-expense-edu-1");
@@ -129,6 +169,21 @@ export function ChurchAdminPage() {
       scopes: set.has("교회 전체") ? ["교회 전체"] : Array.from(set),
     }));
   }, [overview, editAssignments]);
+
+  // 결재 승인(erp.approval.decide) 권한을 가진 후보자 목록
+  const approverCandidates = useMemo(() => {
+    if (!overview) return [];
+    const rolesById = new Map(overview.roles.map((r) => [r.id, r]));
+    return overview.users.filter((u) => {
+      if (!u.active) return false;
+      const assignments = u.roleAssignments ?? [];
+      return assignments.some((a) => {
+        const def = rolesById.get(a.roleId);
+        if (!def?.permissions.includes("erp.approval.decide")) return false;
+        return a.departmentId === null || a.departmentId === policyDeptId;
+      });
+    });
+  }, [overview, policyDeptId]);
 
   // 경계 금액 매칭 결과 미리보기
   const simulatedPolicy: AdminApprovalPolicy | null = useMemo(() => {
@@ -201,6 +256,45 @@ export function ChurchAdminPage() {
     }
   }
 
+  async function handleSaveRole(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    try {
+      await adminApi.upsertChurchRole(getIdToken, churchId, roleIdInput.trim(), {
+        name: roleNameInput.trim(),
+        description: roleDescInput.trim(),
+        permissions: rolePermsInput,
+        reason: `역할(${roleNameInput.trim()}) 권한 묶음 저장`,
+      });
+      setNotice(`역할 '${roleNameInput.trim()}'이(가) 저장되었습니다.`);
+      await loadOverview();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "역할 저장에 실패했습니다.");
+    }
+  }
+
+  async function handleDeleteRole(id: string) {
+    setError("");
+    setNotice("");
+    try {
+      await adminApi.deleteChurchRole(getIdToken, churchId, id);
+      setNotice(`역할(${id})이 삭제되었습니다.`);
+      await loadOverview();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "역할 삭제에 실패했습니다.");
+    }
+  }
+
+  function togglePermGroup(keys: readonly string[]) {
+    const allSelected = keys.every((k) => rolePermsInput.includes(k));
+    if (allSelected) {
+      setRolePermsInput((prev) => prev.filter((k) => !keys.includes(k)));
+    } else {
+      setRolePermsInput((prev) => Array.from(new Set([...prev, ...keys])));
+    }
+  }
+
   async function handleSavePolicy(e: FormEvent) {
     e.preventDefault();
     setError("");
@@ -239,10 +333,11 @@ export function ChurchAdminPage() {
             </p>
             <h1 className="text-2xl font-bold text-slate-900">{activeTenant.name} 권한 · 결재선 관리</h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {(
               [
-                ["users", "사용자 · 역할 · 교인연결", Users],
+                ["users", "사용자 · 교인연결", Users],
+                ["roles", "역할(권한 묶음)", KeyRound],
                 ["policies", "결재선 정책", ClipboardList],
                 ["audit", "변경 이력", ShieldCheck],
               ] as const
@@ -557,6 +652,143 @@ export function ChurchAdminPage() {
           </div>
         )}
 
+        {overview && tab === "roles" && (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-base font-bold text-slate-900">우리 교회 역할(권한 묶음) 만들기 · 수정</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                장로·집사·운영위원·위원장 등 교회 용어대로 이름을 짓고, 허용할 앱과 책임 권한만 체크하세요.
+              </p>
+              <form onSubmit={handleSaveRole} className="mt-4 space-y-4 text-xs">
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="block font-medium">
+                    역할 코드 (영문) *
+                    <input
+                      required
+                      value={roleIdInput}
+                      onChange={(e) => setRoleIdInput(e.target.value)}
+                      placeholder="예: committee_member, chair"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                    />
+                  </label>
+                  <label className="block font-medium">
+                    교회 표시 이름 *
+                    <input
+                      required
+                      value={roleNameInput}
+                      onChange={(e) => setRoleNameInput(e.target.value)}
+                      placeholder="예: 운영위원, 위원장, 장로"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                    />
+                  </label>
+                </div>
+                <label className="block font-medium">
+                  설명 (선택)
+                  <input
+                    value={roleDescInput}
+                    onChange={(e) => setRoleDescInput(e.target.value)}
+                    placeholder="예: Office·전자결재·Members 사용 및 부서 결재자"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </label>
+
+                <div className="rounded-xl bg-slate-50 p-3.5">
+                  <p className="mb-2 font-bold text-slate-800">① 앱 사용 권한</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {APP_CAPABILITY_GROUPS.map((g) => {
+                      const checked = g.keys.every((k) => rolePermsInput.includes(k));
+                      return (
+                        <label
+                          key={g.id}
+                          className="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => togglePermGroup(g.keys)}
+                          />
+                          <span className="font-medium text-slate-800">{g.label}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-slate-50 p-3.5">
+                  <p className="mb-2 font-bold text-slate-800">② 책임 권한</p>
+                  <div className="space-y-2">
+                    {RESPONSIBILITY_CAPABILITIES.map((r) => (
+                      <label
+                        key={r.key}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={rolePermsInput.includes(r.key)}
+                          onChange={() => togglePermGroup([r.key])}
+                        />
+                        <span className="font-medium text-slate-800">{r.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <button type="submit" className="portal-primary w-full py-2.5 text-xs">
+                  역할 저장
+                </button>
+              </form>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="mb-3 text-base font-bold text-slate-900">
+                등록된 역할 목록 ({overview.roles.length})
+              </h2>
+              <div className="divide-y divide-slate-100 text-xs">
+                {overview.roles.map((r) => (
+                  <div key={r.id} className="flex items-start justify-between gap-3 py-3">
+                    <div>
+                      <p className="font-bold text-slate-900">
+                        {r.name} <code className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{r.id}</code>
+                      </p>
+                      {r.description && <p className="mt-0.5 text-slate-500">{r.description}</p>}
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {r.permissions.map((p) => (
+                          <span key={p} className="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium text-teal-800">
+                            {PERMISSION_LABELS[p] ?? p}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRoleIdInput(r.id);
+                          setRoleNameInput(r.name);
+                          setRoleDescInput(r.description);
+                          setRolePermsInput([...r.permissions]);
+                        }}
+                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        편집
+                      </button>
+                      {r.id !== "church_admin" && r.id !== "member" && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteRole(r.id)}
+                          className="rounded-lg border border-rose-200 px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50"
+                        >
+                          삭제
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
         {overview && tab === "policies" && (
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -635,15 +867,44 @@ export function ChurchAdminPage() {
                   </label>
                 </div>
                 <label className="block font-medium">
-                  결재자 UID 순서 (쉼표로 구분) *
+                  결재자 UID 순서 (쉼표로 구분 · 결재 승인 권한자만 임명 가능) *
                   <input
                     required
                     value={policyApproverUids}
                     onChange={(e) => setPolicyApproverUids(e.target.value)}
-                    placeholder="uid-dept-head, uid-pastor"
+                    placeholder="아래 후보를 클릭하거나 UID 입력"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
                   />
                 </label>
+                <div className="rounded-xl bg-slate-50 p-3">
+                  <p className="mb-1.5 text-[11px] font-bold text-slate-700">
+                    결재 승인 권한을 가진 후보 ({approverCandidates.length}명)
+                  </p>
+                  {approverCandidates.length === 0 ? (
+                    <p className="text-[11px] text-amber-700">
+                      선택한 부서에 <code>결재 승인</code> 권한이 있는 사용자가 없습니다. 먼저 사용자에게 결재 승인 역할을 부여하세요.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {approverCandidates.map((u) => (
+                        <button
+                          key={u.uid}
+                          type="button"
+                          onClick={() =>
+                            setPolicyApproverUids((prev) => {
+                              const list = prev.split(",").map((s) => s.trim()).filter(Boolean);
+                              if (list.includes(u.uid)) return prev;
+                              return [...list, u.uid].join(", ");
+                            })
+                          }
+                          className="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                        >
+                          + {u.displayName || u.uid}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <button type="submit" className="portal-primary w-full py-2.5 text-xs">
                   결재선 정책 저장
                 </button>

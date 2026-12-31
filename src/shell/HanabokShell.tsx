@@ -6,6 +6,7 @@ import { createTenantMembersPort } from "../adapters/membersAdapter";
 import { createTenantOfficePort } from "../adapters/officeAdapter";
 import { adminApi } from "../admin/api";
 import { createTenantStorageClient } from "../storage/storageClient";
+import { canAccessModule } from "../tenant/permissions";
 import { useTenant } from "../tenant/TenantContext";
 import { AuthScreen } from "./AuthScreen";
 import { ChurchLogin, Entry, Registration, loginPath } from "./Entry";
@@ -263,6 +264,27 @@ export function HanabokShell() {
     return user && isChurchAdminUser
       ? <ChurchSelector />
       : <Entry>교회 관리자만 설정을 열 수 있습니다.</Entry>;
+  }
+
+  if (activeModule && !activeTenant.isDemo && !canAccessModule(access, activeModule, false)) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#f6f9fc]">
+        <PortalHeader />
+        <main className="mx-auto max-w-lg px-4 py-16">
+          <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
+            <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-500" />
+            <h2 className="text-lg font-bold text-slate-900">이 앱의 사용 권한이 없습니다</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              {activeTenant.name}에서 현재 계정에 부여된 역할에는 <strong>{activeModule.toUpperCase()}</strong> 앱 사용 권한이 포함되어 있지 않습니다.
+              필요한 경우 교회 관리자에게 권한 추가를 요청해 주세요.
+            </p>
+            <a href={`/c/${activeTenant.id}`} className="portal-primary mt-6 inline-flex px-5 py-2.5 text-sm">
+              내 앱 목록으로 돌아가기
+            </a>
+          </div>
+        </main>
+      </div>
+    );
   }
 
   return (

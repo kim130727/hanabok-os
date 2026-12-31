@@ -16,7 +16,9 @@ import {
   handleChurchAdminOverview,
   handleUpdateChurchAccess,
   handleUpsertApprovalPolicy,
+  handleUpsertChurchRole,
 } from "../functions/api/admin/church.ts";
+import { canAccessModule } from "../src/tenant/permissions.ts";
 import {
   handleConfirmPayment,
   handleDecideApproval,
@@ -596,4 +598,172 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
   );
   assert.equal(payerConfirm.status, 200);
   assert.equal((await payerConfirm.json()).expense.status, "PAID");
+});
+
+test("교회별 커스텀 역할(운영위원·위원장·장로) 생성, 앱별 접근 제어, 결재 승인 권한 없는 사용자 임명 차단", async () => {
+  const store = new MemoryFirestoreStore();
+  const verifyToken = makeFakeVerifier({
+    "tok-admin": { uid: "u-admin", email: "admin@church-a.org" },
+    "tok-member": { uid: "u-member", email: "member@church-a.org" },
+    "tok-comm": { uid: "u-comm", email: "comm@church-a.org" },
+    "tok-chair": { uid: "u-chair", email: "chair@church-a.org" },
+  });
+
+  await store.setDoc("churches/church-a", { id: "church-a", name: "A교회", status: "active" });
+  await store.setDoc("churches/church-a/access/u-admin", {
+    uid: "u-admin",
+    active: true,
+    roles: ["CHURCH_ADMIN"],
+    roleAssignments: [{ roleId: "church_admin", departmentId: null }],
+  });
+
+  // 1) 교회가 자체 용어로 역할 생성: 운영위원(Office+전자결재+ERP), 위원장(Office+전자결재+Members+결재승인)
+  const rComm = await handleUpsertChurchRole(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/roles/committee_member", "PUT", "tok-admin", {
+        name: "운영위원",
+        description: "Office·전자결재·ERP 사용",
+        permissions: ["office.read", "office.write", "erp.expense.create", "erp.budget.read", "erp.budget.write"],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "committee_member",
+  );
+  assert.equal(rComm.status, 200);
+
+  const rChair = await handleUpsertChurchRole(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/roles/chair", "PUT", "tok-admin", {
+        name: "위원장",
+        description: "Office·전자결재·Members 사용 및 결재 승인 가능",
+        permissions: [
+          "office.read",
+          "office.write",
+          "erp.expense.create",
+          "members.read",
+          "members.write",
+          "erp.approval.decide",
+        ],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "chair",
+  );
+  assert.equal(rChair.status, 200);
+
+  // 2) 성도 / 운영위원 / 위원장 권한 부여 후 앱별 접근 제어 검증
+  const grantMember = await (
+    await handleUpdateChurchAccess(
+      {
+        request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-member", "PUT", "tok-admin", {
+          active: true,
+          roleAssignments: [{ roleId: "member", departmentId: null }],
+          reason: "성도 등록",
+        }),
+        env: TEST_ENV,
+        store,
+        verifyToken,
+      },
+      "church-a",
+      "u-member",
+    )
+  ).json();
+
+  const grantComm = await (
+    await handleUpdateChurchAccess(
+      {
+        request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-comm", "PUT", "tok-admin", {
+          active: true,
+          roleAssignments: [{ roleId: "committee_member", departmentId: "education" }],
+          reason: "운영위원 임명",
+        }),
+        env: TEST_ENV,
+        store,
+        verifyToken,
+      },
+      "church-a",
+      "u-comm",
+    )
+  ).json();
+
+  const grantChair = await (
+    await handleUpdateChurchAccess(
+      {
+        request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-chair", "PUT", "tok-admin", {
+          active: true,
+          roleAssignments: [{ roleId: "chair", departmentId: "education" }],
+          reason: "교육부 위원장 임명",
+        }),
+        env: TEST_ENV,
+        store,
+        verifyToken,
+      },
+      "church-a",
+      "u-chair",
+    )
+  ).json();
+
+  // 성도: Office + 전자결재만 가능
+  assert.equal(canAccessModule(grantMember.access, "office"), true);
+  assert.equal(canAccessModule(grantMember.access, "approvals"), true);
+  assert.equal(canAccessModule(grantMember.access, "erp"), false);
+  assert.equal(canAccessModule(grantMember.access, "members"), false);
+
+  // 운영위원: Office + 전자결재 + ERP 가능, Members 불가
+  assert.equal(canAccessModule(grantComm.access, "office"), true);
+  assert.equal(canAccessModule(grantComm.access, "approvals"), true);
+  assert.equal(canAccessModule(grantComm.access, "erp"), true);
+  assert.equal(canAccessModule(grantComm.access, "members"), false);
+
+  // 위원장: Office + 전자결재 + Members 가능, ERP 불가
+  assert.equal(canAccessModule(grantChair.access, "office"), true);
+  assert.equal(canAccessModule(grantChair.access, "approvals"), true);
+  assert.equal(canAccessModule(grantChair.access, "erp"), false);
+  assert.equal(canAccessModule(grantChair.access, "members"), true);
+
+  // 3) 결재 승인 권한 없는 운영위원을 결재선 결재자로 임명 시도 -> 400 차단
+  const badPolicy = await handleUpsertApprovalPolicy(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/approval-policies/p-bad", "PUT", "tok-admin", {
+        name: "잘못된 결재선",
+        docType: "EXPENSE",
+        departmentId: "education",
+        minAmount: 0,
+        maxAmount: 100000,
+        approverUids: ["u-comm"],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "p-bad",
+  );
+  assert.equal(badPolicy.status, 400);
+
+  // 4) 결재 승인 권한 있는 위원장을 결재자로 임명 -> 200 성공
+  const okPolicy = await handleUpsertApprovalPolicy(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/approval-policies/p-ok", "PUT", "tok-admin", {
+        name: "교육부 위원장 결재선",
+        docType: "EXPENSE",
+        departmentId: "education",
+        minAmount: 0,
+        maxAmount: 100000,
+        approverUids: ["u-chair"],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "p-ok",
+  );
+  assert.equal(okPolicy.status, 200);
 });

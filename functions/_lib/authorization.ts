@@ -53,9 +53,55 @@ export interface PlatformAdminRecord {
 
 export const DEFAULT_ROLES_TEMPLATE: RoleDefinition[] = [
   {
+    id: "member",
+    name: "기본 교인",
+    description: "Office 문서 작업 및 전자결재 상신",
+    permissions: ["office.read", "office.write", "erp.expense.create"],
+  },
+  {
+    id: "accountant",
+    name: "재정 담당",
+    description: "Office · 전자결재 · ERP(예산·지출·회계)",
+    permissions: [
+      "office.read",
+      "office.write",
+      "erp.expense.create",
+      "erp.budget.read",
+      "erp.budget.write",
+    ],
+  },
+  {
+    id: "approver",
+    name: "결재 · 교적 담당",
+    description: "Office · 전자결재 · Members · 결재 승인(결재자 임명 가능)",
+    permissions: [
+      "office.read",
+      "office.write",
+      "office.share",
+      "erp.expense.create",
+      "members.read",
+      "members.write",
+      "erp.approval.decide",
+    ],
+  },
+  {
+    id: "payment_confirmer",
+    name: "지급 확정 담당",
+    description: "ERP 조회 및 최종 승인 지출의 실제 지급 확정 (민감 권한)",
+    permissions: ["erp.budget.read", "erp.payment.confirm"],
+    restrictedSelfGrant: true,
+  },
+  {
+    id: "members_exporter",
+    name: "교적 내보내기 담당",
+    description: "Members 조회 및 교적 파일 내보내기 (민감 권한)",
+    permissions: ["members.read", "members.export"],
+    restrictedSelfGrant: true,
+  },
+  {
     id: "church_admin",
     name: "교회 관리자",
-    description: "가입 승인, 교인 연결, 부서별 역할·결재선 관리 (재정 지급 확정 제외)",
+    description: "가입 승인, 역할·부서 권한, 결재선 관리 (지급 확정 제외)",
     permissions: [
       "admin.manage",
       "members.read",
@@ -69,8 +115,8 @@ export const DEFAULT_ROLES_TEMPLATE: RoleDefinition[] = [
   },
   {
     id: "pastor",
-    name: "담임·교역자",
-    description: "교적 조회·수정, 문서 관리, 결재 승인",
+    name: "담임 · 교역자",
+    description: "Office · 전자결재 · Members · 결재 승인",
     permissions: [
       "members.read",
       "members.write",
@@ -82,45 +128,27 @@ export const DEFAULT_ROLES_TEMPLATE: RoleDefinition[] = [
       "erp.approval.decide",
     ],
   },
-  {
-    id: "accountant",
-    name: "회계·재정 담당자",
-    description: "예산 조회·관리, 지출 신청 및 지급 대기 관리",
-    permissions: [
-      "erp.budget.read",
-      "erp.budget.write",
-      "erp.expense.create",
-      "office.read",
-      "office.write",
-    ],
-  },
-  {
-    id: "payment_confirmer",
-    name: "재정 지급 확정자",
-    description: "최종 승인된 지출결의서의 실제 지급 확정 처리 (민감 권한)",
-    permissions: ["erp.budget.read", "erp.payment.confirm"],
-    restrictedSelfGrant: true,
-  },
-  {
-    id: "approver",
-    name: "결재자",
-    description: "지정된 부서·결재선 문서 확인, 승인 및 반려",
-    permissions: ["erp.budget.read", "erp.approval.decide", "office.read"],
-  },
-  {
-    id: "members_exporter",
-    name: "교적 내보내기 담당자",
-    description: "교적 목록 엑셀/파일 내보내기 (민감 권한)",
-    permissions: ["members.read", "members.export"],
-    restrictedSelfGrant: true,
-  },
-  {
-    id: "member",
-    name: "일반 교인",
-    description: "본인 문서 작성 및 지출 신청",
-    permissions: ["office.read", "office.write", "erp.expense.create"],
-  },
 ];
+
+export const ALL_PERMISSION_KEYS: PermissionKey[] = [
+  "office.read",
+  "office.write",
+  "office.share",
+  "erp.expense.create",
+  "erp.budget.read",
+  "erp.budget.write",
+  "members.read",
+  "members.write",
+  "erp.approval.decide",
+  "erp.payment.confirm",
+  "members.export",
+  "admin.manage",
+];
+
+export const SENSITIVE_PERMISSION_KEYS: ReadonlySet<PermissionKey> = new Set([
+  "erp.payment.confirm",
+  "members.export",
+]);
 
 export const DEFAULT_DEPARTMENTS_TEMPLATE = [
   { id: "general", name: "행정실", code: "GEN" },
@@ -348,14 +376,47 @@ export function computeEffectivePermissions(
   }));
 }
 
-export function deriveLegacyRoles(roleAssignments: RoleAssignment[]): string[] {
+export function deriveLegacyRoles(
+  roleAssignments: RoleAssignment[],
+  rolesMap?: Map<string, RoleDefinition>,
+): string[] {
   const roles = new Set<string>();
   for (const a of roleAssignments) {
-    if (a.roleId === "church_admin") roles.add("CHURCH_ADMIN");
-    else if (a.roleId === "pastor") roles.add("PASTOR");
-    else if (a.roleId === "accountant" || a.roleId === "payment_confirmer") roles.add("FINANCE");
-    else roles.add("MEMBER");
+    const def = rolesMap?.get(a.roleId);
+    const perms = def?.permissions ?? [];
+    if (a.roleId === "church_admin" || perms.includes("admin.manage")) {
+      roles.add("CHURCH_ADMIN");
+    }
+    if (
+      a.roleId === "pastor" ||
+      perms.includes("members.write") ||
+      perms.includes("members.read")
+    ) {
+      roles.add("PASTOR");
+    }
+    if (
+      a.roleId === "accountant" ||
+      a.roleId === "payment_confirmer" ||
+      perms.includes("erp.budget.write") ||
+      perms.includes("erp.payment.confirm")
+    ) {
+      roles.add("FINANCE");
+    }
+    roles.add("MEMBER");
   }
   if (roles.size === 0) roles.add("MEMBER");
   return Array.from(roles);
+}
+
+export function flattenPermissions(
+  roleAssignments: RoleAssignment[],
+  rolesMap: Map<string, RoleDefinition>,
+): PermissionKey[] {
+  const set = new Set<PermissionKey>();
+  for (const a of roleAssignments) {
+    const def = rolesMap.get(a.roleId);
+    if (!def) continue;
+    for (const p of def.permissions) set.add(p);
+  }
+  return Array.from(set);
 }

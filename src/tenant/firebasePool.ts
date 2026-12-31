@@ -211,10 +211,15 @@ export async function fetchChurchAccessGrant(
           ),
         );
 
+    const permissions = Array.isArray(data.permissions)
+      ? data.permissions.filter((p): p is string => typeof p === "string")
+      : undefined;
+
     return {
       active: true,
       memberId: typeof data.memberId === "string" ? data.memberId : null,
       roles: legacyRoles,
+      permissions,
       departmentIds,
       roleAssignments,
       displayName:

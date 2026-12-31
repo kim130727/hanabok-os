@@ -281,6 +281,36 @@ export const adminApi = {
     );
   },
 
+  upsertChurchRole(
+    getIdToken: () => Promise<string | null>,
+    churchId: string,
+    roleId: string,
+    payload: {
+      name: string;
+      description?: string;
+      permissions: string[];
+      reason?: string;
+    },
+  ) {
+    return apiJson<{ role: AdminRoleDef }>(
+      `/api/churches/${encodeURIComponent(churchId)}/admin/roles/${encodeURIComponent(roleId)}`,
+      getIdToken,
+      { method: "PUT", body: JSON.stringify(payload) },
+    );
+  },
+
+  deleteChurchRole(
+    getIdToken: () => Promise<string | null>,
+    churchId: string,
+    roleId: string,
+  ) {
+    return apiJson<{ deleted: string }>(
+      `/api/churches/${encodeURIComponent(churchId)}/admin/roles/${encodeURIComponent(roleId)}`,
+      getIdToken,
+      { method: "DELETE" },
+    );
+  },
+
   listApprovals(getIdToken: () => Promise<string | null>, churchId: string, mine = false) {
     return apiJson<{ approvals: AdminApprovalItem[] }>(
       `/api/churches/${encodeURIComponent(churchId)}/approvals${mine ? "?mine=true" : ""}`,

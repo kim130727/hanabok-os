@@ -62,6 +62,8 @@ export interface ChurchAccessGrant {
   active: boolean;
   memberId?: string | null;
   roles: ChurchRole[];
+  /** 서버가 역할 묶음에서 계산해 저장한 평탄화 권한 키 (앱 접근·UI 제어용) */
+  permissions?: string[];
   departmentIds: string[];
   /** 역할별 부서 범위 (예: [{ roleId: "accountant", departmentId: "education" }]) */
   roleAssignments: ChurchRoleAssignment[];

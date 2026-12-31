@@ -121,6 +121,6 @@ export function ChurchLogin() {
       <a className="portal-link" href={`/c/local${activeModule ? "/" + activeModule : ""}`}>무료 로컬 모드로 시작하기 (PC 파일 저장)</a>
       <a className="portal-link" href="/register">교회 등록 안내</a>
     </div>
-    <p className="text-xs text-slate-500">로컬 모드는 서버 없이 무료로 사용하며, 작업한 내용은 내 PC의 <code>.hanabok.json</code> 및 문서 파일로 직접 저장·불러오기할 수 있습니다.</p>
+    <p className="text-xs text-slate-500">로컬 모드는 서버 없이 무료로 사용하며, Office는 문서 파일(`.docx`/`.xlsx`/`.pptx`/`.hwpx`)로, 전자결재·ERP·Members는 암호화 파일(<code>.hanabok</code>)로 내 PC에 안전하게 저장합니다.</p>
   </Entry>;
 }

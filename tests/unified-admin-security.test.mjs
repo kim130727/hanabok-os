@@ -27,6 +27,11 @@ import {
   updateLocalWorkspace,
 } from "../src/local/localWorkspaceStore.ts";
 import {
+  decryptLocalWorkspace,
+  encryptLocalWorkspace,
+  isEncryptedHanabokFile,
+} from "../src/local/localCrypto.ts";
+import {
   handleConfirmPayment,
   handleDecideApproval,
   handleReassignApproval,
@@ -808,4 +813,43 @@ test("무료 로컬 모드 워크스페이스(.hanabok.json) 저장·불러오�
   assert.equal(restored.workspaceName, "테스트 로컬 교회");
   assert.equal(restored.approvals.some((a) => a.id === "apr-local-2"), true);
   assert.throws(() => parseLocalWorkspaceJson('{"invalid":true}'));
+});
+
+test(".hanabok AES-256-GCM 비밀번호 암호화, 복구 키 복호화, 오입력 및 파일 변조 탐지를 검증한다", async () => {
+  const secretPayload = JSON.stringify({
+    format: "hanabok-local-workspace",
+    schemaVersion: 1,
+    workspaceName: "은혜로컬교회",
+    members: { items: [{ name: "홍길동", phone: "010-1111-2222" }] },
+  });
+
+  const { envelopeJson, recoveryKey } = await encryptLocalWorkspace(
+    secretPayload,
+    "my-church-pass-2026",
+    { iterations: 10_000 },
+  );
+
+  // 평문이 암호화 봉투에 노출되지 않아야 함
+  assert.equal(isEncryptedHanabokFile(envelopeJson), true);
+  assert.equal(envelopeJson.includes("홍길동"), false);
+  assert.equal(envelopeJson.includes("010-1111-2222"), false);
+  assert.match(recoveryKey, /^HBK-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+  // 1) 비밀번호로 정상 복호화
+  const byPass = await decryptLocalWorkspace(envelopeJson, "my-church-pass-2026");
+  assert.equal(byPass.unlockedBy, "password");
+  assert.equal(byPass.plaintextJson, secretPayload);
+
+  // 2) 비밀번호를 잊었을 때 복구 키로 복호화
+  const byRecovery = await decryptLocalWorkspace(envelopeJson, recoveryKey);
+  assert.equal(byRecovery.unlockedBy, "recovery");
+  assert.equal(byRecovery.plaintextJson, secretPayload);
+
+  // 3) 틀린 비밀번호 거부
+  await assert.rejects(() => decryptLocalWorkspace(envelopeJson, "wrong-password"));
+
+  // 4) 암호문 1글자 변조 시 GCM 인증 태그 검증으로 거부
+  const parsed = JSON.parse(envelopeJson);
+  parsed.ciphertext = (parsed.ciphertext[0] === "A" ? "B" : "A") + parsed.ciphertext.slice(1);
+  await assert.rejects(() => decryptLocalWorkspace(JSON.stringify(parsed), "my-church-pass-2026"));
 });

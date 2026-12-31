@@ -8,6 +8,11 @@ import type {
   OrgTreeNode,
   PastoralCareItem,
 } from "../modules/members/contracts/workspace";
+import {
+  decryptLocalWorkspace,
+  encryptLocalWorkspace,
+  isEncryptedHanabokFile,
+} from "./localCrypto";
 
 export interface LocalBudgetLine {
   id: number;
@@ -74,7 +79,7 @@ export interface LocalWorkspaceData {
   officeDocs: LocalOfficeDocRecord[];
 }
 
-const STORAGE_KEY = "hanabok.local.workspace.v1";
+const LEGACY_STORAGE_KEY = "hanabok.local.workspace.v1";
 
 export function createDefaultLocalWorkspace(workspaceName = "내 로컬 교회"): LocalWorkspaceData {
   const year = new Date().getFullYear();
@@ -203,7 +208,7 @@ export function createDefaultLocalWorkspace(workspaceName = "내 로컬 교회")
         doc_type: "HTML",
         visibility: "OFFICIAL",
         textContent:
-          "<h1>주간 사역 계획서</h1><p>하나복 OS 무료 로컬 모드에서 작성된 문서입니다. 상단의 <strong>PC에 저장</strong> 버튼으로 모든 데이터를 내 PC 파일로 보관할 수 있습니다.</p>",
+          "<h1>주간 사역 계획서</h1><p>하나복 OS 무료 로컬 모드에서 작성된 문서입니다. 편집기에서 .docx, .xlsx, .pptx, .hwpx로 직접 열고 저장할 수 있습니다.</p>",
         version: 1,
         is_starred: true,
         created_at: now,
@@ -213,10 +218,23 @@ export function createDefaultLocalWorkspace(workspaceName = "내 로컬 교회")
   };
 }
 
+// 공용 PC 보안을 위해 평문 localStorage를 사용하지 않고 메모리에서만 보관합니다.
 let cachedWorkspace: LocalWorkspaceData | null = null;
 let currentFileHandle: FileSystemFileHandle | null = null;
 let currentFileName: string | null = null;
+let activeRecoveryKey: string | null = null;
+let hasUnsavedChanges = false;
 const listeners = new Set<() => void>();
+
+function purgeLegacyPlaintextStorage(): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }
+}
 
 function notifyListeners(): void {
   for (const fn of listeners) fn();
@@ -227,39 +245,24 @@ export function subscribeLocalWorkspace(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function getLocalFileName(): string | null {
-  return currentFileName;
+export function getLocalFileState(): {
+  fileName: string | null;
+  dirty: boolean;
+  hasRecoveryKey: boolean;
+} {
+  return {
+    fileName: currentFileName,
+    dirty: hasUnsavedChanges,
+    hasRecoveryKey: Boolean(activeRecoveryKey),
+  };
 }
 
 export function loadLocalWorkspace(): LocalWorkspaceData {
-  if (cachedWorkspace) return cachedWorkspace;
-  if (typeof window !== "undefined") {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = parseLocalWorkspaceJson(raw);
-        cachedWorkspace = parsed;
-        return parsed;
-      }
-    } catch {
-      // 손상된 로컬 스토리지는 기본값으로 초기화
-    }
+  purgeLegacyPlaintextStorage();
+  if (!cachedWorkspace) {
+    cachedWorkspace = createDefaultLocalWorkspace();
   }
-  cachedWorkspace = createDefaultLocalWorkspace();
   return cachedWorkspace;
-}
-
-export function saveLocalWorkspaceToBrowser(data: LocalWorkspaceData): void {
-  data.savedAt = new Date().toISOString();
-  cachedWorkspace = data;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // 용량 초과 시 메모리 상태는 유지
-    }
-  }
-  notifyListeners();
 }
 
 export function updateLocalWorkspace(
@@ -267,14 +270,16 @@ export function updateLocalWorkspace(
 ): LocalWorkspaceData {
   const current = loadLocalWorkspace();
   updater(current);
-  saveLocalWorkspaceToBrowser(current);
+  current.savedAt = new Date().toISOString();
+  hasUnsavedChanges = true;
+  notifyListeners();
   return current;
 }
 
 export function parseLocalWorkspaceJson(raw: string): LocalWorkspaceData {
   const parsed = JSON.parse(raw) as Partial<LocalWorkspaceData>;
   if (!parsed || typeof parsed !== "object" || parsed.format !== "hanabok-local-workspace") {
-    throw new Error("올바른 하나복 로컬 파일(.hanabok.json)이 아닙니다.");
+    throw new Error("올바른 하나복 로컬 업무 데이터 파일이 아닙니다.");
   }
   const fallback = createDefaultLocalWorkspace(
     typeof parsed.workspaceName === "string" && parsed.workspaceName.trim()
@@ -307,15 +312,18 @@ export function parseLocalWorkspaceJson(raw: string): LocalWorkspaceData {
 export function serializeLocalWorkspace(data?: LocalWorkspaceData): string {
   const target = data ?? loadLocalWorkspace();
   target.savedAt = new Date().toISOString();
-  return JSON.stringify(target, null, 2);
+  return JSON.stringify(target);
 }
 
 export function resetLocalWorkspace(): LocalWorkspaceData {
+  purgeLegacyPlaintextStorage();
   currentFileHandle = null;
   currentFileName = null;
-  const fresh = createDefaultLocalWorkspace();
-  saveLocalWorkspaceToBrowser(fresh);
-  return fresh;
+  activeRecoveryKey = null;
+  hasUnsavedChanges = false;
+  cachedWorkspace = createDefaultLocalWorkspace();
+  notifyListeners();
+  return cachedWorkspace;
 }
 
 interface PickerWindow extends Window {
@@ -323,86 +331,134 @@ interface PickerWindow extends Window {
   showSaveFilePicker?: (opts?: unknown) => Promise<FileSystemFileHandle>;
 }
 
+export type PickedLocalFileResult =
+  | { status: "loaded"; fileName: string; data: LocalWorkspaceData }
+  | { status: "needs-password"; fileName: string; rawText: string; handle: FileSystemFileHandle | null };
+
 /**
- * 내 PC에서 `.hanabok.json` 파일을 열어 로컬 워크스페이스 전체(Office·전자결재·ERP·Members)를 불러옵니다.
+ * 내 PC에서 `.hanabok`(암호화) 또는 구 `.hanabok.json` 파일을 선택합니다.
+ * 암호화된 파일이면 비밀번호/복구 키 입력 단계로 넘깁니다.
  */
-export async function openLocalWorkspaceFile(file?: File): Promise<{ fileName: string; data: LocalWorkspaceData }> {
-  let text = "";
-  let fileName = "workspace.hanabok.json";
+export async function pickLocalWorkspaceFile(file?: File): Promise<PickedLocalFileResult> {
+  let rawText = "";
+  let fileName = "workspace.hanabok";
+  let handle: FileSystemFileHandle | null = null;
 
   if (file) {
-    text = await file.text();
+    rawText = await file.text();
     fileName = file.name;
-    currentFileHandle = null;
   } else {
     const win = window as PickerWindow;
     if (!win.showOpenFilePicker) {
       throw new Error("FILE_INPUT_FALLBACK");
     }
-    const [handle] = await win.showOpenFilePicker({
+    const [pickedHandle] = await win.showOpenFilePicker({
       multiple: false,
       types: [
         {
-          description: "하나복 로컬 워크스페이스 (.hanabok.json)",
-          accept: { "application/json": [".json"] },
+          description: "하나복 암호화 업무 파일 (.hanabok, .json)",
+          accept: { "application/octet-stream": [".hanabok"], "application/json": [".json"] },
         },
       ],
     });
-    const picked = await handle.getFile();
-    text = await picked.text();
+    const picked = await pickedHandle.getFile();
+    rawText = await picked.text();
     fileName = picked.name;
-    currentFileHandle = handle;
+    handle = pickedHandle;
   }
 
-  const parsed = parseLocalWorkspaceJson(text);
+  if (isEncryptedHanabokFile(rawText)) {
+    return { status: "needs-password", fileName, rawText, handle };
+  }
+
+  // 기존 평문 .hanabok.json 호환 열기
+  const parsed = parseLocalWorkspaceJson(rawText);
+  cachedWorkspace = parsed;
+  currentFileHandle = null; // 평문 파일은 다음 저장 시 암호화(.hanabok)로 새 저장 유도
   currentFileName = fileName;
-  saveLocalWorkspaceToBrowser(parsed);
-  return { fileName, data: parsed };
+  activeRecoveryKey = null;
+  hasUnsavedChanges = true;
+  notifyListeners();
+  return { status: "loaded", fileName, data: parsed };
 }
 
 /**
- * 현재 로컬 워크스페이스(Office·전자결재·ERP·Members)를 내 PC 파일(`.hanabok.json`)로 저장합니다.
+ * 비밀번호 또는 복구 키로 `.hanabok` 암호화 파일을 복호화해 메모리에 로드합니다.
  */
-export async function saveLocalWorkspaceToFile(saveAs = false): Promise<{ fileName: string }> {
-  const json = serializeLocalWorkspace();
+export async function unlockEncryptedLocalFile(
+  rawText: string,
+  fileName: string,
+  secret: string,
+  handle: FileSystemFileHandle | null = null,
+): Promise<{ fileName: string; unlockedBy: "password" | "recovery"; data: LocalWorkspaceData }> {
+  const { plaintextJson, unlockedBy } = await decryptLocalWorkspace(rawText, secret);
+  const parsed = parseLocalWorkspaceJson(plaintextJson);
+  cachedWorkspace = parsed;
+  currentFileHandle = handle;
+  currentFileName = fileName;
+  activeRecoveryKey = unlockedBy === "recovery" ? secret.trim().toUpperCase() : null;
+  hasUnsavedChanges = false;
+  notifyListeners();
+  return { fileName, unlockedBy, data: parsed };
+}
+
+/**
+ * 현재 로컬 업무 데이터를 AES-256-GCM으로 암호화해 `.hanabok` 파일로 저장합니다.
+ * 복구 키(HBK-...)도 함께 생성·래핑되어 비밀번호 분실 시 자체 복구가 가능합니다.
+ */
+export async function saveEncryptedWorkspaceToFile(
+  password: string,
+  saveAs = false,
+): Promise<{ fileName: string; recoveryKey: string; isNewRecoveryKey: boolean }> {
+  const plaintext = serializeLocalWorkspace();
+  const isNewRecoveryKey = !activeRecoveryKey;
+  const { envelopeJson, recoveryKey } = await encryptLocalWorkspace(plaintext, password, {
+    recoveryKey: activeRecoveryKey ?? undefined,
+  });
+
+  const defaultName =
+    currentFileName && currentFileName.endsWith(".hanabok")
+      ? currentFileName
+      : `hanabok-local-${new Date().toISOString().slice(0, 10)}.hanabok`;
+
   const win = window as PickerWindow;
+  let savedName = defaultName;
 
   if (win.showSaveFilePicker) {
     let handle = saveAs ? null : currentFileHandle;
-    if (!handle) {
+    if (!handle || !currentFileName?.endsWith(".hanabok")) {
       handle = await win.showSaveFilePicker({
-        suggestedName: currentFileName ?? `hanabok-local-${new Date().toISOString().slice(0, 10)}.hanabok.json`,
+        suggestedName: defaultName,
         types: [
           {
-            description: "하나복 로컬 워크스페이스 (.hanabok.json)",
-            accept: { "application/json": [".json"] },
+            description: "하나복 암호화 업무 파일 (.hanabok)",
+            accept: { "application/octet-stream": [".hanabok"] },
           },
         ],
       });
       currentFileHandle = handle;
     }
     const writable = await handle.createWritable();
-    await writable.write(json);
+    await writable.write(envelopeJson);
     await writable.close();
-    currentFileName = handle.name;
-    notifyListeners();
-    return { fileName: handle.name };
+    savedName = handle.name;
+  } else {
+    const blob = new Blob([envelopeJson], { type: "application/octet-stream" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = defaultName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
-  // File System Access API 미지원 브라우저는 파일 다운로드로 폴백
-  const fileName = currentFileName ?? `hanabok-local-${new Date().toISOString().slice(0, 10)}.hanabok.json`;
-  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  currentFileName = fileName;
+  currentFileName = savedName;
+  activeRecoveryKey = recoveryKey;
+  hasUnsavedChanges = false;
   notifyListeners();
-  return { fileName };
+  return { fileName: savedName, recoveryKey, isNewRecoveryKey };
 }
 
 /** 테스트 전용: 메모리 캐시 초기화 */
@@ -410,4 +466,6 @@ export function __resetLocalWorkspaceForTests(): void {
   cachedWorkspace = null;
   currentFileHandle = null;
   currentFileName = null;
+  activeRecoveryKey = null;
+  hasUnsavedChanges = false;
 }

@@ -1,4 +1,6 @@
 import { ApprovalSubmitModal } from "../../components/ApprovalSubmitModal";
+import { PaymentQueue } from "../../PaymentQueue";
+import type { PaymentsPort } from "../../../contracts/v1/ports";
 import { Tools, exportReport } from "../../Tools";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Download, Plus, Upload } from "lucide-react";
@@ -66,9 +68,13 @@ function fmtWon(val: number | null | undefined): string {
 export default function ErpWorkspace({
   apiRequest,
   reportUrl,
+  paymentsPort,
+  initialSubTab,
 }: {
   reportUrl?: (year: number) => string;
   apiRequest: ApiRequest;
+  paymentsPort?: PaymentsPort;
+  initialSubTab?: "budget" | "payments" | "recurring" | "donations" | "accounting";
 }) {
   const [batch, setBatch] = useState<number>();
   const [target, setTarget] = useState<ExpenseItem>();
@@ -95,10 +101,10 @@ export default function ErpWorkspace({
   const [expAmount, setExpAmount] = useState("");
   const [expMemo, setExpMemo] = useState("");
 
-  // 확장 탭 상태 (ERP-04/05/06)
+  // 확장 탭 상태 (지급 대기함 + ERP-04/05/06)
   const [subTab, setSubTab] = useState<
-    "budget" | "recurring" | "donations" | "accounting"
-  >("budget");
+    "budget" | "payments" | "recurring" | "donations" | "accounting"
+  >(initialSubTab ?? "budget");
   const [schedules, setSchedules] = useState<
     Array<{
       id: number;
@@ -539,22 +545,24 @@ export default function ErpWorkspace({
           </div>
         </div>
 
-        <Tools
-          key={String(selectedVersionId) + currentVersion?.status}
-          draft={
-            currentVersion?.status === "DRAFT" ? currentVersion : undefined
-          }
-          clearBatch={() => setBatch(undefined)}
-          batch={batch}
-          lines={budgets?.lines || []}
-          tab={subTab}
-          api={apiRequest}
-          finance={!!budgets?.permissions.can_manage_budget}
-          done={async (id) => {
-            setRefresh((x) => x + 1);
-            await loadAll(id || selectedVersionId);
-          }}
-        />
+        {subTab !== "payments" && (
+          <Tools
+            key={String(selectedVersionId) + currentVersion?.status}
+            draft={
+              currentVersion?.status === "DRAFT" ? currentVersion : undefined
+            }
+            clearBatch={() => setBatch(undefined)}
+            batch={batch}
+            lines={budgets?.lines || []}
+            tab={subTab}
+            api={apiRequest}
+            finance={!!budgets?.permissions.can_manage_budget}
+            done={async (id) => {
+              setRefresh((x) => x + 1);
+              await loadAll(id || selectedVersionId);
+            }}
+          />
+        )}
         {error && (
           <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-sm">
             {error}
@@ -570,6 +578,7 @@ export default function ErpWorkspace({
           {(
             [
               ["budget", "예산 · 지출결의"],
+              ...(paymentsPort ? ([["payments", "지급 대기함"]] as const) : []),
               ["recurring", "정기지출 (ERP-04)"],
               ["donations", "헌금 · 지정기금 (ERP-05)"],
               ["accounting", "복식부기 · 은행대사 (ERP-06)"],
@@ -593,6 +602,16 @@ export default function ErpWorkspace({
             </button>
           ))}
         </div>
+
+        {subTab === "payments" && paymentsPort && (
+          <PaymentQueue
+            api={paymentsPort}
+            onPaid={() => {
+              setRefresh((x) => x + 1);
+              void loadAll(selectedVersionId);
+            }}
+          />
+        )}
 
         {subTab === "recurring" && (
           <div className="space-y-2">

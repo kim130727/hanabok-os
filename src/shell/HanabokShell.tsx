@@ -1,9 +1,10 @@
-import { Suspense, lazy, useMemo } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { PortalHeader, PortalHome } from "./Portal";
-import { ShieldAlert } from "lucide-react";
-import { createTenantErpApiRequest } from "../adapters/erpAdapter";
+import { CheckCircle2, ShieldAlert } from "lucide-react";
+import { createTenantErpApiRequest, createTenantPaymentsPort } from "../adapters/erpAdapter";
 import { createTenantMembersPort } from "../adapters/membersAdapter";
 import { createTenantOfficePort } from "../adapters/officeAdapter";
+import { adminApi } from "../admin/api";
 import { createTenantStorageClient } from "../storage/storageClient";
 import { useTenant } from "../tenant/TenantContext";
 import { AuthScreen } from "./AuthScreen";
@@ -25,11 +26,27 @@ const MembersWorkspace = lazy(() =>
     default: m.MembersWorkspace,
   })),
 );
+const PlatformAdminPage = lazy(() =>
+  import("../admin/PlatformAdminPage").then((m) => ({
+    default: m.PlatformAdminPage,
+  })),
+);
+const ChurchAdminPage = lazy(() =>
+  import("../admin/ChurchAdminPage").then((m) => ({
+    default: m.ChurchAdminPage,
+  })),
+);
+const ApprovalsInboxPage = lazy(() =>
+  import("../admin/ApprovalsInboxPage").then((m) => ({
+    default: m.ApprovalsInboxPage,
+  })),
+);
 
 export function HanabokShell() {
   const {
     activeTenant,
     selectedChurchId,
+    routeKind,
     resolving,
     activeModule,
     firebase,
@@ -38,9 +55,38 @@ export function HanabokShell() {
     authReady,
     accessLoading,
     selectChurch,
+    refreshAccess,
     signOut,
     getIdToken,
   } = useTenant();
+
+  const [inviteStatus, setInviteStatus] = useState<"idle" | "accepting" | "done" | "error">("idle");
+  const [inviteMessage, setInviteMessage] = useState("");
+
+  // ?invite=inv-... 초대 링크로 로그인 완료 시 자동 초대 수락 처리
+  useEffect(() => {
+    if (!activeTenant || activeTenant.isDemo || !user || access?.active) return;
+    const inviteId = new URLSearchParams(window.location.search).get("invite")?.trim();
+    if (!inviteId || inviteStatus !== "idle") return;
+    setInviteStatus("accepting");
+    void adminApi
+      .acceptInvitation(getIdToken, activeTenant.id, {
+        inviteId,
+        displayName: user.displayName ?? undefined,
+      })
+      .then(async () => {
+        setInviteStatus("done");
+        setInviteMessage("초대가 수락되어 교회 권한이 활성화되었습니다.");
+        const url = new URL(window.location.href);
+        url.searchParams.delete("invite");
+        window.history.replaceState(null, "", url.pathname + url.search);
+        await refreshAccess();
+      })
+      .catch((err) => {
+        setInviteStatus("error");
+        setInviteMessage(err instanceof Error ? err.message : "초대 수락에 실패했습니다.");
+      });
+  }, [activeTenant, user, access, inviteStatus, getIdToken, refreshAccess]);
 
   const storageClient = useMemo(
     () => (activeTenant ? createTenantStorageClient(activeTenant.id, getIdToken) : null),
@@ -65,25 +111,66 @@ export function HanabokShell() {
     [activeTenant, firebase, user],
   );
 
+  const paymentsPort = useMemo(
+    () => (activeTenant ? createTenantPaymentsPort(activeTenant, firebase, getIdToken) : null),
+    [activeTenant, firebase, getIdToken],
+  );
+
   const path = window.location.pathname.replace(/\/+$/, "");
-  const home = <><PortalHeader /><main><PortalHome /></main></>;
+
+  // /admin: 하나복 플랫폼 최고관리자 센터
+  if (routeKind === "platform-admin" || path === "/admin") {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center text-sm text-slate-500">
+            플랫폼 관리자센터를 불러오는 중입니다…
+          </div>
+        }
+      >
+        <PlatformAdminPage />
+      </Suspense>
+    );
+  }
+
+  const home = (
+    <>
+      <PortalHeader />
+      <main>
+        <PortalHome />
+      </main>
+    </>
+  );
+
   if (path === "/register") return <Registration />;
   if (resolving) return <Entry><p role="status">교회 정보를 확인하고 있습니다…</p></Entry>;
   if (!activeTenant) {
     return selectedChurchId || activeModule || path === "/login" ? <ChurchLogin /> : home;
   }
 
-  const settings = path.endsWith("/settings");
-  const requiresLogin = !!activeModule || settings || path.endsWith("/login");
+  const settings = routeKind === "settings" || path.endsWith("/settings");
+  const isChurchAdminRoute = routeKind === "church-admin";
+  const isApprovalsRoute = routeKind === "approvals";
+  const hasInviteParam = Boolean(new URLSearchParams(window.location.search).get("invite"));
+  const requiresLogin =
+    !!activeModule ||
+    settings ||
+    isChurchAdminRoute ||
+    isApprovalsRoute ||
+    hasInviteParam ||
+    path.endsWith("/login");
+
   if (!activeTenant.isDemo) {
     if (!firebase) {
       if (!requiresLogin) return home;
-      return <Entry>
-        <h1 className="text-xl font-bold">{activeTenant.name}</h1>
-        <p>아직 교회 계정 연결이 완료되지 않았습니다. 교회 관리자에게 문의해 주세요.</p>
-        <a className="portal-link w-full" href={loginPath(activeModule)}>다른 교회 선택</a>
-        <a className="portal-primary w-full" href={`/c/demo${activeModule ? "/" + activeModule : ""}`}>체험하기</a>
-      </Entry>;
+      return (
+        <Entry>
+          <h1 className="text-xl font-bold">{activeTenant.name}</h1>
+          <p>아직 교회 계정 연결이 완료되지 않았습니다. 교회 관리자에게 문의해 주세요.</p>
+          <a className="portal-link w-full" href={loginPath(activeModule)}>다른 교회 선택</a>
+          <a className="portal-primary w-full" href={`/c/demo${activeModule ? "/" + activeModule : ""}`}>체험하기</a>
+        </Entry>
+      );
     }
     if (!authReady) {
       return (
@@ -95,10 +182,12 @@ export function HanabokShell() {
     if (!user) {
       return requiresLogin ? <AuthScreen /> : home;
     }
-    if (accessLoading) {
+    if (accessLoading || inviteStatus === "accepting") {
       return (
         <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
-          교회 접근 권한을 확인하는 중입니다...
+          {inviteStatus === "accepting"
+            ? "초대 코드를 확인하고 교회 소속을 활성화하는 중입니다..."
+            : "교회 접근 권한을 확인하는 중입니다..."}
         </div>
       );
     }
@@ -106,12 +195,21 @@ export function HanabokShell() {
       return (
         <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
           <div className="max-w-md rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm">
-            <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-500" />
+            {inviteStatus === "done" ? (
+              <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-emerald-500" />
+            ) : (
+              <ShieldAlert className="mx-auto mb-3 h-10 w-10 text-amber-500" />
+            )}
             <h2 className="text-lg font-bold text-slate-900">교회 관리자 승인 대기 중</h2>
             <p className="mt-2 text-sm text-slate-600">
               {activeTenant.name}의 계정은 확인되었으나 아직 업무 접근 권한이 활성화되지 않았습니다.
               교회 관리자에게 아래 UID를 전달해 주세요.
             </p>
+            {inviteMessage && (
+              <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {inviteMessage}
+              </p>
+            )}
             <code className="mt-4 block rounded-xl bg-slate-100 px-3 py-2 text-xs text-slate-800">
               {user.uid}
             </code>
@@ -137,8 +235,32 @@ export function HanabokShell() {
     }
   }
 
+  const isChurchAdminUser = Boolean(
+    access?.roles.includes("CHURCH_ADMIN") ||
+      access?.roleAssignments?.some((a) => a.roleId === "church_admin"),
+  );
+
+  if (isChurchAdminRoute) {
+    if (!isChurchAdminUser) {
+      return <Entry>해당 교회의 관리자만 관리자센터를 열 수 있습니다.</Entry>;
+    }
+    return (
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-slate-500">교회 관리자센터를 불러오는 중입니다…</div>}>
+        <ChurchAdminPage />
+      </Suspense>
+    );
+  }
+
+  if (isApprovalsRoute) {
+    return (
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-slate-500">결재함을 불러오는 중입니다…</div>}>
+        <ApprovalsInboxPage />
+      </Suspense>
+    );
+  }
+
   if (settings) {
-    return user && access?.roles.includes("CHURCH_ADMIN")
+    return user && isChurchAdminUser
       ? <ChurchSelector />
       : <Entry>교회 관리자만 설정을 열 수 있습니다.</Entry>;
   }
@@ -156,16 +278,23 @@ export function HanabokShell() {
           }
         >
           {activeModule === "office" && officePort && (
-            <HanabokOfficeWorkspace api={officePort} />
+            <HanabokOfficeWorkspace key={`${activeTenant.id}:office`} api={officePort} />
+          )}
+          {activeModule === "approvals" && (
+            <ApprovalsInboxPage key={`${activeTenant.id}:approvals`} embedded />
           )}
           {activeModule === "erp" && erpApiRequest && (
             <div className="erp-workspace mx-auto max-w-7xl p-4">
-              <ErpWorkspace apiRequest={erpApiRequest} />
+              <ErpWorkspace
+                key={`${activeTenant.id}:erp`}
+                apiRequest={erpApiRequest}
+                paymentsPort={paymentsPort ?? undefined}
+              />
             </div>
           )}
           {activeModule === "members" && membersPort && (
             <div className="mx-auto max-w-7xl p-4">
-              <MembersWorkspace api={membersPort} />
+              <MembersWorkspace key={`${activeTenant.id}:members`} api={membersPort} />
             </div>
           )}
         </Suspense>

@@ -73,7 +73,7 @@ export function createTenantMembersPort(
   tenant: ChurchTenantConfig,
   firebase: TenantFirebaseBundle | null,
 ): MembersWorkspacePort {
-  let members: MemberDetail[] = tenant.isDemo || !firebase ? makeDemoMembers(tenant) : [];
+  let members: MemberDetail[] = tenant.isDemo ? makeDemoMembers(tenant) : [];
   let attendance: AttendanceSessionItem[] = [];
   let pastoral: PastoralCareItem[] = [];
   let households: HouseholdItem[] = [];
@@ -84,41 +84,40 @@ export function createTenantMembersPort(
   const colMembers = tenantCollectionPath(tenant, "members");
 
   async function loadMembersFromFirestore(): Promise<MemberDetail[]> {
-    if (!firebase || tenant.isDemo) return members;
-    try {
-      const snap = await getDocs(collection(firebase.db, colMembers));
-      const loaded: MemberDetail[] = [];
-      snap.forEach((d) => {
-        const raw = d.data();
-        const id = typeof raw.numericId === "number" ? raw.numericId : Number(d.id) || ++nextId;
-        loaded.push({
-          id,
-          member_no: String(raw.memberNo ?? `M-${id}`),
-          user_id: null,
-          name: String(raw.name ?? "이름 없음"),
-          status: (raw.status as MemberItem["status"]) ?? "ACTIVE",
-          status_label: String(raw.statusLabel ?? raw.status ?? "등록교인"),
-          position: String(raw.position ?? "성도"),
-          gender: (raw.gender as MemberItem["gender"]) ?? "U",
-          birth_date: typeof raw.birthDate === "string" ? raw.birthDate : null,
-          phone: String(raw.phone ?? ""),
-          email: String(raw.email ?? ""),
-          address: String(raw.address ?? ""),
-          is_minor: Boolean(raw.isMinor),
-          registered_at: typeof raw.registeredAt === "string" ? raw.registeredAt : null,
-          note: String(raw.note ?? ""),
-          households: [],
-          groups: [],
-          departments: [],
-          histories: [],
-          educations: [],
-        });
-      });
-      members = loaded;
-      return loaded;
-    } catch {
-      return members;
+    if (tenant.isDemo) return members;
+    if (!firebase) {
+      throw new Error("교회 데이터베이스가 연결되지 않았습니다.");
     }
+    const snap = await getDocs(collection(firebase.db, colMembers));
+    const loaded: MemberDetail[] = [];
+    snap.forEach((d) => {
+      const raw = d.data();
+      const id = typeof raw.numericId === "number" ? raw.numericId : Number(d.id) || ++nextId;
+      loaded.push({
+        id,
+        member_no: String(raw.memberNo ?? `M-${id}`),
+        user_id: null,
+        name: String(raw.name ?? "이름 없음"),
+        status: (raw.status as MemberItem["status"]) ?? "ACTIVE",
+        status_label: String(raw.statusLabel ?? raw.status ?? "등록교인"),
+        position: String(raw.position ?? "성도"),
+        gender: (raw.gender as MemberItem["gender"]) ?? "U",
+        birth_date: typeof raw.birthDate === "string" ? raw.birthDate : null,
+        phone: String(raw.phone ?? ""),
+        email: String(raw.email ?? ""),
+        address: String(raw.address ?? ""),
+        is_minor: Boolean(raw.isMinor),
+        registered_at: typeof raw.registeredAt === "string" ? raw.registeredAt : null,
+        note: String(raw.note ?? ""),
+        households: [],
+        groups: [],
+        departments: [],
+        histories: [],
+        educations: [],
+      });
+    });
+    members = loaded;
+    return loaded;
   }
 
   return {

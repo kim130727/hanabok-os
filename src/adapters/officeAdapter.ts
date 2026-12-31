@@ -92,61 +92,62 @@ export function createTenantOfficePort(
   user: User | null,
   storageClient: TenantStorageClient | null,
 ): OfficeWorkspacePort {
-  const localStore = makeInitialDemoDocs(tenant);
+  const localStore: Map<number, StoredDocRecord> = tenant.isDemo
+    ? makeInitialDemoDocs(tenant)
+    : new Map();
   let nextId = 2000;
   const colPath = tenantCollectionPath(tenant, "documents");
 
   async function syncFromFirestore(): Promise<OfficeDocumentItem[]> {
-    if (!firebase || tenant.isDemo) {
+    if (tenant.isDemo) {
       return Array.from(localStore.values()).map((r) => r.item);
     }
-    try {
-      const q = query(collection(firebase.db, colPath), orderBy("updatedAt", "desc"));
-      const snap = await getDocs(q);
-      const items: OfficeDocumentItem[] = [];
-      snap.forEach((docSnap) => {
-        const d = docSnap.data();
-        if (d.deleted === true) return;
-        const id = typeof d.numericId === "number" ? d.numericId : Number(docSnap.id) || ++nextId;
-        const item: OfficeDocumentItem = {
-          id,
-          title: String(d.title ?? "제목 없음"),
-          doc_type: (d.docType as OfficeDocType) ?? "HTML",
-          doc_type_label: String(d.docType ?? "HTML"),
-          mime_type: MIME_BY_TYPE[String(d.docType ?? "HTML")] ?? "application/octet-stream",
-          visibility: (d.visibility as "PRIVATE" | "DEPARTMENT" | "OFFICIAL") ?? "PRIVATE",
-          visibility_label: String(d.visibility ?? "PRIVATE"),
-          created_by: {
-            id: 1,
-            username: String(d.ownerEmail ?? d.ownerUid ?? "member"),
-            display_name: String(d.ownerName ?? "작성자"),
-          },
-          department: null,
-          storage_provider: tenant.storageProvider,
-          storage_folder_id: null,
-          file_size: Number(d.fileSize ?? 0),
-          content_sha256: String(d.sha256 ?? ""),
-          remote_etag: String(d.etag ?? `v${d.version ?? 1}`),
-          sync_status: "SYNCED",
-          version: Number(d.version ?? 1),
-          is_starred: Boolean(d.isStarred),
-          approval_document_id: null,
-          last_opened_at: null,
-          created_at: String(d.createdAtIso ?? new Date().toISOString()),
-          updated_at: String(d.updatedAtIso ?? new Date().toISOString()),
-        };
-        localStore.set(id, {
-          item,
-          textContent: typeof d.textContent === "string" ? d.textContent : "",
-          objectKey: typeof d.objectKey === "string" ? d.objectKey : `office/${id}`,
-          binary: localStore.get(id)?.binary,
-        });
-        items.push(item);
+    if (!firebase) {
+      throw new Error("교회 문서 저장소가 연결되지 않았습니다.");
+    }
+    const q = query(collection(firebase.db, colPath), orderBy("updatedAt", "desc"));
+    const snap = await getDocs(q);
+    const items: OfficeDocumentItem[] = [];
+    localStore.clear();
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      if (d.deleted === true) return;
+      const id = typeof d.numericId === "number" ? d.numericId : Number(docSnap.id) || ++nextId;
+      const item: OfficeDocumentItem = {
+        id,
+        title: String(d.title ?? "제목 없음"),
+        doc_type: (d.docType as OfficeDocType) ?? "HTML",
+        doc_type_label: String(d.docType ?? "HTML"),
+        mime_type: MIME_BY_TYPE[String(d.docType ?? "HTML")] ?? "application/octet-stream",
+        visibility: (d.visibility as "PRIVATE" | "DEPARTMENT" | "OFFICIAL") ?? "PRIVATE",
+        visibility_label: String(d.visibility ?? "PRIVATE"),
+        created_by: {
+          id: 1,
+          username: String(d.ownerEmail ?? d.ownerUid ?? "member"),
+          display_name: String(d.ownerName ?? "작성자"),
+        },
+        department: null,
+        storage_provider: tenant.storageProvider,
+        storage_folder_id: null,
+        file_size: Number(d.fileSize ?? 0),
+        content_sha256: String(d.sha256 ?? ""),
+        remote_etag: String(d.etag ?? `v${d.version ?? 1}`),
+        sync_status: "SYNCED",
+        version: Number(d.version ?? 1),
+        is_starred: Boolean(d.isStarred),
+        approval_document_id: null,
+        last_opened_at: null,
+        created_at: String(d.createdAtIso ?? new Date().toISOString()),
+        updated_at: String(d.updatedAtIso ?? new Date().toISOString()),
+      };
+      localStore.set(id, {
+        item,
+        textContent: typeof d.textContent === "string" ? d.textContent : "",
+        objectKey: typeof d.objectKey === "string" ? d.objectKey : `office/${id}`,
       });
-      return items;
-    } catch {
-      return Array.from(localStore.values()).map((r) => r.item);
-    }
+      items.push(item);
+    });
+    return items;
   }
 
   return {

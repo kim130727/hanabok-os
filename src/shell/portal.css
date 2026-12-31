@@ -117,6 +117,14 @@
   --ink: #225bb0;
   --wash: #e8f2ff;
 }
+.portal-approvals {
+  --head-bg: linear-gradient(135deg, #eef2ff 0%, #dce4ff 100%);
+  --head-arc: rgba(255, 255, 255, 0.56);
+  --head-title: #312e81;
+  --head-eyebrow: #5b59a8;
+  --ink: #4338ca;
+  --wash: #e8ecff;
+}
 .portal-erp {
   --head-bg: linear-gradient(135deg, #fff8de 0%, #fce8b2 100%);
   --head-arc: rgba(255, 255, 255, 0.54);

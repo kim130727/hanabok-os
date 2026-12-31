@@ -1,6 +1,8 @@
 export type StorageProviderKind = "b2" | "r2" | "local";
 
-export type HanabokModuleId = "office" | "erp" | "members";
+export type HanabokModuleId = "office" | "approvals" | "erp" | "members";
+
+export type TenantMode = "unified" | "standalone";
 
 export type ChurchRole =
   | "CHURCH_ADMIN"
@@ -8,6 +10,11 @@ export type ChurchRole =
   | "MINISTER"
   | "FINANCE"
   | "MEMBER";
+
+export interface ChurchRoleAssignment {
+  roleId: string;
+  departmentId: string | null;
+}
 
 export interface ChurchFirebaseConfig {
   apiKey: string;
@@ -32,11 +39,20 @@ export interface ChurchTenantConfig {
   /** 연결된 비공개 파일 저장소 유형 */
   storageProvider: StorageProviderKind;
   /**
-   * 교회 전용 Firebase 프로젝트 공개 웹 설정.
-   * null이면 로컬 체험(데모) 모드로 동작합니다.
+   * 통합형("unified") 또는 독립형("standalone") 운영 모드.
+   * 통합형에서는 공용 Firebase 인스턴스를 공유하고 `churches/{churchId}/...` 경로를 강제합니다.
+   */
+  mode?: TenantMode;
+  /** 교회 운영 상태 */
+  status?: "initializing" | "active" | "suspended";
+  /** 표준 데이터 스키마 버전 */
+  schemaVersion?: number;
+  /**
+   * 교회 전용 Firebase 프로젝트 공개 웹 설정 (독립형 전용).
+   * 통합형에서는 공용 Firebase 설정을 사용하며 null일 수 있습니다.
    */
   firebase: ChurchFirebaseConfig | null;
-  /** Firestore 루트 경로 전략: 독립 프로젝트 기본값 "root", 하위 경로 호환 시 "scoped" */
+  /** Firestore 루트 경로 전략: 통합형은 항상 "scoped", 독립형 기본값 "root" */
   firestoreLayout?: "root" | "scoped";
   /** 체험용 가상 교회 여부 */
   isDemo?: boolean;
@@ -44,13 +60,44 @@ export interface ChurchTenantConfig {
 
 export interface ChurchAccessGrant {
   active: boolean;
+  memberId?: string | null;
   roles: ChurchRole[];
   departmentIds: string[];
+  /** 역할별 부서 범위 (예: [{ roleId: "accountant", departmentId: "education" }]) */
+  roleAssignments: ChurchRoleAssignment[];
   displayName?: string;
+}
+
+/**
+ * `users/{uid}/memberships/{churchId}` 서버 관리 색인.
+ * 교회 선택 목록 표시 전용이며, 접근 권한의 근거로 사용하지 않습니다.
+ */
+export interface UserChurchMembership {
+  churchId: string;
+  churchName: string;
+  status: "active" | "suspended";
+  roleSummary?: string[];
+  updatedAt?: string;
+}
+
+/**
+ * `platformAdmins/{uid}` 하나복 운영 권한.
+ * 플랫폼 운영 권한만으로는 교회 재정·교적 열람을 허용하지 않습니다.
+ */
+export interface PlatformAdminGrant {
+  active: boolean;
+  level?: "SUPER_ADMIN" | "OPERATOR";
+  displayName?: string;
+}
+
+export interface UnifiedRuntimeConfig {
+  mode: TenantMode;
+  firebase: ChurchFirebaseConfig | null;
 }
 
 export interface TenantResolution {
   churchId: string | null;
   source: "path" | "query" | "subdomain" | "storage" | "none";
   moduleId: HanabokModuleId | null;
+  routeKind?: "portal" | "module" | "platform-admin" | "church-admin" | "approvals" | "settings" | "login" | "register";
 }

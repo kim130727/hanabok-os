@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -16,11 +17,16 @@ import {
 } from "firebase/auth";
 import {
   fetchChurchAccessGrant,
+  fetchPlatformAdminGrant,
+  fetchUserMemberships,
   getTenantFirebase,
+  getUnifiedFirebase,
   type TenantFirebaseBundle,
 } from "./firebasePool";
 import {
   fetchRemoteTenantConfig,
+  fetchUnifiedRuntimeConfig,
+  getEnvUnifiedFirebaseConfig,
   listKnownTenants,
   removeCustomTenant,
   resolveTenantFromLocation,
@@ -28,12 +34,19 @@ import {
 } from "./registry";
 import type {
   ChurchAccessGrant,
+  ChurchFirebaseConfig,
   ChurchTenantConfig,
   HanabokModuleId,
+  PlatformAdminGrant,
+  TenantResolution,
+  UserChurchMembership,
 } from "./types";
 
 interface TenantContextValue {
   resolving: boolean;
+  unifiedConfig: ChurchFirebaseConfig | null;
+  isUnifiedMode: boolean;
+  routeKind: NonNullable<TenantResolution["routeKind"]>;
   selectedChurchId: string | null;
   tenants: ChurchTenantConfig[];
   activeTenant: ChurchTenantConfig | null;
@@ -42,9 +55,12 @@ interface TenantContextValue {
   firebase: TenantFirebaseBundle | null;
   user: User | null;
   access: ChurchAccessGrant | null;
+  memberships: UserChurchMembership[];
+  platformAdmin: PlatformAdminGrant | null;
   authReady: boolean;
   accessLoading: boolean;
   selectChurch: (churchId: string | null) => void;
+  refreshAccess: () => Promise<void>;
   upsertCustomTenant: (tenant: ChurchTenantConfig) => void;
   deleteCustomTenant: (churchId: string) => void;
   signIn: (email: string, password: string) => Promise<void>;
@@ -59,6 +75,9 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [tenants, setTenants] = useState<ChurchTenantConfig[]>(() =>
     listKnownTenants(),
   );
+  const [unifiedConfig, setUnifiedConfig] = useState<ChurchFirebaseConfig | null>(
+    () => getEnvUnifiedFirebaseConfig(),
+  );
 
   const initialResolution = useMemo(
     () =>
@@ -71,17 +90,28 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   );
 
   const selectedChurchId = initialResolution.churchId;
-  const [resolving, setResolving] = useState(!!selectedChurchId && selectedChurchId !== "demo");
+  const routeKind = initialResolution.routeKind ?? "portal";
+  const [resolving, setResolving] = useState(
+    !!selectedChurchId && selectedChurchId !== "demo",
+  );
   const [activeModule, setActiveModuleState] = useState<HanabokModuleId | null>(
     initialResolution.moduleId,
   );
 
-  const activeTenant = useMemo(
-    () => tenants.find((t) => t.id === selectedChurchId) ?? null,
-    [tenants, selectedChurchId],
-  );
+  // 통합형 공용 Firebase 런타임 설정 조회 (/api/config)
+  useEffect(() => {
+    if (unifiedConfig) return;
+    let cancelled = false;
+    void fetchUnifiedRuntimeConfig().then((cfg) => {
+      if (cancelled || !cfg?.firebase) return;
+      setUnifiedConfig(cfg.firebase);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [unifiedConfig]);
 
-  // 런타임 Cloudflare Pages Function(/api/tenants/:churchId)에서 최신 공개 설정 보강
+  // 런타임 Cloudflare Worker(/api/tenants/:churchId)에서 최신 공개 설정 보강
   useEffect(() => {
     if (!selectedChurchId || selectedChurchId === "demo") return;
     let cancelled = false;
@@ -100,21 +130,57 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     };
   }, [selectedChurchId]);
 
-  const firebase = useMemo(
-    () => (!resolving && activeTenant ? getTenantFirebase(activeTenant) : null),
-    [activeTenant, resolving],
+  const activeTenant = useMemo(() => {
+    if (!selectedChurchId) return null;
+    const found = tenants.find((t) => t.id === selectedChurchId);
+    if (found) {
+      if (unifiedConfig && !found.isDemo && found.mode !== "standalone") {
+        return {
+          ...found,
+          mode: "unified" as const,
+          firestoreLayout: "scoped" as const,
+        };
+      }
+      return found;
+    }
+    // 통합 모드에서 원격 조회 실패 시에도 미등록 교회를 임의로 생성하지 않음
+    return null;
+  }, [tenants, selectedChurchId, unifiedConfig]);
+
+  const isUnifiedMode = Boolean(
+    unifiedConfig && (!activeTenant || (!activeTenant.isDemo && activeTenant.mode !== "standalone")),
   );
+
+  const firebase = useMemo(() => {
+    if (activeTenant?.isDemo) return null;
+    if (activeTenant) {
+      if (resolving && !unifiedConfig) return null;
+      return getTenantFirebase(activeTenant, unifiedConfig);
+    }
+    // 교회가 선택되지 않은 /login, /admin 등에서도 통합형 Firebase 인증을 사용할 수 있도록 공용 번들 제공
+    if (unifiedConfig) {
+      return getUnifiedFirebase(unifiedConfig);
+    }
+    return null;
+  }, [activeTenant, resolving, unifiedConfig]);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [access, setAccess] = useState<ChurchAccessGrant | null>(null);
   const [accessLoading, setAccessLoading] = useState(false);
+  const [memberships, setMemberships] = useState<UserChurchMembership[]>([]);
+  const [platformAdmin, setPlatformAdmin] = useState<PlatformAdminGrant | null>(null);
 
-  // 선택된 교회의 독립 Firebase Auth 상태 구독
+  // 교회 전환 시 뒤늦게 도착한 이전 요청 결과를 폐기하기 위한 세대 카운터
+  const accessEpochRef = useRef(0);
+
+  // Firebase Auth 상태 구독
   useEffect(() => {
     if (!firebase) {
       setUser(null);
       setAccess(null);
+      setMemberships([]);
+      setPlatformAdmin(null);
       setAuthReady(true);
       return;
     }
@@ -122,23 +188,67 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(
       firebase.auth,
       (nextUser) => {
+        accessEpochRef.current += 1;
         setAccess(null);
-        setAccessLoading(!!nextUser);
+        setAccessLoading(!!nextUser && !!activeTenant && !activeTenant.isDemo);
         setUser(nextUser);
         setAuthReady(true);
       },
       () => {
         setUser(null);
+        setMemberships([]);
+        setPlatformAdmin(null);
         setAuthReady(true);
       },
     );
     return unsubscribe;
-  }, [firebase]);
+  }, [firebase, activeTenant]);
 
-  // 로그인된 사용자의 교회 접근 권한(access/{uid}) 조회
+  // 통합 모드: 내 교회 목록(memberships) 및 플랫폼 운영자 권한 조회
   useEffect(() => {
+    if (!firebase || !user || firebase.mode !== "unified") {
+      setMemberships([]);
+      setPlatformAdmin(null);
+      return;
+    }
+    let cancelled = false;
+    void Promise.all([
+      fetchUserMemberships(firebase.db, user.uid),
+      fetchPlatformAdminGrant(firebase.db, user.uid),
+    ]).then(([nextMemberships, nextPlatformAdmin]) => {
+      if (cancelled) return;
+      setMemberships(nextMemberships);
+      setPlatformAdmin(nextPlatformAdmin);
+      // memberships 색인에 있는 교회를 로컬 목록에 보강 (권한 근거는 아니며 표시용)
+      if (nextMemberships.length > 0) {
+        setTenants((prev) => {
+          const map = new Map(prev.map((t) => [t.id, t]));
+          for (const m of nextMemberships) {
+            if (!map.has(m.churchId)) {
+              map.set(m.churchId, {
+                id: m.churchId,
+                name: m.churchName,
+                storageProvider: "r2",
+                mode: "unified",
+                firestoreLayout: "scoped",
+                firebase: null,
+              });
+            }
+          }
+          return Array.from(map.values());
+        });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [firebase, user]);
+
+  const loadCurrentAccess = useCallback(async () => {
+    const epoch = ++accessEpochRef.current;
     if (!activeTenant) {
       setAccess(null);
+      setAccessLoading(false);
       return;
     }
     if (activeTenant.isDemo) {
@@ -146,38 +256,49 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         active: true,
         roles: ["CHURCH_ADMIN", "PASTOR", "FINANCE"],
         departmentIds: ["dept-admin", "dept-edu"],
+        roleAssignments: [{ roleId: "CHURCH_ADMIN", departmentId: null }],
         displayName: "체험 관리자",
       });
+      setAccessLoading(false);
       return;
     }
     if (!firebase || !user) {
       setAccess(null);
+      setAccessLoading(false);
       return;
     }
-    let cancelled = false;
+    setAccess(null);
     setAccessLoading(true);
-    void fetchChurchAccessGrant(activeTenant, firebase.db, user.uid)
-      .then((grant) => {
-        if (!cancelled) setAccess(grant);
-      })
-      .finally(() => {
-        if (!cancelled) setAccessLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+    try {
+      const grant = await fetchChurchAccessGrant(activeTenant, firebase.db, user.uid);
+      if (accessEpochRef.current !== epoch) return;
+      setAccess(grant);
+    } finally {
+      if (accessEpochRef.current === epoch) {
+        setAccessLoading(false);
+      }
+    }
   }, [activeTenant, firebase, user]);
 
+  // 로그인된 사용자의 교회 접근 권한(churches/{churchId}/access/{uid}) 조회
+  useEffect(() => {
+    void loadCurrentAccess();
+    return () => {
+      accessEpochRef.current += 1;
+    };
+  }, [loadCurrentAccess]);
+
   const selectChurch = useCallback((churchId: string | null) => {
-    // New documents isolate each church's auth and module state.
+    // 교회 전환 시 이전 구독·캐시·모듈 상태를 완전히 초기화하기 위해 문서 전환을 수행합니다.
+    accessEpochRef.current += 1;
+    setAccess(null);
     window.location.assign(churchId ? `/c/${churchId}` : "/login");
   }, []);
 
   useEffect(() => {
     function restoreRoute() {
       const route = resolveTenantFromLocation(window.location);
-      if (route.churchId !== selectedChurchId) {
-        // Reinitialize authentication when history crosses church boundaries.
+      if (route.churchId !== selectedChurchId || (route.routeKind ?? "portal") !== routeKind) {
         window.location.reload();
         return;
       }
@@ -185,7 +306,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     }
     window.addEventListener("popstate", restoreRoute);
     return () => window.removeEventListener("popstate", restoreRoute);
-  }, [selectedChurchId]);
+  }, [selectedChurchId, routeKind]);
 
   const setActiveModule = useCallback(
     (moduleId: HanabokModuleId | null) => {
@@ -217,7 +338,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(
     async (email: string, password: string) => {
-      if (!firebase) throw new Error("이 교회의 Firebase 인증이 아직 연결되지 않았습니다.");
+      if (!firebase) throw new Error("Firebase 인증이 아직 연결되지 않았습니다.");
       await signInWithEmailAndPassword(firebase.auth, email, password);
     },
     [firebase],
@@ -225,7 +346,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(
     async (email: string, password: string) => {
-      if (!firebase) throw new Error("이 교회의 Firebase 인증이 아직 연결되지 않았습니다.");
+      if (!firebase) throw new Error("Firebase 인증이 아직 연결되지 않았습니다.");
       await createUserWithEmailAndPassword(firebase.auth, email, password);
     },
     [firebase],
@@ -233,6 +354,10 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!firebase) return;
+    accessEpochRef.current += 1;
+    setAccess(null);
+    setMemberships([]);
+    setPlatformAdmin(null);
     await firebaseSignOut(firebase.auth);
   }, [firebase]);
 
@@ -244,6 +369,9 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const value = useMemo<TenantContextValue>(
     () => ({
       resolving,
+      unifiedConfig,
+      isUnifiedMode,
+      routeKind,
       selectedChurchId,
       tenants,
       activeTenant,
@@ -252,9 +380,12 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       firebase,
       user,
       access,
+      memberships,
+      platformAdmin,
       authReady,
       accessLoading,
       selectChurch,
+      refreshAccess: loadCurrentAccess,
       upsertCustomTenant,
       deleteCustomTenant,
       signIn,
@@ -264,6 +395,9 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     }),
     [
       resolving,
+      unifiedConfig,
+      isUnifiedMode,
+      routeKind,
       selectedChurchId,
       tenants,
       activeTenant,
@@ -272,9 +406,12 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       firebase,
       user,
       access,
+      memberships,
+      platformAdmin,
       authReady,
       accessLoading,
       selectChurch,
+      loadCurrentAccess,
       upsertCustomTenant,
       deleteCustomTenant,
       signIn,

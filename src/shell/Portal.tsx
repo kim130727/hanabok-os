@@ -15,13 +15,24 @@ export const modules = [
     icon: "/icons/module-office.png",
   },
   {
+    id: "approvals",
+    name: "전자결재",
+    eyebrow: "HANABOK APPROVAL",
+    title: "Hanabok 전자결재",
+    label: "결재 · 상신",
+    tags: "#지출결의 #결재함 #자동연동",
+    description: "지출결의서와 공문을 상신하고 결재함에서 승인·반려하세요. 승인된 지출은 ERP 지급대기함으로 자동 전달됩니다.",
+    status: "active",
+    icon: "/icons/module-erp.png",
+  },
+  {
     id: "erp",
     name: "ERP",
     eyebrow: "HANABOK ERP",
     title: "Hanabok ERP",
-    label: "행정·재정",
-    tags: "#재정 #회계 #예산전표",
-    description: "결재할 문서를 확인하고 교회 예산과 지출을 관리하세요.",
+    label: "재정 · 지급",
+    tags: "#예산 #지급대기함 #회계전표",
+    description: "예산과 지출, 최종 승인된 지급 대기함, 헌금·복식부기까지 교회 재정을 관리하세요.",
     status: "active",
     icon: "/icons/module-erp.png",
   },
@@ -54,7 +65,11 @@ export function Brand() {
 }
 
 export function PortalHeader() {
-  const { activeTenant, activeModule, setActiveModule, signOut, user, access } = useTenant();
+  const { activeTenant, activeModule, setActiveModule, signOut, user, access, platformAdmin } = useTenant();
+  const isChurchAdmin = Boolean(
+    access?.roles.includes("CHURCH_ADMIN") ||
+      access?.roleAssignments?.some((a) => a.roleId === "church_admin"),
+  );
   return (
     <header className="portal-header sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="portal-bar">
@@ -83,6 +98,7 @@ export function PortalHeader() {
         <div className="portal-account">
           {!activeTenant ? (
             <>
+              {platformAdmin?.active && <a href="/admin">플랫폼 관리</a>}
               <a href="/register">교회 등록</a>
               <a className="portal-primary" href="/login">로그인</a>
             </>
@@ -105,9 +121,10 @@ export function PortalHeader() {
                       로그인
                     </a>
                   )}
-                  {user && access?.roles.includes("CHURCH_ADMIN") && (
-                    <a href={`/c/${activeTenant.id}/settings`}>설정</a>
+                  {user && isChurchAdmin && (
+                    <a href={`/c/${activeTenant.id}/admin`}>교회 관리</a>
                   )}
+                  {platformAdmin?.active && <a href="/admin">플랫폼 관리</a>}
                 </>
               )}
             </>
@@ -129,17 +146,17 @@ export function PortalHome() {
   const guest = !user && !activeTenant?.isDemo;
   const name = access?.displayName || user?.displayName;
   return (
-    <div className="portal-home mx-auto max-w-[1192px] px-5 sm:px-9">
+    <div className="portal-home mx-auto max-w-[1360px] px-5 sm:px-9">
       <div className="portal-hero">
         <h1 className="text-3xl font-bold tracking-tight text-[#142e52] sm:text-4xl">
           {guest ? activeTenant?.name || "교회와 공동체를 위한 하나복 OS" : `안녕하세요${name ? ", " + name + "님" : ""}`}
         </h1>
         <p className="mt-3 text-[15px] text-slate-600 sm:text-base">
-          {guest ? "문서 작성부터 교회 행정, 교적 관리까지 한곳에서 시작하세요." : "오늘 사용할 업무 앱을 선택해 주세요."}
+          {guest ? "문서 작성부터 전자결재, 교회 재정, 교적 관리까지 한곳에서 시작하세요." : "오늘 사용할 업무 앱을 선택해 주세요."}
         </p>
       </div>
 
-      <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {modules.map(({ id, name, eyebrow, title, label, tags, description, status, icon }) => (
           <button
             className={`portal-card portal-${id}`}

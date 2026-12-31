@@ -1,0 +1,599 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { MemoryFirestoreStore } from "../functions/_lib/firestoreRest.ts";
+import {
+  DEFAULT_ROLES_TEMPLATE,
+  getChurchAccess,
+  hasChurchPermission,
+} from "../functions/_lib/authorization.ts";
+import {
+  handleBootstrapAdmin,
+  handleCreateChurch,
+  handleListChurches,
+} from "../functions/api/admin/platform.ts";
+import {
+  handleAcceptInvitation,
+  handleChurchAdminOverview,
+  handleUpdateChurchAccess,
+  handleUpsertApprovalPolicy,
+} from "../functions/api/admin/church.ts";
+import {
+  handleConfirmPayment,
+  handleDecideApproval,
+  handleReassignApproval,
+  handleSubmitApproval,
+} from "../functions/api/approvals.ts";
+import {
+  MAX_PRESIGN_EXPIRY_SECONDS,
+  onRequestPost as onPresignPost,
+  sanitizeAndScopeObjectKey,
+} from "../functions/api/storage/presign.ts";
+import { resolveTenantFromLocation } from "../src/tenant/registry.ts";
+import { tenantCollectionPath } from "../src/tenant/firebasePool.ts";
+
+const TEST_ENV = {
+  UNIFIED_FIREBASE_PUBLIC_JSON: JSON.stringify({
+    apiKey: "test-key",
+    authDomain: "hanabok.firebaseapp.com",
+    projectId: "hanabok-unified",
+    appId: "1:123:web:abc",
+  }),
+  BOOTSTRAP_ADMIN_SECRET: "super-secret-once",
+  SHARED_STORAGE_JSON: JSON.stringify({
+    provider: "r2",
+    endpoint: "https://example.r2.cloudflarestorage.com",
+    region: "auto",
+    bucket: "hanabok-private",
+    accessKeyId: "AKIA_TEST",
+    secretAccessKey: "SECRET_TEST",
+  }),
+};
+
+function makeFakeVerifier(usersByToken) {
+  return async (token, projectId) => {
+    const u = usersByToken[token];
+    if (!u) throw new Error("유효하지 않은 토큰입니다.");
+    return {
+      uid: u.uid,
+      email: u.email,
+      projectId,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+      iat: Math.floor(Date.now() / 1000) - 10,
+    };
+  };
+}
+
+function jsonReq(url, method, token, body) {
+  return new Request(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
+test("통합형 경로 해석 및 tenantCollectionPath는 교회 하위 경로를 강제한다", () => {
+  assert.equal(
+    resolveTenantFromLocation({ hostname: "os.hanabok.org", pathname: "/admin", search: "" }).routeKind,
+    "platform-admin",
+  );
+  const cAdmin = resolveTenantFromLocation({
+    hostname: "os.hanabok.org",
+    pathname: "/c/church-a/admin",
+    search: "",
+  });
+  assert.equal(cAdmin.churchId, "church-a");
+  assert.equal(cAdmin.routeKind, "church-admin");
+
+  const approvals = resolveTenantFromLocation({
+    hostname: "os.hanabok.org",
+    pathname: "/c/church-a/approvals",
+    search: "",
+  });
+  assert.equal(approvals.churchId, "church-a");
+  assert.equal(approvals.moduleId, "approvals");
+  assert.equal(approvals.routeKind, "module");
+
+  assert.equal(
+    tenantCollectionPath({ id: "church-a", mode: "unified" }, "documents"),
+    "churches/church-a/documents",
+  );
+  assert.throws(() => tenantCollectionPath({ id: "../evil", mode: "unified" }, "documents"));
+});
+
+test("부서별 역할 범위 격리: 교육부 회계와 선교부 결재자 겸임 시 권한이 섞이지 않는다", () => {
+  const rolesMap = new Map(DEFAULT_ROLES_TEMPLATE.map((r) => [r.id, r]));
+  const access = {
+    uid: "u-dual",
+    active: true,
+    memberId: "m-1",
+    roles: ["FINANCE"],
+    departmentIds: ["education", "mission"],
+    roleAssignments: [
+      { roleId: "accountant", departmentId: "education" },
+      { roleId: "approver", departmentId: "mission" },
+    ],
+  };
+
+  assert.equal(hasChurchPermission(access, rolesMap, "erp.budget.write", "education"), true);
+  assert.equal(hasChurchPermission(access, rolesMap, "erp.budget.write", "mission"), false);
+  assert.equal(hasChurchPermission(access, rolesMap, "erp.approval.decide", "mission"), true);
+  assert.equal(hasChurchPermission(access, rolesMap, "erp.approval.decide", "education"), false);
+});
+
+test("가상 교회 A·B 격리, 소속 중지, 공용 루트 access 폴백 차단을 검증한다", async () => {
+  const store = new MemoryFirestoreStore();
+  const verifyToken = makeFakeVerifier({
+    "tok-platform": { uid: "u-platform", email: "root@hanabok.org" },
+    "tok-a-only": { uid: "u-a-only", email: "a@church-a.org" },
+    "tok-both": { uid: "u-both", email: "both@hanabok.org" },
+  });
+
+  // 1) 최초 최고관리자 1회 부트스트랩 + 중복 부트스트랩 차단
+  const boot1 = await handleBootstrapAdmin({
+    request: jsonReq("https://os.hanabok.org/api/admin/bootstrap", "POST", "tok-platform", {
+      secret: "super-secret-once",
+      displayName: "하나복 최고관리자",
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(boot1.status, 201);
+
+  const boot2 = await handleBootstrapAdmin({
+    request: jsonReq("https://os.hanabok.org/api/admin/bootstrap", "POST", "tok-a-only", {
+      secret: "super-secret-once",
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(boot2.status, 409);
+
+  // 2) 가상 교회 A, B 생성
+  const resA = await handleCreateChurch({
+    request: jsonReq("https://os.hanabok.org/api/admin/churches", "POST", "tok-platform", {
+      churchId: "church-a",
+      name: "가상 A교회",
+      initialAdminEmail: "a@church-a.org",
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(resA.status, 201);
+  const { invitation: invA } = await resA.json();
+
+  const resB = await handleCreateChurch({
+    request: jsonReq("https://os.hanabok.org/api/admin/churches", "POST", "tok-platform", {
+      churchId: "church-b",
+      name: "가상 B교회",
+      initialAdminEmail: "both@hanabok.org",
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(resB.status, 201);
+  const { invitation: invB } = await resB.json();
+
+  // 플랫폼 운영자 목록 확인
+  const listRes = await handleListChurches({
+    request: jsonReq("https://os.hanabok.org/api/admin/churches", "GET", "tok-platform"),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal((await listRes.json()).churches.length, 2);
+
+  // 3) 각 최초 관리자 초대 수락
+  const accA = await handleAcceptInvitation(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/invitations/accept", "POST", "tok-a-only", {
+        inviteId: invA.id,
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+  );
+  assert.equal(accA.status, 200);
+
+  const accB = await handleAcceptInvitation(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-b/invitations/accept", "POST", "tok-both", {
+        inviteId: invB.id,
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-b",
+  );
+  assert.equal(accB.status, 200);
+
+  // u-both를 A교회 일반 교인으로도 등록
+  const grantBothInA = await handleUpdateChurchAccess(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-both", "PUT", "tok-a-only", {
+        active: true,
+        roleAssignments: [{ roleId: "member", departmentId: "education" }],
+        reason: "겸임 성도 등록",
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "u-both",
+  );
+  assert.equal(grantBothInA.status, 200);
+
+  // 4) 공용 루트 `access/u-a-only`가 존재해도 B교회 접근은 절대 허용되지 않음
+  await store.setDoc("access/u-a-only", { active: true, roles: ["CHURCH_ADMIN"] });
+  assert.equal(await getChurchAccess(store, "church-b", "u-a-only"), null);
+
+  // A교회 관리자가 B교회 관리자 API 직접 요청 -> 403 거부
+  const crossAdmin = await handleChurchAdminOverview(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-b/admin/overview", "GET", "tok-a-only"),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-b",
+  );
+  assert.equal(crossAdmin.status, 403);
+
+  // 플랫폼 운영자도 B교회 소속이 없으면 B교회 내부 관리/파일 접근 거부
+  const platformIntoB = await handleChurchAdminOverview(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-b/admin/overview", "GET", "tok-platform"),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-b",
+  );
+  assert.equal(platformIntoB.status, 403);
+
+  // A교회 관리자가 B교회 파일 Presign 요청 -> 403 거부
+  const crossPresign = await onPresignPost({
+    request: jsonReq("https://os.hanabok.org/api/storage/presign", "POST", "tok-a-only", {
+      churchId: "church-b",
+      objectKey: "office/secret.docx",
+      method: "GET",
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(crossPresign.status, 403);
+
+  // 정상 A교회 파일 Presign -> 공용 버킷 접두사 강제 및 만료 상한 적용
+  const okPresign = await onPresignPost({
+    request: jsonReq("https://os.hanabok.org/api/storage/presign", "POST", "tok-a-only", {
+      churchId: "church-a",
+      objectKey: "office/plan.docx",
+      method: "GET",
+      expiresInSeconds: 99999,
+    }),
+    env: TEST_ENV,
+    store,
+    verifyToken,
+  });
+  assert.equal(okPresign.status, 200);
+  const presignBody = await okPresign.json();
+  assert.equal(presignBody.objectKey, "churches/church-a/office/plan.docx");
+  assert.ok(presignBody.url.includes(`X-Amz-Expires=${MAX_PRESIGN_EXPIRY_SECONDS}`));
+  assert.throws(() => sanitizeAndScopeObjectKey("churches/church-b/office/x.pdf", "church-a", true));
+
+  // 5) 교회 관리자 안전장치: 본인에게 재정 지급 확정 권한 직접 부여 차단
+  const selfEscalate = await handleUpdateChurchAccess(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-a-only", "PUT", "tok-a-only", {
+        active: true,
+        roleAssignments: [
+          { roleId: "church_admin", departmentId: null },
+          { roleId: "payment_confirmer", departmentId: null },
+        ],
+        reason: "셀프 승격 시도",
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "u-a-only",
+  );
+  assert.equal(selfEscalate.status, 403);
+
+  // 마지막 활성 교회 관리자 해제 차단
+  const removeLastAdmin = await handleUpdateChurchAccess(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-a-only", "PUT", "tok-a-only", {
+        active: false,
+        roleAssignments: [],
+        reason: "마지막 관리자 해제 시도",
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "u-a-only",
+  );
+  assert.equal(removeLastAdmin.status, 409);
+
+  // 6) A교회에서 u-both 소속 중지 후에도 B교회는 정상 이용
+  const suspendInA = await handleUpdateChurchAccess(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/access/u-both", "PUT", "tok-a-only", {
+        active: false,
+        roleAssignments: [],
+        reason: "A교회 소속 중지",
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "u-both",
+  );
+  assert.equal(suspendInA.status, 200);
+  assert.equal(await getChurchAccess(store, "church-a", "u-both"), null);
+  assert.equal((await getChurchAccess(store, "church-b", "u-both"))?.active, true);
+});
+
+test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 시 ERP 지급대기 1건 보장, 지급 확정 분리", async () => {
+  const store = new MemoryFirestoreStore();
+  const verifyToken = makeFakeVerifier({
+    "tok-admin": { uid: "u-admin", email: "admin@church-a.org" },
+    "tok-req": { uid: "u-req", email: "req@church-a.org" },
+    "tok-old": { uid: "u-old-approver", email: "old@church-a.org" },
+    "tok-new": { uid: "u-new-approver", email: "new@church-a.org" },
+    "tok-pay": { uid: "u-payer", email: "pay@church-a.org" },
+  });
+
+  // 교회 A 및 사용자 초기화
+  await store.setDoc("churches/church-a", { id: "church-a", name: "A교회", status: "active" });
+  await store.setDoc("churches/church-a/access/u-admin", {
+    uid: "u-admin",
+    active: true,
+    roles: ["CHURCH_ADMIN"],
+    roleAssignments: [{ roleId: "church_admin", departmentId: null }],
+  });
+  await store.setDoc("churches/church-a/access/u-req", {
+    uid: "u-req",
+    active: true,
+    roles: ["MEMBER"],
+    roleAssignments: [{ roleId: "member", departmentId: "education" }],
+  });
+  await store.setDoc("churches/church-a/access/u-old-approver", {
+    uid: "u-old-approver",
+    active: true,
+    roles: ["MEMBER"],
+    roleAssignments: [{ roleId: "approver", departmentId: "education" }],
+  });
+  await store.setDoc("churches/church-a/access/u-new-approver", {
+    uid: "u-new-approver",
+    active: true,
+    roles: ["MEMBER"],
+    roleAssignments: [{ roleId: "approver", departmentId: "education" }],
+  });
+  await store.setDoc("churches/church-a/access/u-payer", {
+    uid: "u-payer",
+    active: true,
+    roles: ["FINANCE"],
+    roleAssignments: [{ roleId: "payment_confirmer", departmentId: "education" }],
+  });
+
+  // 결재선 정책 저장 (0~500,000원)
+  const pol1 = await handleUpsertApprovalPolicy(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/approval-policies/p1", "PUT", "tok-admin", {
+        name: "교육부 50만원 이하",
+        docType: "EXPENSE",
+        departmentId: "education",
+        minAmount: 0,
+        maxAmount: 500000,
+        approverUids: ["u-old-approver"],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "p1",
+  );
+  assert.equal(pol1.status, 200);
+
+  // 중복 구간 차단 (400,000~1,000,000원)
+  const polOverlap = await handleUpsertApprovalPolicy(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/admin/approval-policies/p2", "PUT", "tok-admin", {
+        name: "중복 구간",
+        docType: "EXPENSE",
+        departmentId: "education",
+        minAmount: 400000,
+        maxAmount: 1000000,
+        approverUids: ["u-new-approver"],
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    "p2",
+  );
+  assert.equal(polOverlap.status, 409);
+
+  // 본인 결재 상신 차단
+  const selfSubmit = await handleSubmitApproval(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/approvals", "POST", "tok-old", {
+        title: "본인 결재 시도",
+        docType: "EXPENSE",
+        departmentId: "education",
+        amount: 100000,
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+  );
+  assert.equal(selfSubmit.status, 400);
+
+  // 타 교회 문서 연결 차단
+  const crossDocSubmit = await handleSubmitApproval(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/approvals", "POST", "tok-req", {
+        title: "타 교회 문서 연결",
+        docType: "EXPENSE",
+        departmentId: "education",
+        amount: 100000,
+        sourceChurchId: "church-b",
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+  );
+  assert.equal(crossDocSubmit.status, 403);
+
+  // 정상 지출결의서 상신
+  const subRes = await handleSubmitApproval(
+    {
+      request: jsonReq("https://os.hanabok.org/api/churches/church-a/approvals", "POST", "tok-req", {
+        title: "교육부 여름성경학교 교재비",
+        docType: "EXPENSE",
+        departmentId: "education",
+        amount: 300000,
+      }),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+  );
+  assert.equal(subRes.status, 201);
+  const { approval } = await subRes.json();
+
+  // 결재자 교체 (u-old-approver -> u-new-approver)
+  const reassignRes = await handleReassignApproval(
+    {
+      request: jsonReq(
+        `https://os.hanabok.org/api/churches/church-a/approvals/${approval.id}/reassign`,
+        "POST",
+        "tok-admin",
+        { stepOrder: 1, newApproverUid: "u-new-approver", reason: "담당자 교체" },
+      ),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    approval.id,
+  );
+  assert.equal(reassignRes.status, 200);
+
+  // 이전 담당자가 열린 화면에서 승인 시도 -> 403 차단
+  const staleApprove = await handleDecideApproval(
+    {
+      request: jsonReq(
+        `https://os.hanabok.org/api/churches/church-a/approvals/${approval.id}/decision`,
+        "POST",
+        "tok-old",
+        { decision: "APPROVE" },
+      ),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    approval.id,
+  );
+  assert.equal(staleApprove.status, 403);
+
+  // 새 결재자가 동시에 두 번 승인 요청 -> ERP 지급대기는 정확히 1건만 생성
+  const [d1, d2] = await Promise.all([
+    handleDecideApproval(
+      {
+        request: jsonReq(
+          `https://os.hanabok.org/api/churches/church-a/approvals/${approval.id}/decision`,
+          "POST",
+          "tok-new",
+          { decision: "APPROVE", comment: "승인1" },
+        ),
+        env: TEST_ENV,
+        store,
+        verifyToken,
+      },
+      "church-a",
+      approval.id,
+    ),
+    handleDecideApproval(
+      {
+        request: jsonReq(
+          `https://os.hanabok.org/api/churches/church-a/approvals/${approval.id}/decision`,
+          "POST",
+          "tok-new",
+          { decision: "APPROVE", comment: "승인2" },
+        ),
+        env: TEST_ENV,
+        store,
+        verifyToken,
+      },
+      "church-a",
+      approval.id,
+    ),
+  ]);
+  const b1 = await d1.json();
+  const b2 = await d2.json();
+  assert.equal(Number(Boolean(b1.erpPaymentQueued)) + Number(Boolean(b2.erpPaymentQueued)), 1);
+
+  const expenses = await store.listDocs("churches/church-a/expenses");
+  assert.equal(expenses.length, 1);
+  assert.equal(expenses[0].id, approval.id);
+  assert.equal(expenses[0].data.status, "PAYMENT_PENDING");
+
+  // 지급 확정은 재정 지급 확정 권한자만 가능 (교회 관리자는 거부)
+  const adminConfirm = await handleConfirmPayment(
+    {
+      request: jsonReq(
+        `https://os.hanabok.org/api/churches/church-a/erp/payments/${approval.id}/confirm`,
+        "POST",
+        "tok-admin",
+      ),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    approval.id,
+  );
+  assert.equal(adminConfirm.status, 403);
+
+  const payerConfirm = await handleConfirmPayment(
+    {
+      request: jsonReq(
+        `https://os.hanabok.org/api/churches/church-a/erp/payments/${approval.id}/confirm`,
+        "POST",
+        "tok-pay",
+      ),
+      env: TEST_ENV,
+      store,
+      verifyToken,
+    },
+    "church-a",
+    approval.id,
+  );
+  assert.equal(payerConfirm.status, 200);
+  assert.equal((await payerConfirm.json()).expense.status, "PAID");
+});

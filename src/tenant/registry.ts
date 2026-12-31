@@ -1,4 +1,10 @@
-import type { ChurchTenantConfig, HanabokModuleId, TenantResolution } from "./types";
+import type {
+  ChurchFirebaseConfig,
+  ChurchTenantConfig,
+  HanabokModuleId,
+  TenantResolution,
+  UnifiedRuntimeConfig,
+} from "./types";
 
 const LAST_CHURCH_KEY = "hanabok.os.lastChurchId";
 const CUSTOM_TENANTS_KEY = "hanabok.os.customTenants.v1";
@@ -22,13 +28,13 @@ export function isValidChurchId(value: string | null | undefined): value is stri
 }
 
 export function normalizeModuleId(raw: string | null | undefined): HanabokModuleId | null {
-  if (raw === "erp" || raw === "members" || raw === "office") return raw;
+  if (raw === "erp" || raw === "members" || raw === "office" || raw === "approvals") return raw;
   return null;
 }
 
 /**
- * URL(경로 /c/:churchId, 쿼리 ?church=, 서브도메인) 및 로컬 저장소에서
- * 현재 접속한 교회 ID와 활성 모듈을 해석합니다.
+ * URL(경로 /admin, /c/:churchId/:sub, 쿼리 ?church=, 서브도메인) 및 로컬 저장소에서
+ * 현재 접속한 교회 ID, 활성 모듈, 관리자 경로 여부를 해석합니다.
  */
 export function resolveTenantFromLocation(
   urlLike: { hostname: string; pathname: string; search: string },
@@ -37,26 +43,83 @@ export function resolveTenantFromLocation(
   const pathSegments = urlLike.pathname.split("/").filter(Boolean);
   const params = new URLSearchParams(urlLike.search);
 
-  if (["login", "register", "welcome"].includes(pathSegments[0])) {
-    return { churchId: null, source: "none", moduleId: normalizeModuleId(params.get("module")) };
+  // 0) 플랫폼 최고관리자 경로: /admin
+  if (pathSegments[0] === "admin") {
+    return {
+      churchId: null,
+      source: "none",
+      moduleId: null,
+      routeKind: "platform-admin",
+    };
   }
 
-  // 1) 경로: /c/{churchId}/{module?}
+  if (["login", "register", "welcome"].includes(pathSegments[0])) {
+    return {
+      churchId: null,
+      source: "none",
+      moduleId: normalizeModuleId(params.get("module")),
+      routeKind:
+        pathSegments[0] === "register"
+          ? "register"
+          : pathSegments[0] === "login"
+            ? "login"
+            : "portal",
+    };
+  }
+
+  // 1) 경로: /c/{churchId}/{module|admin|approvals|settings|login?}
   if (pathSegments[0] === "c" && isValidChurchId(pathSegments[1])) {
+    const sub = pathSegments[2];
+    if (sub === "admin") {
+      return {
+        churchId: pathSegments[1],
+        source: "path",
+        moduleId: null,
+        routeKind: "church-admin",
+      };
+    }
+    if (sub === "approvals") {
+      return {
+        churchId: pathSegments[1],
+        source: "path",
+        moduleId: "approvals",
+        routeKind: "module",
+      };
+    }
+    if (sub === "settings") {
+      return {
+        churchId: pathSegments[1],
+        source: "path",
+        moduleId: null,
+        routeKind: "settings",
+      };
+    }
+    if (sub === "login") {
+      return {
+        churchId: pathSegments[1],
+        source: "path",
+        moduleId: normalizeModuleId(params.get("module")),
+        routeKind: "login",
+      };
+    }
+    const moduleId = normalizeModuleId(sub ?? params.get("module"));
     return {
       churchId: pathSegments[1],
       source: "path",
-      moduleId: normalizeModuleId(pathSegments[2] ?? params.get("module")),
+      moduleId,
+      routeKind: moduleId ? "module" : "portal",
     };
   }
 
   // 2) 쿼리: ?church={churchId}&module={module?}
   const queryChurch = params.get("church")?.trim().toLowerCase();
   if (isValidChurchId(queryChurch)) {
+    const moduleId = normalizeModuleId(params.get("module") ?? pathSegments[0]);
     return {
       churchId: queryChurch,
       source: "query",
-      moduleId: normalizeModuleId(params.get("module") ?? pathSegments[0]),
+      moduleId,
+      routeKind: moduleId ? "module" : "portal",
     };
   }
 
@@ -71,26 +134,39 @@ export function resolveTenantFromLocation(
     !RESERVED_SUBDOMAINS.has(hostParts[0]) &&
     isValidChurchId(hostParts[0])
   ) {
+    const sub = pathSegments[0];
+    if (sub === "admin") {
+      return { churchId: hostParts[0], source: "subdomain", moduleId: null, routeKind: "church-admin" };
+    }
+    if (sub === "approvals") {
+      return { churchId: hostParts[0], source: "subdomain", moduleId: "approvals", routeKind: "module" };
+    }
+    const moduleId = normalizeModuleId(sub ?? params.get("module"));
     return {
       churchId: hostParts[0],
       source: "subdomain",
-      moduleId: normalizeModuleId(pathSegments[0] ?? params.get("module")),
+      moduleId,
+      routeKind: moduleId ? "module" : "portal",
     };
   }
 
   // 4) 마지막 접속 교회
   if (isValidChurchId(lastSavedChurchId)) {
+    const moduleId = normalizeModuleId(pathSegments[0] ?? params.get("module"));
     return {
       churchId: lastSavedChurchId,
       source: "storage",
-      moduleId: normalizeModuleId(pathSegments[0] ?? params.get("module")),
+      moduleId,
+      routeKind: moduleId ? "module" : "portal",
     };
   }
 
+  const moduleId = normalizeModuleId(pathSegments[0] ?? params.get("module"));
   return {
     churchId: null,
     source: "none",
-    moduleId: normalizeModuleId(pathSegments[0] ?? params.get("module")),
+    moduleId,
+    routeKind: moduleId ? "module" : "portal",
   };
 }
 
@@ -98,7 +174,7 @@ export const BUILTIN_TENANTS: ChurchTenantConfig[] = [
   {
     id: "saenuree3",
     name: "새누리3교회",
-    subtitle: "서울 · 독립 Firebase + Backblaze B2",
+    subtitle: "서울 · 하나복 OS",
     homepageUrl: "https://saenuree3.org",
     accentColor: "#0f766e",
     storageProvider: "b2",
@@ -116,6 +192,49 @@ export const BUILTIN_TENANTS: ChurchTenantConfig[] = [
     isDemo: true,
   },
 ];
+
+/**
+ * 빌드 환경변수에서 통합형 공용 Firebase 웹 설정을 읽습니다.
+ * - `VITE_HANABOK_FIREBASE_JSON` 또는 개별 `VITE_FIREBASE_*` 변수 지원
+ */
+export function getEnvUnifiedFirebaseConfig(): ChurchFirebaseConfig | null {
+  if (typeof import.meta === "undefined" || !import.meta.env) return null;
+
+  const rawJson = import.meta.env.VITE_HANABOK_FIREBASE_JSON as string | undefined;
+  if (rawJson) {
+    try {
+      const parsed = JSON.parse(rawJson) as Partial<ChurchFirebaseConfig>;
+      if (parsed.apiKey && parsed.authDomain && parsed.projectId && parsed.appId) {
+        return {
+          apiKey: parsed.apiKey,
+          authDomain: parsed.authDomain,
+          projectId: parsed.projectId,
+          appId: parsed.appId,
+          storageBucket: parsed.storageBucket,
+          messagingSenderId: parsed.messagingSenderId,
+        };
+      }
+    } catch {
+      // 잘못된 JSON은 무시하고 폴백 확인
+    }
+  }
+
+  const apiKey = import.meta.env.VITE_FIREBASE_API_KEY as string | undefined;
+  const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined;
+  const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined;
+  const appId = import.meta.env.VITE_FIREBASE_APP_ID as string | undefined;
+  if (apiKey && authDomain && projectId && appId) {
+    return {
+      apiKey,
+      authDomain,
+      projectId,
+      appId,
+      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
+      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
+    };
+  }
+  return null;
+}
 
 function parseEnvTenants(): ChurchTenantConfig[] {
   const raw =
@@ -187,6 +306,26 @@ export function listKnownTenants(): ChurchTenantConfig[] {
   for (const t of parseEnvTenants()) map.set(t.id, { ...map.get(t.id), ...t });
   for (const t of loadCustomTenants()) map.set(t.id, { ...map.get(t.id), ...t });
   return Array.from(map.values());
+}
+
+/**
+ * 서버 API(/api/config)에서 통합형 공용 Firebase 공개 설정을 조회합니다.
+ */
+export async function fetchUnifiedRuntimeConfig(): Promise<UnifiedRuntimeConfig | null> {
+  try {
+    const res = await fetch("/api/config", {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as Partial<UnifiedRuntimeConfig>;
+    if (data.mode === "unified" && data.firebase?.apiKey && data.firebase?.projectId) {
+      return { mode: "unified", firebase: data.firebase };
+    }
+    return { mode: "standalone", firebase: null };
+  } catch {
+    return null;
+  }
 }
 
 /**

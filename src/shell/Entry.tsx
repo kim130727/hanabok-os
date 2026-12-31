@@ -35,7 +35,7 @@ export function Registration() {
 }
 
 export function ChurchLogin() {
-  const { tenants, activeModule, selectedChurchId } = useTenant();
+  const { tenants, activeModule, selectedChurchId, user, memberships, selectChurch } = useTenant();
   const app = modules.find(m => m.id === activeModule);
   const saved = getSavedLastChurchId();
   const [query, setQuery] = useState(selectedChurchId || saved || "");
@@ -86,6 +86,24 @@ export function ChurchLogin() {
         <p className="mt-0.5 text-sm text-slate-600">소속 교회를 확인한 후 교회 계정으로 로그인하세요.</p>
       </div>
     </div>
+    {user && memberships.length > 0 && (
+      <div className="space-y-2 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
+        <p className="text-xs font-bold text-teal-900">내 소속 교회 ({memberships.length})</p>
+        <div className="grid gap-2">
+          {memberships.map((m) => (
+            <button
+              key={m.churchId}
+              type="button"
+              onClick={() => selectChurch(m.churchId)}
+              className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-left text-sm font-semibold text-slate-900 shadow-sm ring-1 ring-teal-200 hover:bg-teal-50"
+            >
+              <span>{m.churchName}</span>
+              <span className="text-xs font-normal text-teal-700">/c/{m.churchId} →</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
     <form className="space-y-4" onSubmit={submit}>
       <label className="block font-bold">교회명 또는 교회 코드
         <input required maxLength={100} value={query} onChange={e => setQuery(e.target.value)}

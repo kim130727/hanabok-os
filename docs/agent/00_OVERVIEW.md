@@ -13,7 +13,7 @@
 | 작업 순서와 중단·복구 | [05 워크플로](05_AGENT_WORKFLOW.md) |
 | 권한, 승인, 개인정보, 감사 | [06 보안 정책](06_SECURITY_POLICY.md) |
 | 제품별 구현과 검증 | [07 Office](07_OFFICE_INTEGRATION.md) · [08 ERP](08_ERP_INTEGRATION.md) · [09 Members](09_MEMBERS_INTEGRATION.md) · [10 Browser](10_BROWSER_INTEGRATION.md) |
-| 검증 방법과 도입 순서 | [11 테스트](11_TEST_STRATEGY.md) · [12 로드맵](12_DEVELOPMENT_ROADMAP.md) |
+| 검증 방법과 도입 순서 | [11 테스트](11_TEST_STRATEGY.md) · [12 로드맵](../../todo/12_DEVELOPMENT_ROADMAP.md) |
 
 ## 처음 읽는 개발자를 위한 예시
 
@@ -23,6 +23,6 @@
 
 ## 기준과 변경 관리
 
-[저장소 분석](../AI_AGENT_REPOSITORY_AUDIT.md)과 [개발 기획안](../AI_AGENT_DEVELOPMENT_PLAN.md)을 바탕으로 작성했다. 기준 커밋은 OS ec68005, Office 0f8c554, ERP 34488e0, Members ad11524, Browser 7f57f36, saenuree3 0d843ce다. 소스 경로는 해당 저장소 루트 기준이다.
+[저장소 분석](../AI_AGENT_REPOSITORY_AUDIT.md)과 [개발 기획안](../../todo/AI_AGENT_DEVELOPMENT_PLAN.md)을 바탕으로 작성했다. 기준 커밋은 OS ec68005, Office 0f8c554, ERP 34488e0, Members ad11524, Browser 7f57f36, saenuree3 0d843ce다. 소스 경로는 해당 저장소 루트 기준이다.
 
 필드 모양과 허용값은 JSON Schema를 따른다. 권한, 대상 일치, 합계, 실행 결과의 의미는 본문의 추가 조건을 모두 충족해야 한다. 둘이 충돌하면 해당 도구를 비활성화하고 함께 수정한다. 버전은 정확히 일치해야 한다. 0.x 단계에서 호환되지 않는 변경은 부버전을 올리고 이전 예제와 이전 방법을 기록한다. 문구 정정은 계약 버전을 유지한다.

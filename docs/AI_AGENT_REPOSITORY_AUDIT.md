@@ -1,6 +1,6 @@
-﻿# 하나복 AI 에이전트 도입을 위한 6개 저장소 분석과 설계 결정
+# 하나복 AI 에이전트 도입을 위한 6개 저장소 분석과 설계 결정
 
-2026-12-30 · 로컬 체크아웃 기준 · [개발 기획안](./AI_AGENT_DEVELOPMENT_PLAN.md) · [Office 기능별 대조표](./OFFICE_AGENT_FEATURE_AUDIT.csv)
+2026-12-30 · 로컬 체크아웃 기준 · [개발 기획안](../todo/AI_AGENT_DEVELOPMENT_PLAN.md) · [Office 기능별 대조표](./OFFICE_AGENT_FEATURE_AUDIT.csv)
 
 ## 1. 결정
 
@@ -27,7 +27,7 @@
 | hanabok-browser | 7f57f36 | 98 | 18 | 0 | 2 |
 | saenuree3 | 0d843ce | 153 | 57 | 7 | 50 |
 
-총 2,863개 경로를 집계하고 코드 853개에서 MCP SDK·서버·도구 등록 및 호출 표식(`modelcontextprotocol`, `McpServer`, `registerTool(`, `tools/list`, `tools/call`)을 검색했다. 일치한 코드는 0개다. 자체 구현이 전혀 없다는 증명은 아니다. ERP·Members·saenuree3의 `docs/MCP_ARCHITECTURE.md`는 Git 내용이 같고 Office의 `docs/인공지능과_모델_컨텍스트_프로토콜_설계.md`에도 같은 방향이 기록돼 있다. Browser 기획안 9장도 같은 권한 원칙을 둔다.
+총 2,863개 경로를 집계하고 코드 853개에서 MCP SDK·서버·도구 등록 및 호출 표식(`modelcontextprotocol`, `McpServer`, `registerTool(`, `tools/list`, `tools/call`)을 검색했다. 일치한 코드는 0개다. 자체 구현이 전혀 없다는 증명은 아니다. ERP·Members·saenuree3의 `docs/archive/MCP_ARCHITECTURE.md`는 Git 내용이 같고 Office의 `docs/archive/인공지능과_모델_컨텍스트_프로토콜_설계.md`에도 같은 방향이 기록돼 있다. Browser 기획안 9장도 같은 권한 원칙을 둔다.
 
 핵심 진입점과 저장 경로는 직접 추적했다. 모든 코드 줄의 수동 검토, 3,000개 기능의 실제 동작 검증, 운영 배포 상태 확인은 범위 밖이다. 비밀 설정, 실제 첨부와 운영 데이터는 사용하지 않았다. OS는 조사 중 dde274a에서 ec68005로 바뀌었다. 변경된 글꼴 공급자와 Vite 설정은 최종 비교에 반영했다.
 

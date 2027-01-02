@@ -1,5 +1,7 @@
 # 하나복 OS (Hanabok Multi-tenant Web App)
 
+[기술 문서](docs/README.md) · [향후 개발](todo/README.md)
+
 > **프로그램은 하나로 운영하되, 교회의 데이터와 파일은 각 교회가 독립 소유하는 멀티테넌트 교회 통합 업무 플랫폼**
 
 하나복 OS는 **Office(문서 편집)**, **ERP(재정·전자결재)**, **Members(교적관리)**를 하나의 공용 웹앱(Cloudflare Pages + Functions)으로 통합 제공합니다.  
@@ -41,4 +43,4 @@ npm run dev
 
 - [멀티테넌트 아키텍처 명세서 v2.0](docs/MULTITENANT_ARCHITECTURE.md)
 - [새 교회 온보딩 가이드 (Firebase + B2/R2)](templates/church-firebase/ONBOARDING.md)
-- [이전 플러그인 방식 명세서 보관함](docs/legacy/)
+- [OS 운영 안내와 기술 명세](docs/README.md)

@@ -1,6 +1,6 @@
 # 하나복 AI 에이전트 개발 기획안
 
-2026-12-30 · v1.1 · [6개 저장소 분석 및 도입 결정](./AI_AGENT_REPOSITORY_AUDIT.md)
+2026-12-30 · v1.1 · [6개 저장소 분석 및 도입 결정](../docs/AI_AGENT_REPOSITORY_AUDIT.md)
 
 **하나복 OS가 사용자의 요청을 해석하고 여러 제품의 작업 순서를 조율한다.** ERP, Members, Office는 각 업무를 수행하는 함수를 제공한다. 일반 웹브라우저에서도 핵심 업무를 처리할 수 있게 하고, 하나복 전용 브라우저에서는 사용자가 선택한 로컬 파일과 현재 탭을 활용할 수 있게 한다.
 
@@ -8,7 +8,7 @@
 
 ## 1. 현재 구조와 개발 경계
 
-[멀티테넌트 아키텍처](./MULTITENANT_ARCHITECTURE.md)에 따라 공용 웹앱에서 교회별 Firebase와 파일 저장소를 구분한다. [HanabokShell](../src/shell/HanabokShell.tsx)이 제품 화면과 호스트 어댑터를 연결하고, [동기화 스크립트](../scripts/sync-modules.mjs)가 제품별 소스를 OS로 복사한다.
+[멀티테넌트 아키텍처](../docs/MULTITENANT_ARCHITECTURE.md)에 따라 공용 웹앱에서 교회별 Firebase와 파일 저장소를 구분한다. [HanabokShell](../src/shell/HanabokShell.tsx)이 제품 화면과 호스트 어댑터를 연결하고, [동기화 스크립트](../scripts/sync-modules.mjs)가 제품별 소스를 OS로 복사한다.
 
 전용 브라우저의 `src/components/RightPanel.tsx`는 현재 예시 응답을 표시한다. 브라우저 기획안 `Hanabok_Browser_OS_Development_Plan_v1.0.md` 9장의 MCP 게이트웨이 구상을 아래와 같이 구체화한다. 이 문서의 에이전트 경로와 도구 이름은 신규 개발 제안이다.
 

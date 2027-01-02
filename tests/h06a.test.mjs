@@ -1,3 +1,4 @@
+import { createTenantPaymentsPort } from "../src/adapters/erpAdapter.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import ExcelJS from "exceljs";
@@ -42,4 +43,22 @@ test("H06A rejects invalid workbook, formulas and cross-tenant handles", async (
   assert.throws(() => local("B"));
   assert.throws(() => createTenantMembersPort({ id: "A" }, { tenantId: "B" }));
   assert.equal(ws.members.items.length, n);
+});
+
+test("H06A manual stale workspace reads and direct cross-church confirmation blocked", async () => {
+  resetLocalWorkspace();
+  const old = local();
+  const ws = resetLocalWorkspace();
+  local("B");
+  await assert.rejects(old.listMembers({}), /작업 공간/);
+  await assert.rejects(old.listGroups(), /작업 공간/);
+  const pay = createTenantPaymentsPort(
+    { id: "A", isDemo: true },
+    null,
+    async () => assert.fail(),
+  );
+  const item = ws.erp.payables[0],
+    before = item.remaining_amount;
+  await assert.rejects(pay.confirm(item.id, 100, "ref"), /다른 교회/);
+  assert.equal(item.remaining_amount, before);
 });

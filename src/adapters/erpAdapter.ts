@@ -109,6 +109,7 @@ export function createTenantPaymentsPort(
     },
 
     async confirm(expenseId: number, amount: number, reference: string): Promise<void> {
+      failIfWrongChurch();
       if (!Number.isSafeInteger(expenseId) || expenseId <= 0) throw new Error("지출 ID 오류");
       if (typeof amount !== "number") throw new Error("지급 금액 오류");
       won(amount);
@@ -142,7 +143,6 @@ export function createTenantPaymentsPort(
         return;
       }
 
-      failIfWrongChurch();
       const token = await getIdToken();
       if (!token) throw new Error("로그인이 필요합니다.");
       const docId = expenseDocIdByNumericId.get(expenseId);

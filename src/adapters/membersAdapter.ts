@@ -81,6 +81,10 @@ export function createTenantMembersPort(
   const isLocal = Boolean(tenant.isDemo);
   if (firebase && firebase.tenantId !== tenant.id) throw new Error("다른 교회의 교적 요청입니다.");
   if (isLocal) assertLocalChurch(tenant.id);
+  const boundWorkspace = isLocal ? loadLocalWorkspace() : undefined;
+  function checkWorkspace() {
+    if (isLocal && boundWorkspace !== loadLocalWorkspace()) throw new Error("로컬 작업 공간이 변경되었습니다.");
+  }
   let members: MemberDetail[] = isLocal ? loadLocalWorkspace().members.items : [];
   let attendance: AttendanceSessionItem[] = isLocal ? loadLocalWorkspace().members.attendance : [];
   let pastoral: PastoralCareItem[] = isLocal ? loadLocalWorkspace().members.pastoral : [];
@@ -93,6 +97,7 @@ export function createTenantMembersPort(
 
   function syncLocal() {
     if (!isLocal) return;
+    checkWorkspace();
     updateLocalWorkspace((ws) => {
       ws.members = {
         items: members,
@@ -155,6 +160,7 @@ export function createTenantMembersPort(
 
   return {
     async listMembers(params): Promise<MembersListResponse> {
+      checkWorkspace();
       const all = await loadMembersFromFirestore();
       let filtered = [...all];
       if (params?.q) {
@@ -189,12 +195,14 @@ export function createTenantMembersPort(
     },
 
     async getMemberDetail(memberId) {
+      checkWorkspace();
       const found = members.find((m) => m.id === memberId);
       if (!found) throw new Error(`교인(${memberId})을 찾을 수 없습니다.`);
       return found;
     },
 
     async createMember(input) {
+      checkWorkspace();
       if (isLocal) {
         await loadMembersFromFirestore();
         nextId = members.reduce((max, m) => Math.max(max, m.id), nextId);
@@ -250,6 +258,7 @@ export function createTenantMembersPort(
     },
 
     async updateMember(memberId, input) {
+      checkWorkspace();
       const idx = members.findIndex((m) => m.id === memberId);
       if (idx === -1) throw new Error(`교인(${memberId})을 찾을 수 없습니다.`);
       const updated: MemberDetail = {
@@ -277,6 +286,7 @@ export function createTenantMembersPort(
     },
 
     async stageImport(file) {
+      checkWorkspace();
       if (isLocal) assertLocalChurch(tenant.id);
       if (!isLocal) throw new Error("서버 교적 가져오기는 지원하지 않습니다.");
       const ws = loadLocalWorkspace();
@@ -290,6 +300,7 @@ export function createTenantMembersPort(
     },
 
     async applyImport(batchId) {
+      checkWorkspace();
       if (!isLocal || !pending || pending.ws !== loadLocalWorkspace() || pending.review.batch.id !== batchId) {
         throw new Error("일치하는 미반영 사전 검사 결과가 없습니다.");
       }
@@ -322,10 +333,12 @@ export function createTenantMembersPort(
     },
 
     async listAttendance() {
+      checkWorkspace();
       return attendance;
     },
 
     async createAttendance(input) {
+      checkWorkspace();
       const type = input.session_type ?? "WORSHIP";
       attendance = [
         {
@@ -343,10 +356,12 @@ export function createTenantMembersPort(
     },
 
     async listPastoralCare() {
+      checkWorkspace();
       return pastoral;
     },
 
     async createPastoralCare(input) {
+      checkWorkspace();
       const m = members.find((item) => item.id === input.member_id);
       const careType = input.care_type ?? "VISIT";
       const visibility = input.visibility ?? "MINISTRY_STAFF";
@@ -368,10 +383,12 @@ export function createTenantMembersPort(
     },
 
     async listHouseholds() {
+      checkWorkspace();
       return households;
     },
 
     async createHousehold(input) {
+      checkWorkspace();
       const created: HouseholdItem = {
         id: ++nextId,
         display_name: input.display_name,
@@ -385,10 +402,12 @@ export function createTenantMembersPort(
     },
 
     async listGroups() {
+      checkWorkspace();
       return groups;
     },
 
     async createGroup(input) {
+      checkWorkspace();
       const groupType = input.group_type ?? "CELL";
       const created: ChurchGroupItem = {
         id: ++nextId,
@@ -404,10 +423,12 @@ export function createTenantMembersPort(
     },
 
     async listOrgTree() {
+      checkWorkspace();
       return orgNodes;
     },
 
     async createOrgNode(input) {
+      checkWorkspace();
       const node: OrgTreeNode = {
         id: ++nextId,
         name: input.name,

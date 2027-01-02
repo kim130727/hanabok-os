@@ -32,6 +32,9 @@ export interface LocalBudgetLine {
 }
 
 export interface LocalExpenseItem {
+  department_id?: number;
+  budget_version_id?: number;
+  lines?: {budget_line_id?: number;amount:number}[];
   id: number;
   fiscal_year: number;
   title: string;

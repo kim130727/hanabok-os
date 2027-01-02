@@ -494,6 +494,21 @@ export async function handleConfirmPayment(
       return Response.json({ error: "지급대기 상태의 지출만 지급 확정할 수 있습니다." }, { status: 409 });
     }
 
+    // The OS may use the same storage key for both documents. Verify both links.
+    const source = expense.sourceApprovalId;
+    if (expense.id !== expenseId || expense.churchId !== churchId ||
+        expense.approvalStatus !== "APPROVED" || typeof source !== "string" ||
+        !source.trim() || source.includes("/") || source === "." || source === "..") {
+      return Response.json({ error: "지급 대상의 결재 연결을 확인하세요." }, { status: 409 });
+    }
+    const approval = (await store.getDoc("churches/" + churchId + "/approvals/" + source))?.data;
+    if (!approval || approval.id !== source || approval.churchId !== churchId ||
+        approval.docType !== "EXPENSE" || approval.status !== "APPROVED" ||
+        approval.erpPaymentExpenseId !== expenseId || approval.amount !== expense.amount ||
+        approval.departmentId !== expense.departmentId || approval.migrated === true) {
+      return Response.json({ error: "결재 원본과 지급 대상이 일치하지 않습니다." }, { status: 409 });
+    }
+
     // This endpoint only supports full settlement. Preserve legacy bodyless requests.
     const raw = await ctx.request.text();
     let body: { amount?: number } = {};

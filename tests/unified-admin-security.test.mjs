@@ -612,6 +612,14 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
     "church-a",
     approval.id,
   );
+  const sourcePath = "churches/church-a/approvals/" + approval.id;
+  const sourceRecord = (await store.getDoc(sourcePath)).data;
+  for (const patch of [{status:"REJECTED"}, {erpPaymentExpenseId:"wrong"}, {amount:1}]) {
+    await store.setDoc(sourcePath, {...sourceRecord,...patch});
+    assert.equal((await confirmOnce()).status,409);
+    assert.equal((await store.listDocs("churches/church-a/expenses"))[0].data.status,"PAYMENT_PENDING");
+  }
+  await store.setDoc(sourcePath,sourceRecord);
   assert.equal((await confirmOnce({amount:1})).status,400);
   const confirmations = await Promise.all([confirmOnce(),confirmOnce({amount:300000})]);
   assert.deepEqual(confirmations.map(r=>r.status).sort(), [200,409]);

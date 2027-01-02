@@ -133,6 +133,21 @@ async function apiJson<T>(
   return data;
 }
 
+// Only accept a correlated OS approval receipt. Never relay raw server text to the UI.
+async function approvalRequest<T extends { approval: AdminApprovalItem }>(
+  church: string, path: string, token: () => Promise<string | null>, body: object,
+): Promise<T> {
+  const invalid = () => new Error("결재 처리 결과를 확인할 수 없습니다. 문서 상태를 다시 조회하세요.");
+  const result = await apiJson<T & {ok?: boolean; success?: boolean; error?: unknown; status?: string}>(
+    path, token, { method: "POST", body: JSON.stringify(body) },
+  ).catch(() => { throw invalid(); });
+  const doc = result?.approval;
+  if (!doc || typeof doc.id !== "string" || !doc.id.trim() || doc.churchId !== church ||
+      result.ok === false || result.success === false || result.error ||
+      (result.status && !["SUCCEEDED", "OK"].includes(String(result.status).toUpperCase()))) throw invalid();
+  return result;
+}
+
 export const adminApi = {
   bootstrapPlatformAdmin(
     getIdToken: () => Promise<string | null>,
@@ -318,7 +333,7 @@ export const adminApi = {
     );
   },
 
-  submitApproval(
+  async submitApproval(
     getIdToken: () => Promise<string | null>,
     churchId: string,
     payload: {
@@ -330,23 +345,35 @@ export const adminApi = {
       description?: string;
     },
   ) {
-    return apiJson<{ approval: AdminApprovalItem }>(
-      `/api/churches/${encodeURIComponent(churchId)}/approvals`,
-      getIdToken,
-      { method: "POST", body: JSON.stringify(payload) },
+    const result = await approvalRequest<{ approval: AdminApprovalItem }>(
+      churchId, `/api/churches/${encodeURIComponent(churchId)}/approvals`, getIdToken, payload,
     );
+    if (result.approval.docType !== payload.docType || result.approval.departmentId !== payload.departmentId ||
+        (payload.docType === "EXPENSE" && result.approval.amount !== payload.amount) ||
+        !["IN_PROGRESS","APPROVED"].includes(result.approval.status)) {
+      throw new Error("상신 문서가 요청과 일치하지 않습니다.");
+    }
+    return result;
   },
 
-  decideApproval(
+  async decideApproval(
     getIdToken: () => Promise<string | null>,
     churchId: string,
     approvalId: string,
     payload: { decision: "APPROVE" | "REJECT"; comment?: string },
   ) {
-    return apiJson<{ approval: AdminApprovalItem; erpPaymentQueued: boolean }>(
-      `/api/churches/${encodeURIComponent(churchId)}/approvals/${encodeURIComponent(approvalId)}/decision`,
-      getIdToken,
-      { method: "POST", body: JSON.stringify(payload) },
+    const result = await approvalRequest<{ approval: AdminApprovalItem; erpPaymentQueued: boolean }>(
+      churchId, `/api/churches/${encodeURIComponent(churchId)}/approvals/${encodeURIComponent(approvalId)}/decision`,
+      getIdToken, payload,
     );
+    const doc = result.approval;
+    const valid = payload.decision === "REJECT" ? doc.status === "REJECTED"
+      : doc.status === "APPROVED" || (doc.status === "IN_PROGRESS" &&
+        doc.currentStepIndex > 0 && doc.steps?.[doc.currentStepIndex - 1]?.status === "APPROVED");
+    if (doc.id !== approvalId || !valid || typeof result.erpPaymentQueued !== "boolean" ||
+        (result.erpPaymentQueued && (doc.status !== "APPROVED" || doc.docType !== "EXPENSE" || !doc.erpPaymentExpenseId))) {
+      throw new Error("결재 문서 또는 처리 상태가 일치하지 않습니다.");
+    }
+    return result;
   },
 };

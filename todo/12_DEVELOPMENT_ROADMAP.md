@@ -32,3 +32,9 @@ v1.0 검토 시에는 각 제품 커밋과 OS 복사본을 다시 대조한다. 
 - Node 22.16.0에서 npm test 70건 통과(기존 29, 추가 수동 3, 실행기 38). jsonschema 4.26.0으로 validate.py 통과(스키마 4, 도구 5, 정상 쌍 5, 기타 결과 2, 흐름 1, 거부 10). OS 타입 및 마지막 변경 모듈 타입 검사, esbuild 진입점 8개 통과. 의존 패키지와 공개 글꼴 경로는 외부 참조로 두었고 ExcelJS 동적 로딩을 확인했다. 전체 배포 빌드는 미실시.
 - [Chrome 검사](../tests/agent.chrome.cjs)는 Playwright와 설치된 Chrome을 사용하는 별도 시험이다. 로컬 OS에서 1280px XLSX, 390px CSV 각 2행 반영, 재이관 신규 0. 합성 검토 화면에서 승인 전 0 → 승인 후 2 → 비활성 버튼 0개. Chrome 158, 외부 요청 차단.
 - [후속 인수](AI_AGENT_DEVELOPMENT_PLAN.md)와 실제 제품·운영 권한 검증이 남아 문서를 유지한다.
+
+## H-06C · 2단계 Office 실증 (2027-01-02)
+
+- [x] OS `c878901`에서 H-06A·B를 계승했다. 내장 Office와 Office main `4cdb312`의 templateBinder, commandAdapter, commandRouting, index는 Git 객체가 일치했다. 복사본 교체 없이 기존 함수로 [합성 DOCX 3종](../docs/agent/07_OFFICE_INTEGRATION.md)을 생성했다.
+- [x] [O1~O3 실측](../docs/agent/11_TEST_STRATEGY.md)에서 잘못된 요청의 사본 0건, 정상 15개 대상 일치 및 원본 불변, 탭·버전 변경 뒤 STALE을 확인했다. 검토 도구는 로컬 합성 시험 전용이다.
+- [ ] H-06D는 ERP 미저장 양식에 연결한다. 기존 금액 검사와 H-06B 권한·응답 대조를 재사용해 E1의 20만 원 + 15만 원, 2행, 35만 원, POST 0회와 E2 지급·미지원 결재의 신규 초안 0건 및 허위 성공 차단을 실제 제품 화면에서 확인한다. H-06I에서 전체 배포 번들을 검증한다.

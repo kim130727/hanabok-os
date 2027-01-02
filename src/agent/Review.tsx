@@ -81,3 +81,6 @@ export function ImportReview({
     </section>
   );
 }
+
+// Kept out of the manual shell and the registration review path.
+export const loadOfficeReview = () => import("./OfficeReview");

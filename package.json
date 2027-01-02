@@ -13,7 +13,7 @@
     "sync:office": "node scripts/sync-modules.mjs office",
     "sync:erp": "node scripts/sync-modules.mjs erp",
     "sync:members": "node scripts/sync-modules.mjs members",
-    "test": "tsx --test --test-concurrency=1 tests/tenant-resolution.test.mjs tests/s3-signer.test.mjs tests/firebase-jwt.test.mjs tests/unified-admin-security.test.mjs tests/h02.test.mjs tests/h06a.test.mjs tests/agent.test.mjs"
+    "test": "tsx --test --test-concurrency=1 tests/tenant-resolution.test.mjs tests/s3-signer.test.mjs tests/firebase-jwt.test.mjs tests/unified-admin-security.test.mjs tests/h02.test.mjs tests/h06a.test.mjs tests/agent.test.mjs tests/office.test.mjs"
   },
   "dependencies": {
     "@betteroffice/docx-i18n": "0.6.1",

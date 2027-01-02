@@ -1,5 +1,7 @@
+import { ApprovalFilters } from "./ApprovalFilters";
+import { checkPaymentInput, emptyFilter, methods, type ReviewPort, type ReviewedQueue, type ApprovalFields } from "./paymentReview";
 import { useEffect, useState } from "react";
-import type { PaymentsPort, Payable } from "../contracts/v1/ports";
+import type { Payable } from "../contracts/v1/ports";
 import { button, primary, input, panel } from "./eapproval/common";
 import { errorText } from "./eapproval/api";
 const won = (n: number) => n.toLocaleString("ko-KR") + "원";
@@ -8,14 +10,18 @@ export function PaymentQueue({
   onPaid,
   canOpen,
 }: {
-  api: PaymentsPort;
+  api: ReviewPort;
   onPaid?: () => void;
   canOpen?: (p: Payable) => boolean;
 }) {
+  const [filter, setFilter] = useState(emptyFilter);
+  const [departments, setDepartments] = useState<string[]>([]);
+  const [method, setMethod] = useState("");
+  const [paidDate, setPaidDate] = useState("");
   const [page, go] = useState(1),
-    [data, set] = useState<Awaited<ReturnType<PaymentsPort["queue"]>>>(),
+    [data, set] = useState<ReviewedQueue>(),
     [error, msg] = useState(""),
-    [target, select] = useState<Payable>(),
+    [target, select] = useState<Payable & ApprovalFields>(),
     [value, edit] = useState(""),
     [busy, lock] = useState(false),
     [ref, reference] = useState(""),
@@ -25,10 +31,12 @@ export function PaymentQueue({
     let current = true;
     set(undefined);
     msg("");
-    api
-      .queue(page)
+    const result: Promise<ReviewedQueue> = api.reviewQueue
+      ? api.reviewQueue(page, filter) : api.queue(page);
+    result
       .then((d) => {
         if (current) {
+          if (d.departments) setDepartments(d.departments);
           if (page > 1 && !d.items.length) go(page - 1);
           else set(d);
         }
@@ -39,7 +47,7 @@ export function PaymentQueue({
     return () => {
       current = false;
     };
-  }, [api, page, tick]);
+  }, [api, page, tick, filter]);
   async function pay() {
     if (!target || busy || uncertain) return;
     const amount = Number(value);
@@ -51,10 +59,23 @@ export function PaymentQueue({
       msg("잔액 이내의 양의 정수를 입력하세요.");
       return;
     }
+    const details = {method, paid_date: paidDate};
+    if (api.confirmReviewed) {
+      try { checkPaymentInput(details, target.approved_on); }
+      catch (e) { msg(errorText(e)); return; }
+    }
     lock(true);
     msg("");
     try {
-      await api.confirm(target.id, amount, ref);
+      if (api.confirmReviewed) {
+        const receipt = await api.confirmReviewed(target.id, amount, ref, details);
+        if (receipt?.expenseId !== target.id || receipt.amount !== amount ||
+            receipt.reference !== ref || receipt.method !== method || receipt.paid_date !== paidDate) {
+          throw Error("지급 결과 불일치");
+        }
+      } else {
+        await api.confirm(target.id, amount, ref);
+      }
       select(undefined);
       reload((x) => x + 1);
     } catch (e) {
@@ -69,6 +90,10 @@ export function PaymentQueue({
   return (
     <section className={panel}>
       <h1 className="font-bold text-xl">지급 대기함</h1>
+      {api.reviewQueue && (
+        <ApprovalFilters disabled={!!target} departments={departments} value={filter}
+          change={next => { setFilter(next); go(1); }} />
+      )}
       {error && (
         <p role="alert" className="text-rose-700">
           {error}
@@ -98,6 +123,7 @@ export function PaymentQueue({
                 <b className="mr-auto">
                   {p.department_name} · {p.title}
                 </b>
+                {p.approved_on && <span>승인일 {p.approved_on}</span>}
                 {canOpen?.(p) ? (
                   <a
                     className="underline"
@@ -145,6 +171,21 @@ export function PaymentQueue({
                       onChange={(e) => edit(e.target.value)}
                     />
                   </label>
+                  {api.confirmReviewed && (
+                    <div className="flex flex-wrap gap-2">
+                      <label>지급 수단
+                        <select required className={input} disabled={busy || uncertain}
+                          value={method} onChange={e => setMethod(e.target.value)}>
+                          <option value="">선택</option>
+                          {methods.map(m => <option key={m}>{m}</option>)}
+                        </select>
+                      </label>
+                      <label>지급일
+                        <input required type="date" className={input} min={p.approved_on}
+                          disabled={busy || uncertain} value={paidDate} onChange={e => setPaidDate(e.target.value)} />
+                      </label>
+                    </div>
+                  )}
                   <p>확인 후 잔액 {won(p.remaining_amount - Number(value))}</p>
                   <small className="break-all">참조번호 {ref}</small>
                   <div className="flex flex-wrap gap-2">
@@ -179,6 +220,8 @@ export function PaymentQueue({
                   className={primary}
                   onClick={() => {
                     select(p);
+                    setMethod("");
+                    setPaidDate("");
                     edit(String(p.remaining_amount));
                     reference(crypto.randomUUID());
                     warn(false);

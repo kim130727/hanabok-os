@@ -1,3 +1,4 @@
+import { checkedApply, checkedBatch } from "../importBatch";
 import { MembersApiError } from "../contracts/errors";
 import type { LinkReviewPort, LinkState, MembersPort, MyMember } from "../contracts/ports";
 import type {
@@ -239,13 +240,14 @@ export function createHostMembersWorkspacePort(
       if (!res.ok || !json.batch) {
         throw mapHttpStatusToError(res.status, json.detail || "가져오기 스테이징 실패");
       }
-      return json.batch;
+      return checkedBatch(json.batch);
     },
 
     async applyImport(batchId: number): Promise<{ created: number; skipped: number }> {
-      return apiRequest<{ created: number; skipped: number }>(`${base}/members/imports/${batchId}/apply/`, {
-        method: "POST",
-      });
+      if (!Number.isSafeInteger(batchId) || batchId <= 0) throw new Error("배치 ID 오류");
+      return checkedApply(await apiRequest<{ created: number; skipped: number }>(
+        base + "/members/imports/" + batchId + "/apply/", { method: "POST" },
+      ));
     },
 
     async listAttendance(): Promise<AttendanceSessionItem[]> {

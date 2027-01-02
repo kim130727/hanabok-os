@@ -93,3 +93,46 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+.hanabok-members.hm-config {
+  margin: auto;
+  padding: clamp(8px, 2vw, 22px);
+  max-width: 1100px;
+  color: var(--hm-navy);
+}
+.hanabok-members.hm-config .hm-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin: .8rem 0;
+}
+.hanabok-members.hm-config .hm-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
+}
+.hanabok-members.hm-config fieldset { padding: 1rem; min-width: 0; }
+.hanabok-members.hm-config h3 { margin: 1.2rem 0 .5rem; font-weight: 700; }
+.hanabok-members.hm-config :is(button, select, input:not([type=checkbox])) {
+  background: white;
+  color: var(--hm-navy);
+  border: 1px solid var(--hm-border-strong);
+  padding: .55rem .75rem;
+  border-radius: .6rem;
+  max-width: 100%;
+  min-width: 0;
+}
+.hanabok-members.hm-config :is(button, summary) { cursor: pointer; }
+.hanabok-members.hm-config :is(.hm-person, label > select, label > input:not([type=checkbox])) {
+  display: block;
+  width: 100%;
+  margin: .25rem 0;
+  text-align: left;
+}
+.hanabok-members.hm-config button[aria-pressed=true],
+.hanabok-members.hm-config button.hm-btn-primary { background: var(--hm-forest); color: white; }
+.hanabok-members.hm-config :disabled:not(fieldset) { opacity: .55; cursor: default; }
+.hanabok-members.hm-config [role=alert] { color: #9f1239; }
+.hanabok-members.hm-config svg { display: inline; vertical-align: middle; }
+.hanabok-members.hm-config details { margin-top: 1rem; }

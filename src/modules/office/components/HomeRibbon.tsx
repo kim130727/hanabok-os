@@ -1,8 +1,9 @@
+import type {AutoFillTools} from "./XlsxAutoFillDialog";
 import { useEffect, useId, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpDown, ArrowUpToLine,
   Bold, CaseSensitive, ChevronDown, ClipboardPaste, Copy, Eraser, Grid2X2, Highlighter,
-  IndentDecrease, IndentIncrease, Italic, Layers, List, ListOrdered, PaintBucket,
+  IndentDecrease, IndentIncrease, Italic, Layers, LayoutGrid, List, ListOrdered, PaintBucket,
   Paintbrush, PanelTop, Plus, Replace, Scissors, Search, Settings2, Shapes, Strikethrough,
   Subscript, Superscript, TextCursorInput, TextSelect, Trash2, Underline, WrapText, type LucideIcon,
 } from "lucide-react";
@@ -16,7 +17,7 @@ type Tools = {
   locked: boolean;
   run: (label: string, id: string, args: unknown) => Promise<void>;
 };
-type HomeProps = Tools & { engine: RibbonEngineKey; busy: boolean; onAdvancedFind?: ()=>void; onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void; underlineMenu?: ReactNode; extras?: ReactNode };
+type HomeProps = Tools & { engine: RibbonEngineKey; busy: boolean; onAdvancedFind?: ()=>void; onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; autoFillTools?: AutoFillTools; onPasteSpecial?: ()=>void; onNumberDetails?: ()=>void; onSheetAlignment?: ()=>void; onSheetBorders?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void; underlineMenu?: ReactNode; sheetSizes?:ReactNode; extras?: ReactNode };
 
 const icons: Record<string, LucideIcon> = {
   bold: Bold, italic: Italic, underline: Underline, strikethrough: Strikethrough,
@@ -273,7 +274,11 @@ export function HomeRibbon(props: HomeProps) {
     <Group title="클립보드">
       <div className="hb-split">
         {button("paste", "", ClipboardPaste, "hb-paste")}
-        <RibbonMenu label="붙여넣기 옵션" disabled={locked} className="hb-arrow">{list("paste", sheet ? "pastePlainText" : "pasteAsPlainText")}</RibbonMenu>
+        <RibbonMenu label="붙여넣기 옵션" disabled={locked} className="hb-arrow">
+          {sheet && props.onPasteSpecial && <button type="button" className="hb-key" data-command="xlsx.991"
+            disabled={locked} aria-haspopup="dialog" onClick={props.onPasteSpecial}><Settings2/>선택 붙여넣기</button>}
+          {list("paste", sheet ? "pastePlainText" : "pasteAsPlainText")}
+        </RibbonMenu>
       </div>
       {button("cut")}{button("copy")}
       {sheet && button("paintFormat", undefined, undefined, "hb-hide-narrow")}
@@ -301,6 +306,8 @@ export function HomeRibbon(props: HomeProps) {
       {sheet && <>
         {tint("fillColor","채우기 색")}
         <RibbonMenu label="테두리" face={<Grid2X2/>} disabled={locked}>
+          {props.onSheetBorders && <button type="button" className="hb-key" data-command="xlsx.951"
+            disabled={locked} aria-haspopup="dialog" onClick={props.onSheetBorders}><Settings2/>테두리 상세</button>}
           {list("borderPreset")}<strong>선 종류</strong>{list("borderStyle")}
         </RibbonMenu>
         {tint("borderColor","테두리 색")}
@@ -311,6 +318,9 @@ export function HomeRibbon(props: HomeProps) {
       {sheet && byId("verticalAlignment").map((a,i) => key(a,[ArrowUpToLine,AlignCenter,ArrowDownToLine][i]))}
       {sheet && button("textWrapping")}
       {sheet && menu("병합","merge")}
+      {sheet && props.onSheetAlignment && <button type="button" className="hb-key" data-command="xlsx.961"
+        title="맞춤과 병합" aria-label="맞춤과 병합" aria-haspopup="dialog" disabled={locked}
+        onClick={props.onSheetAlignment}><Settings2/></button>}
       {doc && <>
         <RibbonMenu label="줄간격" face={<ArrowUpDown />} disabled={locked || (!props.onSpacing && !byId("lineSpacing").some(([,id,args])=>adapter.canExecute(id,args)))}>
           {list("lineSpacing")}
@@ -332,9 +342,18 @@ export function HomeRibbon(props: HomeProps) {
       </>}
     </Group>
     {sheet && <Group title="표시 형식">
-      {menu("숫자 형식","numberFormat")}
+      <RibbonMenu label="숫자 형식" face="숫자 형식" disabled={locked}>
+        {props.onNumberDetails && <button type="button" className="hb-key" data-command="xlsx.971" disabled={locked}
+          aria-haspopup="dialog" onClick={props.onNumberDetails}><Settings2/>숫자 형식 세부</button>}
+        {list("numberFormat")}
+      </RibbonMenu>
       {byId("decimalPlaces").map((a,i) => key(a,undefined,i ? ".0−" : ".00+","hb-hide-narrow"))}
     </Group>}
+    {sheet && props.onStyles && <Group title="스타일">
+      <button type="button" className="hb-key hb-large" data-command="xlsx.941" aria-haspopup="dialog"
+        disabled={locked} onClick={props.onStyles}><LayoutGrid/>셀 스타일</button>
+    </Group>}
+    {sheet && props.sheetSizes && <Group title="셀">{props.sheetSizes}</Group>}
     {slides ? <Group title="그리기·정렬">
       {key(tool("select"),TextCursorInput)}{key(tool("textBox"),CaseSensitive)}
       <ShapeGallery {...props}/>
@@ -346,7 +365,15 @@ export function HomeRibbon(props: HomeProps) {
         {props.onAdvancedFind&&<button type="button" className="hb-key" disabled={locked} aria-haspopup="dialog"
           data-command="docx.681" onClick={props.onAdvancedFind}><Settings2/>상세 찾기</button>}
         {button("selectAll","")}</>
-        : <>{button("findReplace","")}{button("clearContents","")}</>}
+        : <>{sheet && props.autoFillTools && <div className="hb-split">
+          <button type="button" className="hb-key" aria-label="자동 채우기" aria-haspopup="dialog"
+            disabled={locked} onClick={()=>props.autoFillTools?.open("extend")}><ArrowDownToLine/>채우기</button>
+          <RibbonMenu label="채우기 옵션" disabled={locked} className="hb-arrow">
+            {props.autoFillTools.modes.map(([mode,label],i)=><button key={mode} type="button" className="hb-key"
+              data-command={"xlsx."+(1001+i)} aria-haspopup="dialog" disabled={locked}
+              onClick={()=>props.autoFillTools?.open(mode)}>{label}</button>)}
+          </RibbonMenu>
+        </div>}{button("findReplace","")}{button("clearContents","")}</>}
     </Group>}
     {extras && <Group title="하나복"><RibbonMenu label="하나복 도구" face="도구" className="hb-extra">
       <div className="hb-extras" onClick={e => e.stopPropagation()}>{extras}</div>

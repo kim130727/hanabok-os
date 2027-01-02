@@ -22,7 +22,7 @@ export interface UseOfficeFileShortcuts {
   /** 자동 저장 디바운스 지연 시간(ms, 기본 8000ms) */
   autoSaveDelayMs?: number;
   composing?: boolean;
-  prepareEdit?: (data: Uint8Array) => Uint8Array;
+  prepareEdit?: (data: Uint8Array) => Uint8Array | Promise<Uint8Array>;
 }
 
 export {download as downloadOfficeFile};
@@ -135,7 +135,7 @@ export function useOfficeFile(
             mode === "original" ? "아직 저장된 원본이 없습니다." : "파일을 생성하지 못했습니다.",
           );
         }
-        if (mode !== "original" && !restore && prepareEdit) data = prepareEdit(new Uint8Array(data));
+        if (mode !== "original" && !restore && prepareEdit) data = await prepareEdit(new Uint8Array(data));
         if (mode !== "original" && draft?.id === current.id && draft.version === current.version) {
           const { applyProperties } = await import("../adapters/office/documentProperties");
           data = applyProperties(new Uint8Array(data), draft.model);
@@ -338,7 +338,7 @@ export function useOfficeFile(
     } : undefined,
     async prepareCopy(data:Uint8Array) {
       const draft=propertyDraft.current;
-      const output=optionsRef.current.prepareEdit?.(data)??data;
+      const output=await optionsRef.current.prepareEdit?.(data)??data;
       if (draft?.id!==doc.id||draft.version!==doc.version) return output;
       const {applyProperties}=await import("../adapters/office/documentProperties");
       return applyProperties(output,draft.model);

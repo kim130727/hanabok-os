@@ -50,6 +50,8 @@ export const RIBBON_TAB_LAYOUTS: Record<RibbonEngineKey, readonly RibbonTabSpec[
     // XlsxRibbon groups actions by SDK id and payload, independent of translations.
     { key: "insert", label: "삽입", groups: [] },
     { key: "formulas", label: "수식", groups: [] },
+    { key: "data", label: "데이터", groups: [] },
+    { key: "table", label: "표", groups: [] },
     { key: "review", label: "검토", groups: [] },
     { key: "view", label: "보기", groups: [] },
   ],

@@ -1,3 +1,4 @@
+import { cycles } from "./financeDates";
 import { useEffect, useState } from "react";
 import { button, input, primary } from "./eapproval/common";
 import { save, errorText } from "./eapproval/api";
@@ -58,6 +59,8 @@ export async function exportReport(lines: BudgetLineItem[], xlsx: boolean) {
   save(new Blob([await wb.xlsx.writeBuffer()]), "예산집행.xlsx");
 }
 type Props = {
+  extendedTerms?: boolean;
+  batchYear?: number;
   clearBatch: () => void;
   api: RequestApi;
   finance: boolean;
@@ -71,7 +74,7 @@ type Choice = { id: number; name: string };
 type Field = [
   string,
   string,
-  (Choice[] | "text" | "date" | "number" | "type" | "signed")?,
+  (Choice[] | "text" | "date" | "number" | "type" | "signed" | "cycle" | "end")?,
 ];
 type Task = [string, string, Field[], ((x: any) => object)?];
 const empty = {
@@ -85,6 +88,8 @@ const empty = {
 };
 const prefix = "/api/v1/erp/";
 export function Tools({
+  extendedTerms,
+  batchYear,
   draft,
   clearBatch,
   tab,
@@ -165,7 +170,7 @@ export function Tools({
   }, [tab, finance, version, batch]);
   if (!finance) return null;
   async function post(route: string, payload: object) {
-    return api<{ version?: { id: number } }>(prefix + route + "/", {
+    return api<{ version?: { id: number }; occurrence?: {occurrence_date:string}; schedule?:{id:number} }>(prefix + route + "/", {
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -203,8 +208,12 @@ export function Tools({
               .filter((l) => l.direction === "EXPENSE")
               .map((l) => ({ id: l.item_id ?? l.id, name: l.item_name })),
           ],
-          ["expected_amount", "월 금액", "number"],
+          ["expected_amount", extendedTerms ? "회차 금액" : "월 금액", "number"],
           ["start_date", "시작일", "date"],
+          ...(extendedTerms ? [
+            ["cycle", "반복 주기", "cycle"],
+            ["end_date", "종료일 (선택)", "end"],
+          ] as Field[] : []),
         ],
       ],
       [
@@ -300,7 +309,7 @@ export function Tools({
             예산안 편성 · 가져온 항목 검토
           </summary>
           <form
-            key={String(editing)}
+            key={String(editing) + ":" + (source ?? "")}
             className="space-y-2 mt-3"
             onSubmit={(e) => {
               e.preventDefault();
@@ -318,6 +327,7 @@ export function Tools({
                     amount: r.amount === "" ? null : Number(r.amount),
                   })),
                 });
+                if (!result.version?.id) throw Error("저장된 예산안 ID를 확인하세요.");
                 modify(false);
                 select(undefined);
                 clearBatch();
@@ -356,8 +366,8 @@ export function Tools({
                 min="2000"
                 name="year"
                 required
-                readOnly={editing}
-                defaultValue={editing ? draft?.fiscal_year : today.slice(0, 4)}
+                readOnly={editing || !!source}
+                defaultValue={editing ? draft?.fiscal_year : source ? batchYear : today.slice(0, 4)}
                 className={input}
               />
               <input
@@ -453,7 +463,7 @@ export function Tools({
         </details>
       )}
       <div className="flex flex-wrap gap-2">
-        {tasks[tab]?.map(([title, route, fields, transform]) => (
+        {tasks[tab]?.filter(([,route])=>!extendedTerms || route!=="donations").map(([title, route, fields, transform]) => (
           <details
             key={title}
             className="rounded-xl bg-slate-50 p-3 open:w-full"
@@ -476,10 +486,16 @@ export function Tools({
                       ? Number(data.get(k))
                       : data.get(k);
                 void run(async () => {
-                  await post(
+                  if (x.end_date === "") x.end_date = null;
+                  const result = await post(
                     route.replace(":id", x.id),
                     transform ? transform(x) : x,
                   );
+                  if (extendedTerms && route === "recurring" && !result?.schedule?.id)
+                    throw Error("등록된 계약 ID를 확인할 수 없습니다.");
+                  if (extendedTerms && route === "recurring/:id/generate" &&
+                      result?.occurrence?.occurrence_date !== x.occurrence_date)
+                    throw Error("생성된 회차를 확인할 수 없습니다.");
                   form.reset();
                   refresh((n) => n + 1);
                   await done();
@@ -498,6 +514,10 @@ export function Tools({
                         </option>
                       ))}
                     </select>
+                  ) : kind === "cycle" ? (
+                    <select className={input} name={k} required defaultValue="MONTHLY">
+                      {Object.entries(cycles).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+                    </select>
                   ) : kind === "type" ? (
                     <select className={input} name={k}>
                       {Object.entries({
@@ -514,9 +534,9 @@ export function Tools({
                     </select>
                   ) : (
                     <input
-                      required
+                      required={kind !== "end"}
                       className={input}
-                      type={kind === "signed" ? "number" : kind || "text"}
+                      type={kind === "end" ? "date" : kind === "signed" ? "number" : kind || "text"}
                       name={k}
                       min={kind === "number" ? 0 : undefined}
                       defaultValue={kind === "date" ? today : undefined}

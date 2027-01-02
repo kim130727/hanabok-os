@@ -1,3 +1,4 @@
+import { approvalId, checkExpenseAction } from "../erpReceipt";
 import { useEffect, useState, type FormEvent } from "react";
 import { Send, ShieldCheck, X } from "lucide-react";
 import { workspace, type RequestApi } from "../workspace";
@@ -57,6 +58,7 @@ export function ApprovalSubmitModal({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (approverIds.length === 0 && consultantIds.length === 0) {
       setError("최소 1명 이상의 결재자 또는 협의자를 선택하세요.");
       return;
@@ -66,7 +68,7 @@ export function ApprovalSubmitModal({
     try {
       if (targetType === "expense") {
         if (!approverIds.length) throw Error("결재자를 선택하세요.");
-        await apiRequest("/api/v1/erp/expenses/" + targetId + "/submit/", {
+        const result = await apiRequest<Parameters<typeof checkExpenseAction>[1]>("/api/v1/erp/expenses/" + targetId + "/submit/", {
           method: "POST",
           body: JSON.stringify({
             consultant_ids: consultantIds,
@@ -74,22 +76,25 @@ export function ApprovalSubmitModal({
             receiver_ids: receiverIds,
           }),
         });
+        await checkExpenseAction(apiRequest, result, targetId);
       } else if (targetType === "submission") {
-        await workspaceApi.submitSubmissionForApproval(targetId, {
+        const result = await workspaceApi.submitSubmissionForApproval(targetId, {
           title: title.trim(),
           consultants: consultantIds,
           approvers: approverIds,
           receivers: receiverIds,
           note,
         });
+        approvalId(result);
       } else {
-        await workspaceApi.submitDocumentForApproval(targetId, {
+        const result = await workspaceApi.submitDocumentForApproval(targetId, {
           title: title.trim(),
           consultants: consultantIds,
           approvers: approverIds,
           receivers: receiverIds,
           content: note,
         });
+        approvalId(result);
       }
       await onSubmitted();
       onClose();

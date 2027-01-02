@@ -1,9 +1,16 @@
+import { won, expenseAmounts } from "../../expenseAmounts";
+import { checkDraft, checkExpenseAction } from "../../erpReceipt";
 import { ApprovalSubmitModal } from "../../components/ApprovalSubmitModal";
 import { PaymentQueue } from "../../PaymentQueue";
 import type { PaymentsPort } from "../../../contracts/v1/ports";
 import { Tools, exportReport } from "../../Tools";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Download, Plus, Upload } from "lucide-react";
+const FinancePanel=lazy(()=>import("../../FinancePanel"));
+const ReceiptPanel=lazy(()=>import("../../ReceiptPanel"));
+const OfferingPanel = lazy(() => import("../../OfferingPanel"));
+const BudgetPanel = lazy(() => import("../../BudgetPanel"));
+
 type ApiRequest = <T>(path: string, init?: RequestInit) => Promise<T>;
 
 interface BudgetVersionItem {
@@ -17,6 +24,7 @@ interface BudgetVersionItem {
 }
 
 export interface BudgetLineItem {
+  report_key?: string;
   id: number;
   department_id?: number;
   item_id?: number;
@@ -69,13 +77,16 @@ export default function ErpWorkspace({
   apiRequest,
   reportUrl,
   paymentsPort,
+  extendedTerms,
   initialSubTab,
 }: {
   reportUrl?: (year: number) => string;
   apiRequest: ApiRequest;
   paymentsPort?: PaymentsPort;
+  extendedTerms?: boolean;
   initialSubTab?: "budget" | "payments" | "recurring" | "donations" | "accounting";
 }) {
+  const [planning, showPlanning] = useState(false);
   const [batch, setBatch] = useState<number>();
   const [target, setTarget] = useState<ExpenseItem>();
   const [refresh, setRefresh] = useState(0);
@@ -103,7 +114,7 @@ export default function ErpWorkspace({
 
   // 확장 탭 상태 (지급 대기함 + ERP-04/05/06)
   const [subTab, setSubTab] = useState<
-    "budget" | "payments" | "recurring" | "donations" | "accounting"
+    "budget" | "payments" | "recurring" | "donations" | "accounting" | "receipts" | "finance"
   >(initialSubTab ?? "budget");
   const [schedules, setSchedules] = useState<
     Array<{
@@ -193,6 +204,8 @@ export default function ErpWorkspace({
           setError(e instanceof Error ? e.message : "정기지출 조회 실패"),
         );
     } else if (subTab === "donations") {
+      // Weekly view and legacy finance lists have distinct grants.
+      if (extendedTerms && !budgets?.permissions.can_manage_budget) return;
       void Promise.all([
         apiRequest<{ funds: typeof funds }>("/api/v1/erp/funds/"),
         apiRequest<{ donations: typeof donations }>("/api/v1/erp/donations/"),
@@ -225,7 +238,7 @@ export default function ErpWorkspace({
           ),
         );
     }
-  }, [subTab, refresh]);
+  }, [subTab, refresh, extendedTerms, budgets?.permissions.can_manage_budget]);
 
   const currentVersion =
     budgets?.versions.find((v) => v.id === selectedVersionId) || null;
@@ -247,13 +260,16 @@ export default function ErpWorkspace({
     { income: 0, expense: 0, reserved: 0, executed: 0, available: 0 },
   );
 
+  const [importYear, setImportYear] = useState(String(new Date().getFullYear()));
+  const [batchYear, setBatchYear] = useState<number>();
   async function handleBudgetUpload(file: File) {
     setError("");
     setNotice("");
     try {
       const form = new FormData();
       form.append("file", file);
-      form.append("year", String(currentVersion?.fiscal_year || 2027));
+      if (!/^2\d{3}$/.test(importYear)) throw Error("가져올 회계연도를 확인하세요.");
+      form.append("year", importYear);
       const json = await apiRequest<{
         batch: {
           id: number;
@@ -262,13 +278,19 @@ export default function ErpWorkspace({
             recalculated_income: number;
             recalculated_expense: number;
             formula_error_count: number;
+            missing_income_subtotal?: boolean;
+            income_difference?: number | null;
           };
         };
       }>("/api/v1/erp/budget-imports/", { method: "POST", body: form });
+      if (!json.batch?.id || !json.batch.summary) throw Error("예산 이관 결과가 없습니다.");
+      setBatchYear(Number(importYear));
       setBatch(json.batch.id);
       const s = json.batch.summary;
       setNotice(
-        `예산 파일 스테이징 완료 (${json.batch.filename}): 수입 ${fmtWon(s.recalculated_income)}, 지출 ${fmtWon(s.recalculated_expense)}, 수식오류 ${s.formula_error_count}건`,
+        `예산 파일 스테이징 완료 (${json.batch.filename}): 수입 ${fmtWon(s.recalculated_income)}, 지출 ${fmtWon(s.recalculated_expense)}, 수식오류 ${s.formula_error_count}건` +
+        (s.missing_income_subtotal ? " · 수입 소계 누락" : "") +
+        (s.income_difference ? " · 수입 상세와 원본 합계 차이 " + fmtWon(s.income_difference) : ""),
       );
       await loadAll(selectedVersionId);
     } catch (err) {
@@ -294,9 +316,13 @@ export default function ErpWorkspace({
     }
   }
 
+  const [creating, setCreating] = useState(false);
+  let entered = 0;
+  try { entered = won(expAmount); } catch { /* Show errors on submit. */ }
+
   async function handleCreateExpense(e: React.FormEvent) {
     e.preventDefault();
-    if (!currentVersion || !expLineId) return;
+    if (creating || !currentVersion || !expLineId) return;
     const department = expenseLines.find(
       (l) => l.id === Number(expLineId),
     )?.department_id;
@@ -313,24 +339,18 @@ export default function ErpWorkspace({
     setError("");
     setNotice("");
     try {
-      await apiRequest("/api/v1/erp/expenses/", {
+      setCreating(true);
+      const { lines, total } = expenseAmounts({
+        lines: [...allocations, { budget_line_id: Number(expLineId), amount: expAmount, memo: expMemo }],
+      });
+      const result = await apiRequest<Parameters<typeof checkDraft>[0]>("/api/v1/erp/expenses/", {
         method: "POST",
         body: JSON.stringify({
-          budget_version_id: currentVersion.id,
-          title: expTitle,
-          department_id: expenseLines.find((l) => l.id === Number(expLineId))
-            ?.department_id,
-          description: expMemo,
-          lines: [
-            ...allocations,
-            {
-              budget_line_id: Number(expLineId),
-              amount: Number(expAmount),
-              memo: expMemo,
-            },
-          ],
+          budget_version_id: currentVersion.id, title: expTitle,
+          department_id: department, description: expMemo, lines,
         }),
       });
+      checkDraft(result, total, expenses.map(e => e.id));
       allocate([]);
       setExpTitle("");
       setExpAmount("");
@@ -341,6 +361,8 @@ export default function ErpWorkspace({
       setError(
         err instanceof Error ? err.message : "지출 신청 작성에 실패했습니다.",
       );
+    } finally {
+      setCreating(false);
     }
   }
 
@@ -368,12 +390,16 @@ export default function ErpWorkspace({
     setError("");
     setNotice("");
     try {
-      await apiRequest(`/api/v1/erp/expenses/${expense.id}/payments/`, {
+      const result = await apiRequest<Parameters<typeof checkExpenseAction>[1]>(`/api/v1/erp/expenses/${expense.id}/payments/`, {
         method: "POST",
         body: JSON.stringify({
           amount: expense.remaining_amount,
           reference_no: references.get(expense.id),
         }),
+      });
+      await checkExpenseAction(apiRequest, result, expense.id, {
+        amount: expense.remaining_amount, paidBefore: expense.paid_amount,
+        reference: references.get(expense.id)!,
       });
       references.delete(expense.id);
       setNotice(
@@ -505,6 +531,12 @@ export default function ErpWorkspace({
               )}
 
             {budgets?.permissions.can_manage_budget && (
+              <label className="text-xs">이관 회계연도{" "}
+                <input className="w-16 border rounded p-1" inputMode="numeric"
+                  value={importYear} onChange={e => setImportYear(e.target.value)} />
+              </label>
+            )}
+            {budgets?.permissions.can_manage_budget && (
               <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">
                 <Upload className="w-4 h-4" /> 예산 파일 업로드
                 <input
@@ -545,8 +577,26 @@ export default function ErpWorkspace({
           </div>
         </div>
 
-        {subTab !== "payments" && (
+        {extendedTerms && subTab === "donations" && (
+          <details className="min-w-0 rounded-xl bg-slate-50 p-3">
+            <summary className="cursor-pointer text-sm font-bold text-indigo-800">헌금 수납 · 배분 및 주간 마감</summary>
+            <Suspense fallback="주간 원장 준비 중…">
+              <OfferingPanel api={apiRequest} refresh={()=>setRefresh(x=>x+1)}/>
+            </Suspense>
+          </details>
+        )}
+        {extendedTerms && subTab === "budget" && (
+          <details className="min-w-0 rounded-xl bg-slate-50 p-3" onToggle={e=>showPlanning(e.currentTarget.open)}>
+            <summary className="cursor-pointer text-sm font-bold text-indigo-800">다년도 예산 · 대조 및 버전 관리</summary>
+            {planning && <Suspense fallback="예산 화면 준비 중…"><BudgetPanel api={apiRequest} refresh={loadAll}/></Suspense>}
+          </details>
+        )}
+        {extendedTerms && subTab==="receipts"&&<Suspense fallback="발급센터 준비 중…"><ReceiptPanel api={apiRequest}/></Suspense>}
+        {extendedTerms&&subTab==="finance"&&<Suspense fallback="결산 준비 중…"><FinancePanel api={apiRequest}/></Suspense>}
+        {subTab !== "payments" && subTab !== "receipts" && subTab!=="finance" && (
           <Tools
+            extendedTerms={extendedTerms}
+            batchYear={batchYear}
             key={String(selectedVersionId) + currentVersion?.status}
             draft={
               currentVersion?.status === "DRAFT" ? currentVersion : undefined
@@ -581,7 +631,9 @@ export default function ErpWorkspace({
               ...(paymentsPort ? ([["payments", "지급 대기함"]] as const) : []),
               ["recurring", "정기지출 (ERP-04)"],
               ["donations", "헌금 · 지정기금 (ERP-05)"],
+              ...(extendedTerms?([["receipts","기부금영수증 발급센터"]] as const):[]),
               ["accounting", "복식부기 · 은행대사 (ERP-06)"],
+              ...(extendedTerms?([["finance","결산 및 보고서"]] as const):[]),
             ] as const
           ).map(([key, label]) => (
             <button
@@ -648,7 +700,7 @@ export default function ErpWorkspace({
           </div>
         )}
 
-        {subTab === "donations" && (
+        {subTab === "donations" && (!extendedTerms || budgets?.permissions.can_manage_budget) && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <h3 className="font-semibold text-sm text-slate-700">
@@ -877,8 +929,8 @@ export default function ErpWorkspace({
               </select>
               <input
                 required
-                type="number"
-                min={1}
+                type="text"
+                inputMode="numeric"
                 value={expAmount}
                 onChange={(e) => setExpAmount(e.target.value)}
                 placeholder="신청 금액(원) *"
@@ -891,6 +943,7 @@ export default function ErpWorkspace({
                 className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm"
               />
               <button
+                disabled={creating}
                 type="submit"
                 className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
               >
@@ -902,15 +955,14 @@ export default function ErpWorkspace({
                   className="text-indigo-700 font-bold"
                   disabled={
                     !expLineId ||
-                    !Number.isSafeInteger(+expAmount) ||
-                    +expAmount <= 0
+                    !entered || creating
                   }
                   onClick={() => {
                     allocate([
                       ...allocations,
                       {
                         budget_line_id: +expLineId,
-                        amount: +expAmount,
+                        amount: entered,
                         memo: expMemo,
                       },
                     ]);
@@ -940,7 +992,7 @@ export default function ErpWorkspace({
                   <b>
                     합계{" "}
                     {fmtWon(
-                      allocations.reduce((n, l) => n + l.amount, +expAmount),
+                      allocations.reduce((n, l) => n + l.amount, entered),
                     )}
                   </b>
                 )}
@@ -1003,7 +1055,8 @@ export default function ErpWorkspace({
                       <button
                         type="button"
                         disabled={paying}
-                        onClick={() => void handleConfirmPayment(exp)}
+                        onClick={() => paymentsPort && "confirmReviewed" in paymentsPort
+                          ? setSubTab("payments") : void handleConfirmPayment(exp)}
                         className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700"
                       >
                         잔액 지급 확인 ({fmtWon(exp.remaining_amount)})

@@ -1,3 +1,6 @@
+import type {FilterTools} from "./XlsxFilterDialog";
+import type {SortBy} from "../adapters/office/xlsxSortDetails.js";
+import type {AutoFillTools} from "./XlsxAutoFillDialog";
 import type {AutoKind} from "../adapters/office/docxAutoFields";
 import type {Kind as InfoKind} from "../adapters/office/docxInfoFields";
 import type {Mode as WrapMode} from "../adapters/office/docxPictureWrap";
@@ -122,11 +125,17 @@ export interface OfficeRibbonProps {
   onRename?: () => void;
   onDelete?: () => void;
   onClose: () => void;
-  onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void;
+  onSpacing?: (mode:'spacing'|'tabs')=>void; onLists?: ()=>void; autoFillTools?: AutoFillTools; onPasteSpecial?: ()=>void; onNumberDetails?: ()=>void; onSheetAlignment?: ()=>void; onSheetBorders?: ()=>void; onStyles?: ()=>void; onScriptFonts?: (mode:'fonts'|'typography')=>void;
   underlineMenu?: React.ReactNode;
   onSections?: ()=>void;
   onStructure?: (action:StructureAction)=>void;
   copyRestricted?: boolean;
+  onInputSettings?: () => void;
+  onXlsxTable?: ()=>void;
+  filterTools?: FilterTools;
+  onSortDetails?: (by:SortBy)=>void;
+  onCalculation?: ()=>void;
+  onDefinedNames?: ()=>void;
   onMathFunctions?: ()=>void;
   onConversion?: (mode:"import"|"export"|"review")=>void;
   onAdvancedFind?: ()=>void;
@@ -160,6 +169,7 @@ export interface OfficeRibbonProps {
   onLineNumbers?: ()=>void;
   onPageLayout?: ()=>void;
   onDirection?: () => void;
+  sheetSizes?: React.ReactNode;
   extraControls?: React.ReactNode;
   compact?: boolean;
   unsaved?: boolean;
@@ -348,12 +358,20 @@ export function OfficeRibbon({
   onClose,
   onSpacing,
   onLists,
+  onXlsxTable,
+  filterTools,
+  onSortDetails,
+  autoFillTools,
+  onPasteSpecial,
+  onNumberDetails,
+  onSheetAlignment,
+  onSheetBorders,
   onStyles,
   onScriptFonts,
   underlineMenu,
   onSections,
   onStructure,
-  copyRestricted, onMathFunctions, onConversion, onAdvancedFind, onLanguage, onMath, onProtection, onMailMerge, onControls, onComments, onRevisions, onNotes, onIndex, onToc, onAutoField, onInfoField, onReferences, onArrange, onFloatingShape, onEffects, onFormat, onAnchor, onWrap,
+  copyRestricted, onInputSettings, onCalculation, onDefinedNames, onMathFunctions, onConversion, onAdvancedFind, onLanguage, onMath, onProtection, onMailMerge, onControls, onComments, onRevisions, onNotes, onIndex, onToc, onAutoField, onInfoField, onReferences, onArrange, onFloatingShape, onEffects, onFormat, onAnchor, onWrap,
   pictureHit,
   onTableData,
   onTableStyle,
@@ -365,7 +383,7 @@ export function OfficeRibbon({
   onLineNumbers,
   onPageLayout,
   onDirection,
-  extraControls,
+  sheetSizes, extraControls,
   compact = false,
   unsaved = false,
 }: OfficeRibbonProps) {
@@ -388,11 +406,12 @@ export function OfficeRibbon({
       : null;
 
   const layoutTabs = engineKey ? RIBBON_TAB_LAYOUTS[engineKey].filter(tab => {
+    if (tab.key === "data") return !!onSortDetails;
     if (tab.key === "formulas") return !!onMathFunctions;
     if (tab.key === "mailings") return !!onMailMerge;
     if (tab.key === "developer") return !!onControls;
     if (tab.key === "picture") return pictureHit || commandAdapter?.canExecute("imageTransform", { action: "flipH" });
-    if (tab.key === "table") return tableHit || commandAdapter?.canExecute("tableAction", "selectTable");
+    if (tab.key === "table") return engineKey==="betteroffice-xlsx"?!!onXlsxTable:tableHit || commandAdapter?.canExecute("tableAction", "selectTable");
     return true;
   }) : null;
   const lostContext = (activeTab === "table" || activeTab === "picture")
@@ -431,7 +450,26 @@ export function OfficeRibbon({
     if (onPrint) items.push({ label: "인쇄 · PDF", keywords: "print pdf 인쇄 출력", disabled: busy, onRun: onPrint });
     if (onDownload) items.push({ label: "원본 다운로드", keywords: "download 다운로드 내보내기", disabled: saving, onRun: onDownload });
     if (onSubmitApproval) items.push({ label: "전자결재 상신", keywords: "approval 전자결재 상신", disabled: !canEdit || loading, onRun: onSubmitApproval });
-    if (onMathFunctions) items.push({ label: "함수 모음 (150종)", keywords: "formula function excel 수식 함수 수학 통계 람다 배열 달력", disabled: busy || !canEdit, onRun: onMathFunctions });
+    if (onInputSettings) items.push({label:"환경 · 숫자 입력",keywords:"소수 천 단위 구분자 로캘",disabled:busy || !canEdit,onRun:onInputSettings});
+    if (onXlsxTable && engineKey==="betteroffice-xlsx") items.push({label:"표 구조",keywords:"자동 확장 행 열 이름 삭제 머리글 총계 필터",disabled:busy || !canEdit,onRun:onXlsxTable});
+    if (filterTools && engineKey==="betteroffice-xlsx") {
+      for (const [mode,label] of filterTools.modes.slice(10))
+        items.push({label,keywords:"데이터 날짜 필터 "+label,disabled:busy || !canEdit,onRun:()=>filterTools.open(mode)});
+    }
+    if (filterTools && engineKey==="betteroffice-xlsx") items.push({label:"고급 필터",keywords:"데이터 빈 셀 AND OR 상위 하위 백분율 평균 초과 셀 색 아이콘 해제",disabled:busy || !canEdit,onRun:()=>filterTools.open("blank")});
+    if (onSortDetails && engineKey==="betteroffice-xlsx") items.push({label:"정렬 상세",keywords:"데이터 정렬 셀 색상 글자색 아이콘 사용자 지정 목록 왼쪽 대소문자 숫자 문자열 빈 셀 오류값 병합",disabled:busy || !canEdit,onRun:()=>onSortDetails("value")});
+    if (autoFillTools && engineKey==="betteroffice-xlsx") {
+      for (const [mode,label] of autoFillTools.modes) items.push({label:"자동 채우기 · "+label,keywords:"채우기 연속 데이터 "+label,
+        disabled:busy || !canEdit,onRun:()=>autoFillTools.open(mode)});
+    }
+    if (onPasteSpecial && engineKey==="betteroffice-xlsx") items.push({label:"선택 붙여넣기",keywords:"붙여넣기 연산 더하기 빼기 곱하기 나누기 값 수식 숫자 형식 열 너비 테두리 제외 메모 유효성 검사",disabled:busy || !canEdit,onRun:onPasteSpecial});
+    if (onNumberDetails && engineKey==="betteroffice-xlsx") items.push({label:"숫자 형식 세부",keywords:"표시 형식 서식 문자열 백슬래시 인용 별표 공백 퍼센트 음수 괄호 빨간색 0 숨김 텍스트 접두사 소수 유효 숫자 분수 조건부 로캘 날짜 경과 시간",disabled:busy || !canEdit,onRun:onNumberDetails});
+    if (onSheetAlignment && engineKey==="betteroffice-xlsx") items.push({label:"맞춤과 병합",keywords:"선택 영역 가운데 양쪽 분산 정렬 축소 읽기 방향 셀 복사 행 열 삽입",disabled:busy || !canEdit,onRun:onSheetAlignment});
+    if (onSheetBorders && engineKey==="betteroffice-xlsx") items.push({label:"테두리 상세",keywords:"이중 굵은 가는 점선 대각선 RGB 테마 선 색 회전 세로 쓰기 정렬",disabled:busy || !canEdit,onRun:onSheetBorders});
+    if (onStyles && engineKey==="betteroffice-xlsx") items.push({label:"셀 스타일",keywords:"테마 글꼴 자동 위첨자 아래첨자 회계 밑줄 채우기 색조 중복 합치기",disabled:busy || !canEdit,onRun:onStyles});
+    if (onCalculation) items.push({label:"계산 옵션",keywords:"수식 재계산 자동 반복 현재 시트 계산 캐시 무효화 의존성 데이터 표",disabled:busy || !canEdit,onRun:onCalculation});
+    if (onDefinedNames) items.push({ label: "이름 관리자", keywords: "excel defined name 수식 범위 이름 정의", disabled: busy, onRun: onDefinedNames });
+    if (onMathFunctions) items.push({ label: "함수 모음", keywords: "formula function excel 수식 함수 수학 통계 람다 배열 달력 금융 채권 이표 수익률 듀레이션", disabled: busy || !canEdit, onRun: onMathFunctions });
     if (onToc) items.push({ label: "자동 목차", keywords: "toc 목차 차례", disabled: busy || !canEdit, onRun: onToc });
     if (onMath) items.push({ label: "수식 갤러리 (OMML)", keywords: "math equation omml 수식 분수 근호", disabled: busy || !canEdit, onRun: onMath });
     if (onLanguage) items.push({ label: "언어 · 맞춤법 검사", keywords: "spell language dictionary 맞춤법 언어 사전 자동 고침", disabled: busy || !canEdit, onRun: onLanguage });
@@ -457,7 +495,7 @@ export function OfficeRibbon({
     return items;
   }, [
     onSave, canSave, onPrint, onDownload, saving, onSubmitApproval, canEdit, loading,
-    onMathFunctions, busy, onToc, onMath, onLanguage, onProtection, onHeaders, onSections,
+    onXlsxTable, filterTools, onSortDetails, autoFillTools, onPasteSpecial, onNumberDetails, onSheetAlignment, onSheetBorders, onStyles, engineKey, onInputSettings, onCalculation, onDefinedNames, onMathFunctions, busy, onToc, onMath, onLanguage, onProtection, onHeaders, onSections,
     onPageLayout, onLineNumbers, onNotes, onIndex, onReferences, onRevisions, onComments,
     onFloatingShape, onMailMerge, onControls, onAdvancedFind, onConversion, copyRestricted, properties,
   ]);
@@ -629,15 +667,15 @@ export function OfficeRibbon({
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab && activeLayoutTab.key !== "home" &&
     engineKey === "betteroffice-xlsx" && commandAdapter ? (
-    <XlsxRibbon onMathFunctions={onMathFunctions} key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
+    <XlsxRibbon onXlsxTable={onXlsxTable} filterTools={filterTools} onSortDetails={onSortDetails} onCalculation={onCalculation} onDefinedNames={onDefinedNames} onMathFunctions={onMathFunctions} key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab && activeLayoutTab.key !== "home" &&
     engineKey === "betteroffice-pptx" && commandAdapter ? (
     <PptxRibbon key={activeLayoutTab.key} tab={activeLayoutTab.key} adapter={commandAdapter}
       actions={allActions} locked={busy || !canEdit} busy={busy} run={run} />
   ) : !term && activeLayoutTab?.key === "home" && engineKey && commandAdapter ? (
-    <HomeRibbon onAdvancedFind={onAdvancedFind} key={engineKey} engine={engineKey} adapter={commandAdapter} actions={allActions}
-      locked={busy || !canEdit} busy={busy} run={run} extras={extraControls} underlineMenu={underlineMenu} onScriptFonts={onScriptFonts} onSpacing={onSpacing} onLists={onLists} onStyles={onStyles} />
+    <HomeRibbon sheetSizes={sheetSizes} onAdvancedFind={onAdvancedFind} key={engineKey} engine={engineKey} adapter={commandAdapter} actions={allActions}
+      locked={busy || !canEdit} busy={busy} run={run} extras={extraControls} underlineMenu={underlineMenu} onScriptFonts={onScriptFonts} onSpacing={onSpacing} onLists={onLists} autoFillTools={autoFillTools} onPasteSpecial={onPasteSpecial} onNumberDetails={onNumberDetails} onSheetAlignment={onSheetAlignment} onSheetBorders={onSheetBorders} onStyles={onStyles} />
   ) : (
     <div className="hb-home">
       {term ? (
@@ -674,6 +712,7 @@ export function OfficeRibbon({
             <div className="flex items-center gap-1">
               {versions && <RibbonButton icon={<FileText className="w-3.5 h-3.5" />} label="버전" disabled={busy} onClick={versions.compare} />}
               {recovery && <RibbonButton icon={<FileText className="w-3.5 h-3.5" />} label="복구" disabled={busy} onClick={() => setShowRecovery(true)} />}
+              {onInputSettings && <RibbonButton icon={<Settings2 size={14}/>} label="환경" disabled={busy || !canEdit} onClick={onInputSettings} />}
               {properties && <RibbonButton icon={<FileText className="w-3.5 h-3.5" />} label="정보" disabled={busy} onClick={() => setShowProperties(true)} />}
               {onCreateNew && (
                 <RibbonButton icon={<FilePlus2 className="w-3.5 h-3.5" />} label="새 문서" onClick={onCreateNew} />

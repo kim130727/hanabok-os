@@ -1,0 +1,10 @@
+export type DefinedName={name:string;scope:number|null;refersTo:string;comment:string;hidden:boolean;external:boolean;readonly:boolean;warning:string};
+export type NameIndex={sheets:{name:string;visible:boolean}[];items:DefinedName[];links:string;locked:boolean};
+export type NameChange=Pick<DefinedName,"name"|"scope"|"refersTo">&{action:"create"|"update"|"delete"};
+export function identifierError(name:string):string;
+export function nameIndex(bytes:Uint8Array):NameIndex;
+export function definitionError(index:NameIndex,change:NameChange):string;
+export function resolveName(items:DefinedName[],name:string,active:number|null):DefinedName|undefined;
+export function selectionRef(sheet:string,range:string):string;
+export function assertNamePreserved(index:NameIndex,bytes:Uint8Array):Uint8Array;
+export function editName(bytes:Uint8Array,request:NameChange):Promise<Uint8Array>;

@@ -1,3 +1,4 @@
+import { approvalId } from "../erpReceipt";
 export const base = "/approvals/";
 export const accounts = "/accounts/";
 export const boxes = {
@@ -27,6 +28,8 @@ export interface Member {
   profile?: Record<string, string>;
 }
 export interface Summary {
+  approved_on?: string;
+  department_name?: string;
   id: number;
   title: string;
   content: string;
@@ -73,7 +76,13 @@ export function configurePortal(
   adapter: Operation,
   go?: (url: string) => void,
 ) {
-  api = adapter;
+  api = async <T>(op: string, data?: object) => {
+    const response = await adapter<T>(op, data);
+    if (op === "draft" || op === "submit") {
+      approvalId(response as Parameters<typeof approvalId>[0], true);
+    }
+    return response;
+  };
   navigate = go ?? ((url) => location.assign(url));
 }
 export const errorText = (e: unknown) =>

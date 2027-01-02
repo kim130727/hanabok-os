@@ -85,6 +85,9 @@ export async function transformXlsxWorkbook(
   const ws = wb.worksheets[sheetIndex] ?? wb.worksheets[0];
   if (!ws) throw new Error("변환할 워크시트를 찾을 수 없습니다.");
 
+  if ((action.kind === "sortColumn" || action.kind === "sortMultiColumn") && ws.model.merges?.length)
+    throw new Error("병합된 셀이 있어 정렬할 수 없습니다. 먼저 병합을 해제하세요.");
+
   if (action.kind === "freeze") {
     if (action.mode === "topRow") {
       ws.views = [{ state: "frozen", ySplit: 1 }];

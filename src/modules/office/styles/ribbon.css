@@ -306,6 +306,20 @@
   white-space: nowrap;
 }
 
+/* Keep the sheet's two cell menus and the final tools menu visible together. */
+@container ribbon (1040px < width < 1440px) {
+  .hanabok-office-root .hb-home:has(.hb-cell-actions) .hb-group {
+    padding-inline: 3px;
+  }
+  .hanabok-office-root .hb-home:has(.hb-cell-actions) .hb-key {
+    padding-inline: 3px;
+    min-width: 24px;
+  }
+  .hanabok-office-root .hb-home:has(.hb-cell-actions) .hb-arrow {
+    min-width: 16px;
+  }
+}
+
 /* Responsive container queries so single-row pill never overflows at 1024px or 960px */
 @container ribbon (max-width: 1040px) {
   .hanabok-office-root .hb-group {
@@ -373,3 +387,16 @@
 .hanabok-office-root .hb-key.hb-underline-options { min-width: 16px; width: 16px; padding: 0; margin-left: -2px; }
 .hanabok-office-root .hb-underline-themes { display:flex; gap:2px; }
 .hanabok-office-root .hb-underline-themes .hb-key { text-decoration:underline; }
+
+/* The pinned XLSX editor also emits tab buttons for hidden worksheets. */
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-sheet-tabs"] [role="tab"][hidden] {
+  display: none !important;
+}
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-sheet-tabs"] [role="tab"][data-grouped] {
+  background-color: #d1fae5 !important;
+  color: #065f46;
+  box-shadow: inset 0 -2px #059669;
+}
+.hanabok-office-root .hanabok-office-canvas [data-testid="xlsx-sheet-tabs"] [role="tab"][data-grouped][aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px #065f46;
+}

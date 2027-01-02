@@ -1,0 +1,13 @@
+import type {Steps} from "./xlsxRangeEdit.js";
+import type {Separators} from "./xlsxCellInput.js";
+export type SheetEntry={name:string;state:string;index:number};
+export type TabInfo={sheets:SheetEntry[];visible:SheetEntry[];active:number;locked:boolean;group:string[]};
+export type TabAction="rename"|"delete"|"duplicate"|"insert"|"left"|"right";
+export function workbookTabs(bytes:Uint8Array,readGroup?:boolean):TabInfo;
+export function assertHiddenSheets(before:TabInfo,bytes:Uint8Array):Uint8Array;
+export function copyName(name:string,names:string[]):string;
+export function sheetNameError(name:string,names:string[],original?:string):string;
+export function selectTabs(visible:string[],active:string,group:string[],target:string,extend:boolean):string[];
+export function groupSteps(sheets:readonly {editable:boolean;name:string;sheetId:string;visibility?:string;kind?:string}[],group:string[],range:string,input:string,separators:Separators,date1904:boolean):Steps;
+export function editTab(bytes:Uint8Array,request:{action:TabAction;name:string;value:string}):Promise<Uint8Array>;
+export function saveGroup(bytes:Uint8Array,group:string[]):Uint8Array;

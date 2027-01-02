@@ -1,3 +1,4 @@
+import { checkPaymentReceipt } from "./paymentReview";
 import type { PaymentsPort } from "../contracts/v1/ports";
 import type { Operation } from "./eapproval/api";
 let cachedCsrfToken = "";
@@ -64,10 +65,11 @@ export async function connectHost() {
 export const hostPayments: PaymentsPort = {
   queue: (page) => apiRequest("/api/v1/erp/payment-queue/?page=" + page),
   async confirm(id, amount, reference_no) {
-    await apiRequest("/api/v1/erp/expenses/" + id + "/payments/", {
+    const result = await apiRequest("/api/v1/erp/expenses/" + id + "/payments/", {
       method: "POST",
       body: JSON.stringify({ amount, reference_no }),
     });
+    checkPaymentReceipt(result, id, amount, reference_no);
   },
 };
 export const gateway: Operation = (op, data = {}) =>

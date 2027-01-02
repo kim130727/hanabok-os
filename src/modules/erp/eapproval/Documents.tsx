@@ -1,3 +1,5 @@
+import { ApprovalFilters } from "../ApprovalFilters";
+import { emptyFilter, matchesApproval } from "../paymentReview";
 import { navigate } from "./api";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -36,6 +38,7 @@ export function Documents({
   me: Member;
   folder: keyof typeof boxes;
 }) {
+  const [filter, setFilter] = useState(emptyFilter);
   const [all, setAll] = useState<Summary[]>();
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -52,7 +55,7 @@ export function Documents({
         received: d.received,
         completed: d.status === "COMPLETED",
         rejected: d.status === "REJECTED",
-      })[folder] &&
+      })[folder] && matchesApproval(d, filter) &&
       [d.id, d.title, d.content, d.created_by]
         .join(" ")
         .toLowerCase()
@@ -85,6 +88,10 @@ export function Documents({
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
+      {all?.some(d => d.approved_on || d.department_name) && (
+        <ApprovalFilters value={filter} change={setFilter}
+          departments={[...new Set(all.map(d => d.department_name || "").filter(Boolean))]} />
+      )}
       <Banner message={error} />
       {!error && !items.length && (
         <p className="py-10 text-center text-slate-500">
@@ -101,6 +108,7 @@ export function Documents({
             <Tag value={d.status} />
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-semibold text-base">{d.title}</h2>
+              {d.department_name} {d.approved_on && "승인일 " + d.approved_on}
               <div className="text-xs text-slate-500 mt-1">
                 #{d.id} · {d.created_by} · {formatDate(d.updated_at)}
                 {d.pending && (

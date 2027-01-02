@@ -1,3 +1,4 @@
+import {externalIndex,externalChanged} from "./xlsxExternalFunctions.js";
 import { inspectOoxmlPackage } from "./ooxmlPackage.js";
 import { compareMarkup } from "./markupCompatibility.js";
 
@@ -13,6 +14,7 @@ export function checkOfficeSave(original, candidate, format) {
     ? inspectOoxmlPackage(original, format)
     : { ok: true, partNames: [], relationships: [] };
   if (!before.ok) return "INVALID_ORIGINAL";
+  if (format==="xlsx"&&externalChanged(externalIndex(before),externalIndex(after))) return "EXTERNAL_FORMULA_LOSS";
   const remaining = new Set(after.partNames);
   for (const part of before.partNames) {
     if (part.endsWith("/") || remaining.has(part)) continue;

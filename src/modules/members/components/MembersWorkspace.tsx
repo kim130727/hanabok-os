@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ConfiguredWorkspace } from "./ConfiguredWorkspace";
+import type { ChurchPort } from "../configuration";
+import { checkedApply, checkedBatch } from "../importBatch";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BarChart3,
   Briefcase,
@@ -69,7 +72,14 @@ const GENDER_LABELS: Record<string, string> = {
   U: "-",
 };
 
-export function MembersWorkspace({
+export function MembersWorkspace(props: MembersWorkspaceProps | { configuration: ChurchPort }) {
+  if ("configuration" in props) {
+    return <ConfiguredWorkspace key={props.configuration.sessionKey} port={props.configuration} />;
+  }
+  return <LegacyWorkspace {...props} />;
+}
+
+function LegacyWorkspace({
   api,
   host,
   legacyProfileUrl,
@@ -347,31 +357,54 @@ export function MembersWorkspace({
     }
   }
 
+  const importing = useRef(false);
+  const [importBusy, setImportBusy] = useState(false);
+  const currentApi = useRef(api);
+  useEffect(() => {
+    currentApi.current = api;
+    setStagedBatch(null);
+  }, [api]);
+
   async function handleStageImport(file: File) {
+    if (importing.current || !data?.can_import) return;
+    importing.current = true;
+    setImportBusy(true);
+    setStagedBatch(null);
     setError("");
     setNotice("");
     try {
-      const batch = await api.stageImport(file);
+      const batch = checkedBatch(await api.stageImport(file));
+      if (api !== currentApi.current) return;
       setStagedBatch(batch);
       setNotice(
         `가져오기 준비: 신규 ${batch.summary.valid_rows} · 중복 ${batch.summary.duplicate_rows} · 오류 ${batch.summary.error_rows}`,
       );
     } catch (err) {
       setError(classifyError(err).message || "파일 업로드에 실패했습니다.");
+    } finally {
+      importing.current = false;
+      setImportBusy(false);
     }
   }
 
   async function handleApplyImport() {
-    if (!stagedBatch) return;
+    if (importing.current || !data?.can_import || !stagedBatch?.summary.valid_rows) return;
+    importing.current = true;
+    setImportBusy(true);
+    setNotice("");
     setError("");
     try {
-      const res = await api.applyImport(stagedBatch.id);
+      const res = checkedApply(await api.applyImport(stagedBatch.id), stagedBatch);
+      if (api !== currentApi.current) return;
       setNotice(`반영 완료: 신규 ${res.created}건, 건너뜀 ${res.skipped}건`);
       setStagedBatch(null);
       onDataChanged?.();
       await loadMembers();
     } catch (err) {
       setError(classifyError(err).message || "반영에 실패했습니다.");
+    } finally {
+      importing.current = false;
+      setImportBusy(false);
     }
   }
 
@@ -689,6 +722,7 @@ export function MembersWorkspace({
                     <input
                       type="file"
                       accept=".csv,.xlsx"
+                      disabled={importBusy}
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
@@ -804,6 +838,7 @@ export function MembersWorkspace({
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
+                        disabled={importBusy || !stagedBatch.summary.valid_rows}
                         onClick={() => void handleApplyImport()}
                         className="px-2.5 py-1 rounded bg-amber-600 text-white font-semibold hover:bg-amber-700"
                       >
@@ -811,6 +846,7 @@ export function MembersWorkspace({
                       </button>
                       <button
                         type="button"
+                        disabled={importBusy}
                         onClick={() => setStagedBatch(null)}
                         className="px-2.5 py-1 rounded border border-amber-300 text-amber-900"
                       >
@@ -820,7 +856,7 @@ export function MembersWorkspace({
                   </div>
                   {stagedBatch.rows && stagedBatch.rows.length > 0 && (
                     <div className="max-h-32 overflow-y-auto bg-white rounded border border-amber-200 divide-y divide-amber-100">
-                      {stagedBatch.rows.slice(0, 10).map((r) => (
+                      {stagedBatch.rows.map((r) => (
                         <div key={r.id} className="px-2.5 py-1 flex items-center justify-between gap-2">
                           <span>
                             #{r.row_number} <strong>{r.name || "-"}</strong> {r.member_no ? `(${r.member_no})` : ""}
@@ -830,7 +866,7 @@ export function MembersWorkspace({
                               ? `오류: ${r.errors.join(", ")}`
                               : r.duplicate_member_id
                                 ? `중복 (#${r.duplicate_member_id})`
-                                : "신규"}
+                                : r.resolution === "PENDING" ? "파일 내 중복" : "신규"}
                           </span>
                         </div>
                       ))}

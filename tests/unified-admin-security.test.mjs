@@ -482,13 +482,11 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
   assert.equal(crossDocSubmit.status, 403);
 
   // 정상 지출결의서 상신
-  const subRes = await handleSubmitApproval(
+  const submitOnce = (amount = 300000, docType = "EXPENSE") => handleSubmitApproval(
     {
       request: jsonReq("https://os.hanabok.org/api/churches/church-a/approvals", "POST", "tok-req", {
         title: "교육부 여름성경학교 교재비",
-        docType: "EXPENSE",
-        departmentId: "education",
-        amount: 300000,
+        requestId: "h02", docType, departmentId: "education", amount,
       }),
       env: TEST_ENV,
       store,
@@ -496,8 +494,14 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
     },
     "church-a",
   );
+  assert.equal((await submitOnce(0)).status, 400);
+  assert.equal((await submitOnce(1, "UNKNOWN")).status, 400);
+  const subRes = await submitOnce();
   assert.equal(subRes.status, 201);
   const { approval } = await subRes.json();
+  assert.ok(approval.id);
+  assert.equal((await (await submitOnce("30만원")).json()).approval.id, approval.id);
+  assert.equal((await submitOnce(200000)).status, 409);
 
   // 결재자 교체 (u-old-approver -> u-new-approver)
   const reassignRes = await handleReassignApproval(
@@ -594,12 +598,12 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
   );
   assert.equal(adminConfirm.status, 403);
 
-  const payerConfirm = await handleConfirmPayment(
+  const confirmOnce = (body) => handleConfirmPayment(
     {
       request: jsonReq(
         `https://os.hanabok.org/api/churches/church-a/erp/payments/${approval.id}/confirm`,
         "POST",
-        "tok-pay",
+        "tok-pay", body,
       ),
       env: TEST_ENV,
       store,
@@ -608,6 +612,10 @@ test("결재자 교체 후 이전 담당자 승인 차단, 동시 중복 승인 
     "church-a",
     approval.id,
   );
+  assert.equal((await confirmOnce({amount:1})).status,400);
+  const confirmations = await Promise.all([confirmOnce(),confirmOnce({amount:300000})]);
+  assert.deepEqual(confirmations.map(r=>r.status).sort(), [200,409]);
+  const payerConfirm = confirmations.find(r=>r.ok);
   assert.equal(payerConfirm.status, 200);
   assert.equal((await payerConfirm.json()).expense.status, "PAID");
 });

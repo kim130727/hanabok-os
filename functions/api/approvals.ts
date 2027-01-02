@@ -1,3 +1,4 @@
+import { won } from "../../src/modules/erp/expenseAmounts";
 import {
   AuthError,
   authenticateRequest,
@@ -118,6 +119,7 @@ export async function handleSubmitApproval(
       docType?: "EXPENSE" | "OFFICIAL" | "GENERAL";
       departmentId?: string;
       amount?: number;
+      requestId?: string;
       sourceDocumentId?: string | null;
       sourceChurchId?: string | null;
       description?: string;
@@ -136,8 +138,16 @@ export async function handleSubmitApproval(
     if (!departmentId) {
       return Response.json({ error: "부서를 선택해 주세요." }, { status: 400 });
     }
-    const amount = Number(body.amount ?? 0);
-    if (!Number.isFinite(amount) || amount < 0) {
+    if (!["EXPENSE", "OFFICIAL", "GENERAL"].includes(docType)) {
+      return Response.json({ code: "UNSUPPORTED", error: "지원하지 않는 결재 유형입니다." }, { status: 400 });
+    }
+    if (body.requestId !== undefined && (typeof body.requestId !== "string" || !/^[a-zA-Z0-9-]{1,100}$/.test(body.requestId))) {
+      return Response.json({ error: "요청 ID 오류" }, { status: 400 });
+    }
+    let amount = 0;
+    try {
+      if (docType === "EXPENSE" || (body.amount != null && body.amount !== 0)) amount = won(body.amount);
+    } catch {
       return Response.json({ error: "올바른 금액을 입력해 주세요." }, { status: 400 });
     }
 
@@ -195,7 +205,9 @@ export async function handleSubmitApproval(
     }
 
     const now = new Date().toISOString();
-    const approvalId = randomId("apr");
+    const approvalId = body.requestId
+      ? "apr_" + encodeURIComponent(verified.uid) + "_" + body.requestId
+      : randomId("apr");
     const steps: ApprovalStep[] = approverUids.map((uid, idx) => ({
       stepOrder: idx + 1,
       approverUid: uid,
@@ -225,7 +237,16 @@ export async function handleSubmitApproval(
       updatedAt: now,
     };
 
-    await store.setDoc(`churches/${churchId}/approvals/${approvalId}`, approval);
+    const path = "churches/" + churchId + "/approvals/" + approvalId;
+    if (!await store.createDocIfAbsent(path, approval)) {
+      const prior = (await store.getDoc(path))?.data;
+      if (prior && prior.requesterUid === verified.uid && prior.amount === amount &&
+          prior.departmentId === departmentId && prior.docType === docType && prior.title === title &&
+          prior.description === approval.description && prior.sourceDocumentId === approval.sourceDocumentId) {
+        return Response.json({ approval: prior });
+      }
+      return Response.json({ error: "이미 사용한 결재 요청 ID입니다." }, { status: 409 });
+    }
     return Response.json({ approval }, { status: 201 });
   } catch (err) {
     return errorResponse(err);
@@ -454,6 +475,9 @@ export async function handleConfirmPayment(
 ): Promise<Response> {
   try {
     const { store, verified, access, rolesMap } = await requireActiveChurchMember(ctx, churchId);
+    if (!expenseId || expenseId.includes("/") || expenseId === "." || expenseId === "..") {
+      return Response.json({ error: "잘못된 지급 대상입니다." }, { status: 400 });
+    }
     const expenseDoc = await store.getDoc(`churches/${churchId}/expenses/${expenseId}`);
     if (!expenseDoc) {
       return Response.json({ error: "지급대기 지출 건을 찾을 수 없습니다." }, { status: 404 });
@@ -470,10 +494,21 @@ export async function handleConfirmPayment(
       return Response.json({ error: "지급대기 상태의 지출만 지급 확정할 수 있습니다." }, { status: 409 });
     }
 
+    // This endpoint only supports full settlement. Preserve legacy bodyless requests.
+    const raw = await ctx.request.text();
+    let body: { amount?: number } = {};
+    try {
+      if (raw) body = JSON.parse(raw);
+      const balance = won(expense.amount) - Number(expense.paidAmount ?? 0);
+      won(balance);
+      if (raw && won(body.amount) !== balance) throw new Error();
+    } catch {
+      return Response.json({ error: "지급 금액이 잔액과 일치하지 않습니다." }, { status: 400 });
+    }
     const now = new Date().toISOString();
     const updated = {
       ...expense,
-      paidAmount: Number(expense.amount ?? 0),
+      paidAmount: won(expense.amount),
       status: "PAID",
       statusLabel: "지급완료",
       paidByUid: verified.uid,
@@ -481,11 +516,13 @@ export async function handleConfirmPayment(
       updatedAt: now,
     };
 
+    // Atomic create precondition prevents concurrent confirmations from both committing.
+    const logPath = "churches/" + churchId + "/auditLogs/paid_" + expenseId;
     await store.commitWrites([
-      { type: "set", path: `churches/${churchId}/expenses/${expenseId}`, data: updated },
+      { type: "set", path: "churches/" + churchId + "/expenses/" + expenseId, data: updated },
       {
-        type: "set",
-        path: `churches/${churchId}/auditLogs/${randomId("log")}`,
+        type: "create",
+        path: logPath,
         data: {
           action: "CONFIRM_PAYMENT",
           actorUid: verified.uid,
@@ -496,7 +533,10 @@ export async function handleConfirmPayment(
           createdAt: now,
         },
       },
-    ]);
+    ]).catch(async err => {
+      if (await store.getDoc(logPath)) throw new AuthError(409, "이미 확정된 지급입니다.");
+      throw err;
+    });
 
     return Response.json({ expense: updated });
   } catch (err) {

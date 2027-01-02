@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { won } from "../modules/erp/expenseAmounts";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Check, FileCheck2, Send, X } from "lucide-react";
 import { enqueueDemoPayable } from "../adapters/erpAdapter";
 import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
@@ -87,11 +88,18 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
     void loadApprovals();
   }, [loadApprovals]);
 
+  const submission = useRef<{ key: string; id: string }>();
+  const [submitting, setSubmitting] = useState(false);
   async function handleSubmit(e: FormEvent) {
+    if (submitting) { e.preventDefault(); return; }
     e.preventDefault();
     setError("");
     setNotice("");
-    const parsedAmount = docType === "EXPENSE" ? Number(amount) : 0;
+    let parsedAmount = 0;
+    if (docType === "EXPENSE") {
+      try { parsedAmount = won(amount); }
+      catch { setError("지출 금액은 1원 이상의 정수로 입력하세요."); return; }
+    }
 
     if (isDemo) {
       const newItem: AdminApprovalItem = {
@@ -124,19 +132,27 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
     }
 
     try {
-      await adminApi.submitApproval(getIdToken, churchId, {
+      setSubmitting(true);
+      const key = JSON.stringify([churchId, title.trim(), docType, departmentId, parsedAmount, description.trim()]);
+      if (submission.current?.key !== key) submission.current = { key, id: crypto.randomUUID() };
+      const { approval } = await adminApi.submitApproval(getIdToken, churchId, {
+        requestId: submission.current.id,
         title: title.trim(),
         docType,
         departmentId,
         amount: parsedAmount,
         description: description.trim(),
       });
+      if (!approval?.id || approval.churchId !== churchId) throw new Error("결재 문서 ID를 확인할 수 없습니다.");
+      submission.current = undefined;
       setTitle("");
       setDescription("");
       setNotice("결재 문서가 상신되었습니다.");
       await loadApprovals();
     } catch (err) {
       setError(err instanceof Error ? err.message : "결재 상신에 실패했습니다.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -288,8 +304,8 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
             </select>
             {docType === "EXPENSE" && (
               <input
-                type="number"
-                min={0}
+                type="text"
+                inputMode="numeric"
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -304,7 +320,7 @@ export function ApprovalsInboxPage({ embedded = false }: { embedded?: boolean })
               placeholder="상세 내역"
               className="w-full rounded-lg border border-slate-300 px-3 py-2"
             />
-            <button type="submit" className="portal-primary w-full py-2 text-xs">
+            <button type="submit" disabled={submitting} className="portal-primary w-full py-2 text-xs">
               결재 상신
             </button>
           </form>

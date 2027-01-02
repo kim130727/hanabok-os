@@ -1,3 +1,5 @@
+import { assertLocalChurch } from "../local/localWorkspaceStore";
+import { reviewImport } from "./importReview";
 import {
   collection,
   doc,
@@ -70,11 +72,15 @@ function makeDemoMembers(tenant: ChurchTenantConfig): MemberDetail[] {
   ];
 }
 
+let nextImportId = 0;
+
 export function createTenantMembersPort(
   tenant: ChurchTenantConfig,
   firebase: TenantFirebaseBundle | null,
 ): MembersWorkspacePort {
   const isLocal = Boolean(tenant.isDemo);
+  if (firebase && firebase.tenantId !== tenant.id) throw new Error("다른 교회의 교적 요청입니다.");
+  if (isLocal) assertLocalChurch(tenant.id);
   let members: MemberDetail[] = isLocal ? loadLocalWorkspace().members.items : [];
   let attendance: AttendanceSessionItem[] = isLocal ? loadLocalWorkspace().members.attendance : [];
   let pastoral: PastoralCareItem[] = isLocal ? loadLocalWorkspace().members.pastoral : [];
@@ -82,6 +88,8 @@ export function createTenantMembersPort(
   let groups: ChurchGroupItem[] = isLocal ? loadLocalWorkspace().members.groups : [];
   let orgNodes: OrgTreeNode[] = isLocal ? loadLocalWorkspace().members.orgNodes : [];
   let nextId = 100;
+  let importSequence = 0;
+  let pending: { ws: ReturnType<typeof loadLocalWorkspace>; review: Awaited<ReturnType<typeof reviewImport>> } | undefined;
 
   function syncLocal() {
     if (!isLocal) return;
@@ -163,7 +171,7 @@ export function createTenantMembersPort(
       }
       return {
         can_manage: true,
-        can_import: true,
+        can_import: isLocal,
         summary: {
           total_members: all.length,
           active_members: all.filter((m) => m.status === "ACTIVE").length,
@@ -187,6 +195,12 @@ export function createTenantMembersPort(
     },
 
     async createMember(input) {
+      if (isLocal) {
+        await loadMembersFromFirestore();
+        nextId = members.reduce((max, m) => Math.max(max, m.id), nextId);
+        const numbers = new Set(members.map(m => m.member_no));
+        while (numbers.has(tenant.id.toUpperCase() + "-" + String(nextId + 1).padStart(3, "0"))) nextId++;
+      }
       const id = ++nextId;
       const created: MemberDetail = {
         id,
@@ -263,23 +277,48 @@ export function createTenantMembersPort(
     },
 
     async stageImport(file) {
-      return {
-        id: ++nextId,
-        filename: file.name,
-        status: "STAGED",
-        summary: {
-          total_rows: 0,
-          valid_rows: 0,
-          duplicate_rows: 0,
-          error_rows: 0,
-        },
-        created_at: new Date().toISOString(),
-        rows: [],
-      };
+      if (isLocal) assertLocalChurch(tenant.id);
+      if (!isLocal) throw new Error("서버 교적 가져오기는 지원하지 않습니다.");
+      const ws = loadLocalWorkspace();
+      const id = ++nextImportId;
+      importSequence = id;
+      pending = undefined;
+      const review = await reviewImport(file, id, ws.members.items);
+      if (id !== importSequence || ws !== loadLocalWorkspace()) throw new Error("다시 검사하세요.");
+      pending = { ws, review };
+      return structuredClone(review.batch);
     },
 
-    async applyImport() {
-      return { created: 0, skipped: 0 };
+    async applyImport(batchId) {
+      if (!isLocal || !pending || pending.ws !== loadLocalWorkspace() || pending.review.batch.id !== batchId) {
+        throw new Error("일치하는 미반영 사전 검사 결과가 없습니다.");
+      }
+      const { ws, review } = pending;
+      pending = undefined;
+      const items = ws.members.items;
+      const candidates = review.pending(items);
+      const numbers = new Set([...items.map(m => m.member_no), ...candidates.map(row => row.member_no)]);
+      nextId = items.reduce((max, m) => Math.max(max, m.id), nextId);
+      const additions = candidates.map((data): MemberDetail => {
+        const id = ++nextId;
+        let memberNo = data.member_no || tenant.id.toUpperCase() + "-" + String(id).padStart(3, "0");
+        if (!data.member_no) while (numbers.has(memberNo)) memberNo += "-1";
+        numbers.add(memberNo);
+        return {
+          id, member_no: memberNo, name: data.name, user_id: null,
+          status: data.status, status_label: data.status === "ACTIVE" ? "등록교인" : data.status,
+          phone: data.phone ?? "", email: data.email ?? "", address: data.address ?? "",
+          position: data.position || "성도", gender: "U", birth_date: null, is_minor: false,
+          registered_at: new Date().toISOString().slice(0, 10), note: "",
+          households: [], groups: [], departments: [], histories: [], educations: [],
+        };
+      });
+      if (additions.length) {
+        updateLocalWorkspace(current => {
+          members = current.members.items = [...additions, ...items];
+        });
+      }
+      return { created: additions.length, skipped: review.batch.summary.total_rows - additions.length };
     },
 
     async listAttendance() {

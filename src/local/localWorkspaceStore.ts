@@ -74,6 +74,7 @@ export interface LocalWorkspaceData {
     budgetLines: LocalBudgetLine[];
     expenses: LocalExpenseItem[];
     payables: Payable[];
+    paymentReferences?: string[];
   };
   approvals: AdminApprovalItem[];
   officeDocs: LocalOfficeDocRecord[];
@@ -301,6 +302,7 @@ export function parseLocalWorkspaceJson(raw: string): LocalWorkspaceData {
     },
     erp: {
       budgetLines: Array.isArray(parsed.erp?.budgetLines) ? parsed.erp.budgetLines : [],
+      paymentReferences: Array.isArray(parsed.erp?.paymentReferences) ? parsed.erp.paymentReferences : [],
       expenses: Array.isArray(parsed.erp?.expenses) ? parsed.erp.expenses : [],
       payables: Array.isArray(parsed.erp?.payables) ? parsed.erp.payables : [],
     },
@@ -468,4 +470,13 @@ export function __resetLocalWorkspaceForTests(): void {
   currentFileName = null;
   activeRecoveryKey = null;
   hasUnsavedChanges = false;
+}
+
+const workspaceOwners = new WeakMap<LocalWorkspaceData, string>();
+export function assertLocalChurch(id: string) {
+  const ws = loadLocalWorkspace();
+  if (!id || (workspaceOwners.has(ws) && workspaceOwners.get(ws) !== id)) {
+    throw new Error("다른 교회의 로컬 작업 공간입니다.");
+  }
+  workspaceOwners.set(ws, id);
 }

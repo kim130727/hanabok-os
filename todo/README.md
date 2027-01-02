@@ -14,3 +14,11 @@
 - [하나복 AI 에이전트 개발 기획안](AI_AGENT_DEVELOPMENT_PLAN.md)
 - [하나복 OS 통합형 Firebase 전환 계획](FIREBASE_UNIFICATION_PLAN.md)
 - [하나복 OS 통합형 관리자센터 설계안](OS_ADMIN_PROPOSAL.md)
+
+## H-02 · 2027-01-02
+
+- [x] [0단계 기존 연결 보완](12_DEVELOPMENT_ROADMAP.md) 로컬 회귀 검증 완료. OS 원격 반영은 쓰기 권한 확보 후 진행한다.
+
+## H-06A · 2027-01-02
+
+- [x] [0단계](12_DEVELOPMENT_ROADMAP.md) 로컬 회귀 재확인. 이전 H-02 권한 대기 기록은 당시 상태이며 이번 변경은 독립 브랜치용이다.

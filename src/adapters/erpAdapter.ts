@@ -1,9 +1,10 @@
+import { assertLocalChurch } from "../local/localWorkspaceStore";
+import { expenseAmounts, won } from "../modules/erp/expenseAmounts";
 import {
   collection,
-  doc,
+  addDoc,
   getDocs,
   serverTimestamp,
-  setDoc,
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { loadLocalWorkspace, updateLocalWorkspace } from "../local/localWorkspaceStore";
@@ -46,9 +47,14 @@ export function createTenantPaymentsPort(
   const isLocal = Boolean(tenant.isDemo);
   const colExpenses = tenantCollectionPath(tenant, "expenses");
   const expenseDocIdByNumericId = new Map<number, string>();
+  const failIfWrongChurch = () => {
+    if (isLocal) assertLocalChurch(tenant.id);
+    if (firebase && firebase.tenantId !== tenant.id) throw new Error("다른 교회의 지급 대상입니다.");
+  };
 
   return {
     async queue(page = 1) {
+      failIfWrongChurch();
       const pageSize = 25;
       if (isLocal) {
         const ws = loadLocalWorkspace();
@@ -66,6 +72,7 @@ export function createTenantPaymentsPort(
       const snap = await getDocs(collection(firebase.db, colExpenses));
       const all: Payable[] = [];
       let seq = 1;
+      const ids = new Map<number, string>();
       expenseDocIdByNumericId.clear();
 
       snap.forEach((d) => {
@@ -80,7 +87,8 @@ export function createTenantPaymentsPort(
         if (remaining <= 0) return;
 
         const numericId = Number(raw.numericId ?? seq++);
-        expenseDocIdByNumericId.set(numericId, d.id);
+        if (!Number.isSafeInteger(numericId) || numericId <= 0 || ids.has(numericId)) throw new Error("지급 대상 ID가 중복되었습니다.");
+        ids.set(numericId, d.id);
         all.push({
           id: numericId,
           title: String(raw.title ?? "지출결의"),
@@ -95,18 +103,38 @@ export function createTenantPaymentsPort(
 
       const start = (Math.max(1, page) - 1) * pageSize;
       const items = all.slice(start, start + pageSize);
+      for (const item of items) expenseDocIdByNumericId.set(item.id, ids.get(item.id)!);
       const remaining_total = all.reduce((sum, p) => sum + p.remaining_amount, 0);
       return { count: all.length, remaining_total, items };
     },
 
     async confirm(expenseId: number, amount: number, reference: string): Promise<void> {
+      if (!Number.isSafeInteger(expenseId) || expenseId <= 0) throw new Error("지출 ID 오류");
+      if (typeof amount !== "number") throw new Error("지급 금액 오류");
+      won(amount);
+      reference = reference.trim();
+      if (!reference) throw new Error("지급 참조번호가 필요합니다.");
       if (isLocal) {
         updateLocalWorkspace((ws) => {
           const target = ws.erp.payables.find((p) => p.id === expenseId);
           if (!target) throw new Error("지급대기 건을 찾을 수 없습니다.");
+          if (ws.erp.paymentReferences?.includes(reference)) throw new Error("중복 지급 참조번호입니다.");
+          if (!["APPROVED", "PARTIALLY_PAID"].includes(target.status)) throw new Error("지급대기 상태가 아닙니다.");
+          const expense = ws.erp.expenses.find(e => e.id === expenseId);
+          if (expense && (expense.approval_document_id !== target.approval_document_id ||
+              expense.remaining_amount !== target.remaining_amount || expense.approval_status !== "APPROVED")) {
+            throw new Error("지급 대상의 결재 상태 또는 잔액을 확인하세요.");
+          }
           if (amount > target.remaining_amount) throw new Error("잔액을 초과할 수 없습니다.");
+          (ws.erp.paymentReferences ??= []).push(reference);
           target.paid_amount += amount;
           target.remaining_amount -= amount;
+          if (expense) {
+            expense.paid_amount = target.paid_amount;
+            expense.remaining_amount = target.remaining_amount;
+            expense.status = target.remaining_amount ? "PARTIALLY_PAID" : "PAID";
+            expense.status_label = target.remaining_amount ? "부분 지급" : "지급완료";
+          }
           if (target.remaining_amount > 0) {
             target.status = "PARTIALLY_PAID";
           }
@@ -114,9 +142,11 @@ export function createTenantPaymentsPort(
         return;
       }
 
+      failIfWrongChurch();
       const token = await getIdToken();
       if (!token) throw new Error("로그인이 필요합니다.");
-      const docId = expenseDocIdByNumericId.get(expenseId) ?? String(expenseId);
+      const docId = expenseDocIdByNumericId.get(expenseId);
+      if (!docId) throw new Error("지급 대상을 다시 조회하세요.");
       const res = await fetch(
         `/api/churches/${encodeURIComponent(tenant.id)}/erp/payments/${encodeURIComponent(docId)}/confirm`,
         {
@@ -128,8 +158,8 @@ export function createTenantPaymentsPort(
           body: JSON.stringify({ amount, reference }),
         },
       );
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string; expense?: {status: string} };
+      if (!res.ok || data.expense?.status !== "PAID") {
         throw new Error(data.error ?? `지급 확정 실패 (HTTP ${res.status})`);
       }
     },
@@ -148,9 +178,13 @@ export function createTenantErpApiRequest(
   const colBudgets = tenantCollectionPath(tenant, "budgets");
 
   return async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+    if (isLocal) assertLocalChurch(tenant.id);
+    if (firebase && firebase.tenantId !== tenant.id) throw new Error("다른 교회의 재정 요청입니다.");
     const method = (init?.method ?? "GET").toUpperCase();
 
-    if (path.includes("/budgets")) {
+    const route = path.split("?")[0].replace(/\/$/, "");
+    const base = "/api/v1/erp";
+    if (route === base + "/budgets" && method === "GET") {
       if (isLocal) {
         const ws = loadLocalWorkspace();
         return {
@@ -158,7 +192,7 @@ export function createTenantErpApiRequest(
             can_manage_budget: true,
             can_approve_budget: true,
             can_create_expense: true,
-            can_confirm_payment: true,
+            can_confirm_payment: false,
           },
           fiscal_years: [{ id: 1, year, status: "ACTIVE" }],
           versions: [
@@ -228,7 +262,7 @@ export function createTenantErpApiRequest(
       } as T;
     }
 
-    if (path.includes("/expenses") && method === "GET") {
+    if (route === base + "/expenses" && method === "GET") {
       if (isLocal) {
         return { expenses: loadLocalWorkspace().erp.expenses } as T;
       }
@@ -241,6 +275,7 @@ export function createTenantErpApiRequest(
             id: Number(raw.numericId ?? d.id) || ++nextExpenseId,
             fiscal_year: Number(raw.fiscalYear ?? year),
             title: String(raw.title ?? "지출 신청"),
+            lines: raw.lines ?? [],
             total_amount: Number(raw.amount ?? 0),
             paid_amount: Number(raw.paidAmount ?? 0),
             remaining_amount: Number(raw.amount ?? 0) - Number(raw.paidAmount ?? 0),
@@ -257,12 +292,17 @@ export function createTenantErpApiRequest(
       return { expenses: loaded } as T;
     }
 
-    if (path.includes("/expenses") && method === "POST") {
+    if (route === base + "/expenses" && method === "POST") {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
-      const id = ++nextExpenseId;
-      const total = Number(body.total_amount ?? body.amount ?? 0);
+      if (!isLocal && (!firebase || !user)) throw new Error("로그인과 교회 연결이 필요합니다.");
+      const { total, lines } = expenseAmounts(body);
+      // Re-opening the adapter must not overwrite a previous draft.
+      const id = isLocal
+        ? loadLocalWorkspace().erp.expenses.reduce((n, e) => Math.max(n, e.id), 600) + 1
+        : Date.now() * 4096 + crypto.getRandomValues(new Uint16Array(1))[0] % 4096;
       const created = {
         id,
+        lines,
         fiscal_year: year,
         title: String(body.title ?? "새 지출 신청"),
         total_amount: total,
@@ -279,7 +319,8 @@ export function createTenantErpApiRequest(
           ws.erp.expenses.unshift(created);
         });
       } else if (firebase && user) {
-        await setDoc(doc(firebase.db, colExpenses, String(id)), {
+        await addDoc(collection(firebase.db, colExpenses), {
+          lines,
           numericId: id,
           fiscalYear: year,
           title: created.title,
@@ -293,6 +334,16 @@ export function createTenantErpApiRequest(
       return { expense: created } as T;
     }
 
-    return { ok: true } as T;
+    const payment = /^\/api\/v1\/erp\/expenses\/([^/]+)\/payments$/.exec(route);
+    if (method === "POST" && payment) {
+      const id = Number(payment[1]);
+      if (!/^[1-9]\d*$/.test(payment[1]) || !Number.isSafeInteger(id)) throw new Error("지출 ID 오류");
+      if (!isLocal && (!firebase || !user)) throw new Error("지급 권한을 확인할 수 없습니다.");
+      if (isLocal && !loadLocalWorkspace().erp.expenses.some(e => e.id === id)) {
+        throw new Error("지급 대상 지출을 찾을 수 없습니다.");
+      }
+      throw Object.assign(new Error("이 경로는 지급을 지원하지 않습니다. 지급 대기 목록을 이용하세요."), {code: "UNSUPPORTED"});
+    }
+    throw Object.assign(new Error("이 환경에서 지원하지 않는 ERP 또는 전자결재 요청입니다."), {code: "UNSUPPORTED"});
   };
 }
